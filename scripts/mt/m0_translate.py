@@ -166,8 +166,11 @@ def main() -> None:
     ap.add_argument("--model", default="")
     ap.add_argument("--base-url", default="http://127.0.0.1:8000/v1")
     ap.add_argument("--tag", required=True)
-    ap.add_argument("--split", default="dev", choices=["dev", "test", "fresh"])
+    ap.add_argument("--split", default="dev", choices=["dev", "test", "fresh", "fresh2", "fresh3"])
     ap.add_argument("--final-test", action="store_true", help="test-д нэг удаа хүрэх зөвшөөрөл")
+    ap.add_argument("--in", dest="in_file", default="",
+                    help="d8 (2026-11-18): evalset-ийн оронд сургалтын JSONL (жишээ build/train_q8/train_q8.jsonl); --split-ийг үл тооно")
+    ap.add_argument("--id-prefix", default="", help="--in: кэшийн id-ийн угтвар (TrainItem id, жишээ own_d8-)")
     ap.add_argument("--variants", default="mn,latin")
     ap.add_argument("--hints", default="none", choices=["none", "lexicon", "lexicon2"])
     ap.add_argument("--translit", default="none", choices=["none", "improved"])
@@ -180,16 +183,32 @@ def main() -> None:
     ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--beams", type=int, default=4)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--ids", default="", help="зөвхөн эдгээр id (таслалаар) — кэшийн хуучирсан мөрийг нөхөх (fens, 2026-11-03)")
     ap.add_argument("--adapter", default="", help="train_mt.py-ийн LoRA хавтас (M1)")
     ap.add_argument("--prompt", default="pipeline", choices=["pipeline", "sft"],
                     help="hf_causal: pipeline = translate_messages (zero-shot), sft = render_sft-ийн формат (fine-tune хийсэн загвар)")
     args = ap.parse_args()
-    if args.split in ("test", "fresh") and not args.final_test:   # fresh (2026-11-02) — test шиг нэг удаа
-        sys.exit("test/fresh-д зөвхөн эцэст нэг удаа: --final-test өг (WORKLOG: test нь давтаж хэмжигдэхгүй)")
+    if not args.in_file and args.split in ("test", "fresh", "fresh2", "fresh3") and not args.final_test:   # fresh (2026-11-02), fresh2 (11-12) — нэг удаа
+        sys.exit("test/fresh/fresh2-д зөвхөн эцэст нэг удаа: --final-test өг (WORKLOG: test нь давтаж хэмжигдэхгүй)")
 
-    items = read_jsonl(ROOT / f"evalset/{args.split}.jsonl")
+    if args.in_file:
+        src_path = Path(args.in_file) if Path(args.in_file).is_absolute() else ROOT / args.in_file
+        if src_path.resolve().parent == (ROOT / "evalset").resolve():
+            sys.exit("--in: evalset-ийн файлыг --split-ээр өг (битүүмжийн шалгалт)")
+        items = [dict(d, id=f"{args.id_prefix}{d['id']}") for d in read_jsonl(src_path)]
+        # үнэлгээний (битүүмжилсэн ч) асуулттай ижил асуулт орвол зогсоно — зөвхөн тоо хэвлэнэ
+        held = {(d.get("question_mn") or "").strip() for f in sorted((ROOT / "evalset").glob("*.jsonl"))
+                for d in read_jsonl(f)}
+        clash = sum(1 for d in items if (d.get("question_mn") or "").strip() in held)
+        if clash:
+            sys.exit(f"--in: {clash} асуулт evalset-ийн асуулттай ижил — орчуулахгүй")
+    else:
+        items = read_jsonl(ROOT / f"evalset/{args.split}.jsonl")
     if args.limit:
         items = items[:args.limit]
+    if args.ids:
+        want = set(args.ids.split(","))
+        items = [d for d in items if d["id"] in want]
     translit = Transliterator(vocabulary(), improved=True) if args.translit == "improved" else None
     hint_translit = translit or (Transliterator(vocabulary(), improved=True) if args.hints != "none" else None)
     keys = None

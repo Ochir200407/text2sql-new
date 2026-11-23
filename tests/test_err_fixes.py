@@ -148,7 +148,10 @@ def test_f4_boolean_aggregates():
 def test_f5_strftime_modifiers():
     out = _fix("SELECT strftime('%Y-%m', due_date, '+1 month', '-1 day') FROM s")
     assert out == "SELECT TO_CHAR(((CAST(due_date AS TIMESTAMP) + INTERVAL '1 MONTH') - INTERVAL '1 DAY'), 'YYYY-MM') FROM s"
-    bad = "SELECT strftime('%Y-%m', d, 'start of quarter') FROM t"            # SQLite-д хүчингүй modifier — хэвээр
+    # F6 (2026-11-03): SQLite-д хүчингүй боловч санаа нь тодорхой modifier («start of quarter») — PG руу буулгана
+    q = "SELECT strftime('%Y-%m', d, 'start of quarter') FROM t"
+    assert _fix(q) == "SELECT TO_CHAR(DATE_TRUNC('QUARTER', CAST(d AS TIMESTAMP)), 'YYYY-MM') FROM t"
+    bad = "SELECT strftime('%Y-%m', d, 'start of fortnight') FROM t"          # огт танигдахгүй modifier — хэвээр
     assert _fix(bad) == sqlite_to_postgres(bad, BOOL)
 
 

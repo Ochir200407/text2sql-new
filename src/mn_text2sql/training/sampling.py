@@ -21,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
 import re
 import threading
 from collections import Counter
@@ -28,7 +29,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from ..config import Config, load_models, resolve_path
-from ..llm.client import make_llm
+from ..llm.client import LLMCallError, make_llm
 from ..pipeline.options import load_experiments, resolve_run
 from ..security.sql_guard import extract_sql
 from .data import TrainItem, read_items, train_dir
@@ -201,12 +202,11 @@ def run_options(prompt_mode: str, pivot: bool = False, tool: bool = False, index
 
 
 def _eval_ids(cfg: Config) -> set[str]:
-    """dev/test-ийн асуултын id (cfg eval.dev_file, eval.test_file; файл алга бол алгасна)."""
+    """dev/test/fresh/fresh2-ийн асуултын id (eval.heldout_files; файл алга бол алгасна)."""
+    from ..eval.dataset import heldout_files
     ids: set[str] = set()
-    for key in ("dev_file", "test_file"):
-        p = resolve_path(cfg["eval"][key])
-        if p.exists():
-            ids |= {str(json.loads(x).get("id")) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()}
+    for p in heldout_files(cfg):
+        ids |= {str(json.loads(x).get("id")) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()}
     return ids
 
 
@@ -242,11 +242,33 @@ def sample_seed(*parts) -> int:
     return int(hashlib.sha256("|".join(map(str, parts)).encode("utf-8")).hexdigest()[:8], 16) & SEED_MASK
 
 
+def load_mt_cache(path: str) -> dict[str, str]:
+    """m0_translate-ийн кэш → {"<id>:<variant>|<эх асуулт>": орчуулга}; эх асуулт өөрчлөгдсөн мөр таарахгүй (хуучирсан)."""
+    out: dict[str, str] = {}
+    if not path:
+        return out
+    p = resolve_path(path)
+    if not p.exists():
+        raise FileNotFoundError(f"T2S_TRAIN_EN_CACHE: {p} алга")
+    for line in p.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            r = json.loads(line)
+            if (r.get("text") or "").strip():
+                out[f"{r['id']}:{r['variant']}|{(r.get('source') or '').strip()}"] = r["text"].strip()
+    log.info("T2S_TRAIN_EN_CACHE: %d орчуулга (%s)", len(out), p)
+    return out
+
+
 class Sampler:
     def __init__(self, cfg: Config, model_name: str, prompt_mode: str = "plain", pivot: bool = False,
-                 tool: bool = False, base_url: str | None = None, llm=None, index_dir: str | None = None):
+                 tool: bool = False, base_url: str | None = None, llm=None, index_dir: str | None = None,
+                 use_mt: bool = False):
         from ..pipeline.orchestrator import Pipeline
         self.cfg = cfg
+        # d8 (2026-11-18): сургалт/хэрэглээний зөрүү — үнэлгээнд MADLAD-ын орчуулга ордог тул sample-ийн h4s prompt-д
+        # question_en-ийн оронд T2S_TRAIN_EN_CACHE (m0_translate --in гаралт) дахь орчуулгыг тавина (зөвхөн sample; cot нь
+        # цэвэр англиар — орчуулгад алдагдсан мэдээллийг gold-оор «зохиож» сурахаас сэргийлнэ)
+        self.mt_cache: dict[str, str] = load_mt_cache(os.environ.get("T2S_TRAIN_EN_CACHE", "")) if use_mt else {}
         registry = load_models()
         self.model_name = model_name
         self.mspec = registry["models"][model_name]
@@ -302,7 +324,11 @@ class Sampler:
         англи асуулт) pipe.translations-д тухайн id:variant түлхүүрээр оруулна; retrieval монгол асуултаар."""
         pipe = self.pipe
         if self.prompt_mode == "h4s":
-            if item.question_en:
+            mt = self.mt_cache.get(f"{item.id}:{variant}|{(item.question(variant) or '').strip()}")
+            if mt:
+                pipe.translations[f"{item.id}:{variant}"] = mt
+                self.render_stats["mt_question"] += 1
+            elif item.question_en:
                 pipe.translations[f"{item.id}:{variant}"] = item.question_en
                 self.render_stats["english_question"] += 1
             else:
@@ -391,6 +417,23 @@ class Sampler:
         return out
 
 
+def _read_stats(path: Path) -> list[dict]:
+    """stats.jsonl-ийг уншина; архивлах үед тасарсан (JSON биш) мөрийг алгасна — тэр асуулт дахин түүвэрлэгдэнэ."""
+    rows = []
+    if path.exists():
+        for x in path.read_text(encoding="utf-8").splitlines():
+            try:
+                rows.append(json.loads(x))
+            except ValueError:
+                pass
+    return rows
+
+
+def _workers(sc: dict) -> int:
+    """T2S_SAMPLE_WORKERS: удаан GPU (Kaggle 2×T4) дээр зэрэгцээ хүсэлтийг багасгана (timeout-оос сэргийлнэ)."""
+    return int(os.environ.get("T2S_SAMPLE_WORKERS") or sc.get("workers", 16))
+
+
 def _variants_for(item: TrainItem, variants: list[str] | None) -> list[str]:
     if variants:
         return [v for v in variants if item.question(v)]
@@ -428,19 +471,26 @@ def sample_file(cfg: Config, tcfg: dict, model_name: str, source_file: str, prom
     if limit and len(items) > limit:   # DB-ээр эрэмбэлэгдсэн байж болох тул эхний N биш, детерминист санамсаргүй дээж
         import random
         items = random.Random(42).sample(items, limit)
-    sampler = Sampler(cfg, model_name, prompt_mode, pivot, tool, base_url, llm, index_dir=index_dir)
+    sampler = Sampler(cfg, model_name, prompt_mode, pivot, tool, base_url, llm, index_dir=index_dir,
+                      **({"use_mt": True} if os.environ.get("T2S_TRAIN_EN_CACHE") else {}))
     tag = sample_tag(model_name, prompt_mode, source_file, tool, variants)
     out_dir = d / "samples"
     out_dir.mkdir(parents=True, exist_ok=True)
     out, stats_path = out_dir / f"{tag}.jsonl", out_dir / f"{tag}.stats.jsonl"
-    done = set()
-    if stats_path.exists():
-        done = {(json.loads(x)["item_id"], json.loads(x)["variant"]) for x in stats_path.read_text(encoding="utf-8").splitlines() if x.strip()}
+    done = {(r["item_id"], r["variant"]) for r in _read_stats(stats_path)}
     lock = threading.Lock()
-    totals = {"questions": 0, "solved": 0, "kept": 0}
+    totals = {"questions": 0, "solved": 0, "kept": 0, "failed": 0}
 
     def work(item: TrainItem, variant: str):
-        samples = sampler.sample(item, variant, int(sc["n"]), float(sc["temperature"]), float(sc["top_p"]))
+        try:
+            samples = sampler.sample(item, variant, int(sc["n"]), float(sc["temperature"]), float(sc["top_p"]))
+        except LLMCallError as e:
+            # 2026-11-08 (Kaggle T4): нэг асуултын timeout бүх sampling-ийг унагаж байсан — stats-д бичихгүй тул
+            # дараагийн ажиллуулалт энэ асуултыг дахин оролдоно
+            log.warning("sample: %s/%s алгасав (%s)", item.id, variant, e)
+            with lock:
+                totals["failed"] += 1
+            return
         good = keep_correct(samples, max_keep, max_keep_all)
         n_correct = sum(1 for s in samples if s["correct"])
         with lock:
@@ -456,10 +506,11 @@ def sample_file(cfg: Config, tcfg: dict, model_name: str, source_file: str, prom
             totals["kept"] += len(good)
 
     jobs = [(it, v) for it in items for v in _variants_for(it, variants) if (it.id, v) not in done]
-    with ThreadPoolExecutor(max_workers=int(sc.get("workers", 16))) as pool:
+    with ThreadPoolExecutor(max_workers=_workers(sc)) as pool:
         for f in as_completed([pool.submit(work, it, v) for it, v in jobs]):
             f.result()
     return {"file": str(out), "stats": str(stats_path), **totals, "dropped_placeholders": len(bad),
+            "render": dict(getattr(sampler, "render_stats", {}) or {}),
             "keep": {"max_keep": max_keep, "max_keep_all_correct": max_keep_all}}
 
 
@@ -476,15 +527,17 @@ def cot_file(cfg: Config, tcfg: dict, model_name: str, source_file: str, prompt_
     if not stats_path.exists():
         raise FileNotFoundError(f"C2-ийн өмнө C1 sampling хийгдээгүй: {stats_path}"
                                 + ("" if tool else " (tool-той sampling бол cot --tool)"))
-    unsolved = {(json.loads(x)["item_id"], json.loads(x)["variant"]) for x in stats_path.read_text(encoding="utf-8").splitlines()
-                if x.strip() and json.loads(x)["n_correct"] == 0}
+    unsolved = {(r["item_id"], r["variant"]) for r in _read_stats(stats_path) if r["n_correct"] == 0}
     items = {it.id: it for it in read_items(d / source_file) if it.placeholders_ok}     # H3 (sample_file-тэй ижил)
     sampler = Sampler(cfg, model_name, prompt_mode, pivot=pivot, tool=tool, base_url=base_url, llm=llm,
                       index_dir=index_dir)
     out = d / "samples" / f"{tag}__cot.jsonl"
+    # resume: өмнөх ажиллуулалтаар аль хэдийн сэргэсэн асуултыг дахин бичихгүй (давхардал үүсгэж байсан)
+    recovered = {(r.get("item_id"), r.get("variant")) for r in _read_stats(out)}
+    unsolved -= recovered
     drop = [str(p) for p in cc.get("drop_phrases", []) if str(p).strip()]
     lock = threading.Lock()
-    totals = {"unsolved": len(unsolved), "recovered": 0, "dropped_copy": 0}
+    totals = {"unsolved": len(unsolved), "recovered": 0, "dropped_copy": 0, "already_recovered": len(recovered)}
     reasons: Counter = Counter()
 
     def work(key):
@@ -493,7 +546,12 @@ def cot_file(cfg: Config, tcfg: dict, model_name: str, source_file: str, prompt_
         if it is None:
             return
         for _ in range(int(cc.get("attempts", 2))):
-            for s in sampler.sample(it, variant, 4, float(cc.get("temperature", 0.7)), 0.95, hint=it.gold_sql):
+            try:
+                samples = sampler.sample(it, variant, 4, float(cc.get("temperature", 0.7)), 0.95, hint=it.gold_sql)
+            except LLMCallError as e:
+                log.warning("cot: %s/%s оролдлого алгасав (%s)", iid, variant, e)
+                continue
+            for s in samples:
                 if not s["correct"]:
                     continue
                 why = copy_reason(s, it.gold_sql, sampler.family, drop)
@@ -507,7 +565,7 @@ def cot_file(cfg: Config, tcfg: dict, model_name: str, source_file: str, prompt_
                     totals["recovered"] += 1
                 return
 
-    with ThreadPoolExecutor(max_workers=int(tcfg["sampling"].get("workers", 16))) as pool:
+    with ThreadPoolExecutor(max_workers=_workers(tcfg["sampling"])) as pool:
         list(pool.map(work, sorted(unsolved)))
     totals["dropped_by_reason"] = dict(reasons.most_common())
     log.info("C2 %s: %d/%d асуулт сэргэв; gold хуулсан гэж хасагдсан %d гаргалт %s", tag, totals["recovered"],

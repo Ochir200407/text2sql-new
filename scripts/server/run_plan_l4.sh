@@ -620,13 +620,13 @@ case "$STAGE" in
     # Үл мэдэгдэх MT_STEPS/MT_T2S/MT_TENS утгыг өмнө нь чимээгүй алгасдаг байсан — эхэнд ба төгсгөлд анхааруулна
     MT_WARN=""
     for X in $STEPS; do
-      case " m0 madlad qwen eval mark lex2 g1 secdb rerank t2s reselect tens ens pick ensx ense2 r7 tzfix afx v2l fgold fens vote test " in *" $X "*) ;;
+      case " m0 madlad qwen eval mark lex2 g1 secdb rerank t2s reselect tens ens pick ensx ense2 r7 tzfix afx v2l fgold f3gold triage fens vote test " in *" $X "*) ;;
         *) MT_WARN="$MT_WARN MT_STEPS:$X" ;; esac
     done
     for X in ${MT_T2S:-}; do t2s_cache "$X" >/dev/null || MT_WARN="$MT_WARN MT_T2S:$X"; done
     for X in ${MT_TENS:-}; do case " M1ks M1rr M1g8 M1m " in *" $X "*) ;; *) MT_WARN="$MT_WARN MT_TENS:$X" ;; esac; done
     for X in ${MT_FENS:-}; do case " M1a M1rr M1ks M1g8 M1m " in *" $X "*) ;; *) MT_WARN="$MT_WARN MT_FENS:$X" ;; esac; done
-    [ -z "$MT_WARN" ] || log "!!! АНХААР: үл мэдэгдэх утга (алгасагдана):$MT_WARN — MT_STEPS: m0 madlad qwen eval mark lex2 g1 secdb rerank t2s reselect tens ens pick ensx ense2 r7 tzfix afx v2l fgold fens vote test; MT_T2S: $(for P in $MT_T2S_CACHES; do echo -n "${P%%:*} "; done)"
+    [ -z "$MT_WARN" ] || log "!!! АНХААР: үл мэдэгдэх утга (алгасагдана):$MT_WARN — MT_STEPS: m0 madlad qwen eval mark lex2 g1 secdb rerank t2s reselect tens ens pick ensx ense2 r7 tzfix afx v2l fgold f3gold triage fens vote test; MT_T2S: $(for P in $MT_T2S_CACHES; do echo -n "${P%%:*} "; done)"
     # TEST-ийг давтан харахаас хамгаална: tens/test алхам override-д ALLOW_TEST=1 тодорхой заагаагүй бол ажиллахгүй
     # (V26 = эцсийн test хийгдсэн; дуусаагүй V26-г үргэлжлүүлэх бол ALLOW_TEST=1-ийг санаатайгаар нэмнэ)
     for X in tens test; do
@@ -1195,6 +1195,48 @@ PY
         log "fgold: evalset/fresh.jsonl алга — алгасав"
       fi
     fi
+    if [[ "$STEPS" == *" f3gold "* ]]; then   # 2026-11-17: битүүмжилсэн fresh3 (304)-ийн gold-ийг DB дээр шалгах (CPU, загваргүй).
+      # Лог/гаралтад асуултын текст хэвлэхгүй: check-gold-ийн id + алдаа, fresh_audit --quiet --flags (SQL/үр дүнгийн тэмдэглэгээ).
+      if [ -f evalset/fresh3.jsonl ]; then
+        log "=== f3gold: evalset/fresh3.jsonl ($(wc -l < evalset/fresh3.jsonl) мөр) ($(mins))"
+        python -m mn_text2sql check-gold evalset/fresh3.jsonl --testsuite > "$W/fresh3_checkgold_ts.json" 2> "$W/fresh3_checkgold.err" \
+          || log "f3gold: алдаатай gold байна — $W/fresh3_checkgold_ts.json"
+        python - "$W/fresh3_checkgold_ts.json" <<'PY' || log "f3gold: check-gold-ийн гаралт уншигдсангүй ($(tail -1 "$W/fresh3_checkgold.err" 2>/dev/null))"
+import json, sys
+r = json.load(open(sys.argv[1], encoding="utf-8"))
+print("f3gold stats", r.get("stats"))
+for k in ("errors", "warnings"):
+    for e in r.get(k, []):
+        print(f"  {k[0].upper()} {e.get('id')} | {str(e.get('error') or e.get('warning'))[:200]}")
+PY
+        python -X utf8 scripts/dev/fresh_audit.py --items evalset/fresh3.jsonl --out "$W/fresh3_audit.json" --quiet --flags \
+          --extra-pool evalset/fresh.jsonl --extra-pool evalset/fresh2.jsonl 2> "$W/fresh3_audit.err" \
+          || log "f3gold: fresh_audit алдаа ($(tail -1 "$W/fresh3_audit.err" 2>/dev/null))"
+      else
+        log "f3gold: evalset/fresh3.jsonl алга — алгасав"
+      fi
+    fi
+    if [[ "$STEPS" == *" triage "* ]]; then   # 2026-11-17: асуултын ангилагч (qwen3.5-9b, 5 дээж) → build/triage/qwen3.5-9b.jsonl
+      # TRIAGE_SPLITS (анхдагч "dev test fresh fresh2"); fresh3 битүүмжилсэн тул энд хэзээ ч ороогүй (CLI ч --final-test шаардана).
+      mkdir -p build/triage
+      P="$(find "$SRC" -path "*triage/qwen3.5-9b.jsonl" 2>/dev/null | head -1 || true)"
+      [ -n "$P" ] && [ ! -f build/triage/qwen3.5-9b.jsonl ] && { cp "$P" build/triage/; log "triage кэш өмнөх сессээс ($(wc -l < "$P"))"; }
+      mt_cached m1_madlad_improved || log "triage: MADLAD орчуулгын кэш алга — зөвхөн монгол асуултаар"
+      bash "$S/serve_model.sh" stop >/dev/null 2>&1 || true; sleep 5
+      bash "$S/serve_model.sh" qwen3.5-9b
+      for SPL in ${TRIAGE_SPLITS:-dev test fresh fresh2}; do
+        case "$SPL" in fresh3) log "triage: fresh3 битүүмжилсэн — алгасав"; continue ;; esac
+        log "=== triage $SPL ($(mins))"
+        t2s triage --split "$SPL" --variants mn --samples "${TRIAGE_SAMPLES:-5}" --workers "${WORKERS:-8}" \
+          || log "triage $SPL: алдаа"
+        cp build/triage/qwen3.5-9b.jsonl "$W/" 2>/dev/null || true
+      done
+      bash "$S/serve_model.sh" stop >/dev/null 2>&1 || true
+      for SPL in fresh test fresh2; do
+        [ -d "results/runs/$SPL/M1s7e_v3f" ] || continue
+        python scripts/dev/triage_sim.py --triage build/triage/qwen3.5-9b.jsonl --splits "$SPL" --ta 0.6 --tu 0.6 || true
+      done
+    fi
     if [[ "$STEPS" == *" fens "* ]]; then   # 2026-11-02: шинэ (fresh) асуулт дээр эцсийн систем — 5 гишүүн + чуулга (test шиг нэг удаа)
       # tens-тэй ижил: M1 MADLAD орчуулга (M1m-д DB-ийн утгын тэмдэглэгээ) → M1rr-ийн reranker сонголт → гишүүд (тасарвал дараагийн
       # сесст үргэлжилнэ) → бүх гишүүн бүрэн бол M1ens (анхны жор) ба M1ensfxv2lk (afx + rules v2 + lint + kpi_fix + R7)
@@ -1224,7 +1266,7 @@ for x in rows:
         r = json.loads(x)
     except ValueError:
         continue
-    if cur.get(r.get("id")) == r.get("question"):
+    if cur.get(r.get("question_id") or r.get("id")) == r.get("question"):   # runner-ийн бичлэгт id = question_id (2026-11-03: «id»-аар бүх мөрийг хасаж байсан)
         keep.append(x if x.endswith("\n") else x + "\n")
 if len(keep) != len(rows):
     open(f, "w", encoding="utf-8", newline="\n").writelines(keep)
@@ -1244,8 +1286,49 @@ print(f"кэш {main}: +{len(new)} fresh мөр (өмнө {len(have)})")
 PY
         }
         bash "$S/serve_model.sh" stop >/dev/null 2>&1 || true; sleep 5
-        # 1) орчуулга
+        # 1) орчуулга. 2026-11-03: кэш нь id-аар түлхүүрлэгддэг — gold засварт асуулт нь солигдсон (NK08) мөрийг source-оор
+        # илрүүлж хасаад, дутуу id-г л дахин орчуулна (эс бөгөөс хуучин асуултын орчуулга шинэ асуултад ашиглагдана)
         FC_OK=0; FM_OK=0
+        f_stale() {   # $@ = кэшийн tag: source нь fresh.jsonl-ийн одоогийн question_mn-оос өөр (mn) мөрийг хасна
+          python - "$@" <<'PY' || log "f_stale: алдаа"
+import json, sys
+from pathlib import Path
+cur = {d["id"]: d["question_mn"] for d in map(json.loads, filter(str.strip, open("evalset/fresh.jsonl", encoding="utf-8")))}
+for tag in sys.argv[1:]:
+    p = Path("build/translations") / f"{tag}.jsonl"
+    if not p.exists():
+        continue
+    rows = [x for x in p.read_text(encoding="utf-8").splitlines() if x.strip()]
+    def stale(x):
+        r = json.loads(x)
+        return r["id"] in cur and r.get("variant", "mn") == "mn" and r.get("source") != cur[r["id"]]
+    keep = [x for x in rows if not stale(x)]
+    if len(keep) != len(rows):
+        with open(p, "w", encoding="utf-8", newline="\n") as fh:
+            fh.writelines(x + "\n" for x in keep)
+        print(f"f_stale {p}: {len(rows) - len(keep)} хуучирсан мөр хасав")
+PY
+        }
+        f_missing() {   # $1 = fresh кэшийн tag → кэшид алга fresh id (таслалаар)
+          python - "build/translations/$1.jsonl" <<'PY'
+import json, sys
+have = {json.loads(x)["id"] for x in open(sys.argv[1], encoding="utf-8") if x.strip()}
+print(",".join(d["id"] for d in map(json.loads, filter(str.strip, open("evalset/fresh.jsonl", encoding="utf-8")))
+               if d["id"] not in have))
+PY
+        }
+        f_patch() {   # $1 = fresh кэшийн tag, бусад = m0_translate-ийн нэмэлт аргумент: дутуу id-г л орчуулж кэшид нэмнэ
+          local TAG="$1" MISS; shift
+          mt_cached "$TAG" || return 0
+          MISS="$(f_missing "$TAG")"; [ -n "$MISS" ] || return 0
+          log "fens: $TAG — дутуу id дахин орчуулна: $MISS"
+          python scripts/mt/m0_translate.py --backend hf_seq2seq --model google/madlad400-3b-mt --adapter "$W/madlad_m1" \
+            --hints lexicon --translit improved "$@" --split fresh --final-test --variants mn --ids "$MISS" --tag "${TAG}_patch" \
+            --batch 8 && cat "build/translations/${TAG}_patch.jsonl" >> "build/translations/$TAG.jsonl" \
+            && cp "build/translations/$TAG.jsonl" "$W/" || log "fens: $TAG patch алдаа"
+        }
+        for T in m1_madlad_improved m1_madlad_marked m1_madlad_improved_fresh m1_madlad_marked_fresh; do mt_cached "$T" || true; done
+        f_stale m1_madlad_improved m1_madlad_marked m1_madlad_improved_fresh m1_madlad_marked_fresh
         if [ -f "$W/madlad_m1/t2s_meta.json" ]; then
           if ! mt_cached m1_madlad_improved_fresh; then
             log "=== fens: M1 MADLAD fresh орчуулга ($(mins))"
@@ -1259,6 +1342,8 @@ PY
               --tag m1_madlad_marked_fresh --batch 8 && cp build/translations/m1_madlad_marked_fresh.jsonl "$W/" \
               || log "fens: m1_madlad_marked_fresh алдаа"
           fi
+          f_patch m1_madlad_improved_fresh
+          f_patch m1_madlad_marked_fresh --mark-values db
         else
           log "fens: madlad_m1 adapter алга — орчуулгагүй гишүүдийг алгасна"
         fi
@@ -1551,6 +1636,725 @@ PY
       bash "$S/serve_model.sh" "$MODEL"
       SPLIT=test VARIANTS=mn,latin,en run "$TEST_IDS" "$MODEL"
     done
+    ;;
+  d6eval)   # 2026-11-07: Modal-ын кредит дууссан тул d6-г (checkpoint-100) Kaggle T4 дээр хэмжинэ.
+            # Input: кодын dataset, t2s-adapter-d2 (D2 part), t2s-adapter-d5d6 (t2s_adapter_d5d6.zip.partNN + SHA256_d5d6.txt:
+            # adapters/d5__arctic-r1-7b ба adapters/d6__arctic-r1-7b, fp16). Гинж: HF суурь + d2 → d5 → d6 (merge_lora fp32 → fp16).
+            # D6_RUNS (анхдагч "M1s6:fresh M1s6:test"); D6_CONTROL=1 бол дараа нь M1s5:fresh (Modal L4-ийн M1s5-тай ижил
+            # T4 дээрх хяналт). Дууссан асуултыг алгасна (eval resume).
+    MODEL=arctic-r1-7b
+    VARS="--var best_a=${BEST_A:-A7}"
+    T0=$(date +%s); mins() { echo "$(( ($(date +%s) - T0) / 60 )) мин"; }
+    D5A="adapters/d5__${MODEL}"; D6A="adapters/d6__${MODEL}"
+    D2M="adapters/d2__${MODEL}__merged16"; D5M="${D5A}__merged16"; D6M="${D6A}__merged16"
+    if [ ! -f "$D6A/adapter_model.safetensors" ]; then
+      P0="$(find "${ADAPTER_SRC:-/kaggle/input}" -name 't2s_adapter_d5d6.zip.part00' 2>/dev/null | head -1 || true)"
+      [ -n "$P0" ] || { log "d5/d6 adapter алга: t2s_adapter_d5d6.zip.part00 олдсонгүй"; exit 2; }
+      D="$(dirname "$P0")"
+      cat "$D"/t2s_adapter_d5d6.zip.part* > /tmp/t2s_adapter_d5d6.zip
+      [ "$(sha256sum /tmp/t2s_adapter_d5d6.zip | cut -d' ' -f1)" = "$(cut -d' ' -f1 "$D/SHA256_d5d6.txt")" ] \
+        || { log "d5d6 zip-ийн SHA256 таарсангүй"; exit 2; }
+      python -c "import zipfile; zipfile.ZipFile('/tmp/t2s_adapter_d5d6.zip').extractall('.')"
+      rm -f /tmp/t2s_adapter_d5d6.zip
+    fi
+    if [ ! -f build/index_plus_dev/.ok ]; then
+      T2S_EMBED_DEVICE=auto t2s index-build --dev-examples --extra-examples knowledge/examples_plus.jsonl \
+        --out build/index_plus_dev > build/index_plus_dev.json && touch build/index_plus_dev/.ok
+    fi
+    [ -f build/translations/m1_madlad_improved.jsonl ] || { log "m1_madlad_improved.jsonl кэш алга"; exit 2; }
+    if [ ! -f "$D6M/t2s_merge.json" ]; then
+      if [ ! -f "$D5M/t2s_merge.json" ]; then
+        D2_MERGE_ONLY=1 serve_d2_merged
+        log "d5-ыг D2 дээр нэгтгэж байна ($(mins))"
+        python scripts/notebook/merge_lora.py --base "$D2M" --adapter "$D5A" --out "$D5M"
+        rm -rf "$D2M"
+      fi
+      log "d6-г d5 дээр нэгтгэж байна ($(mins))"
+      python scripts/notebook/merge_lora.py --base "$D5M" --adapter "$D6A" --out "$D6M"
+      [ "${D6_CONTROL:-0}" = 1 ] || rm -rf "$D5M"
+    fi
+    CUR=""
+    for R in ${D6_RUNS:-M1s6:fresh M1s6:test} $([ "${D6_CONTROL:-0}" = 1 ] && echo M1s5:fresh); do
+      ID="${R%%:*}"; SPL="${R##*:}"
+      case "$ID" in M1s6) SRV=d6; MP="$D6M" ;; M1s5) SRV=d5; MP="$D5M" ;; *) log "d6eval: үл мэдэгдэх run $ID"; continue ;; esac
+      [ -f "$MP/t2s_merge.json" ] || { log "d6eval: $MP алга — $R алгасав"; continue; }
+      if [ "$CUR" != "$SRV" ]; then
+        bash "$S/serve_model.sh" stop || true
+        MODEL_PATH="$MP" SERVED="$SRV" bash "$S/serve_model.sh" "$MODEL"; CUR="$SRV"
+      fi
+      log "d6eval: $ID $SPL ($(mins))"
+      python -m mn_text2sql eval --run "$ID" --model "$MODEL" --split "$SPL" --variants mn --workers "${WORKERS:-8}" $VARS \
+        || log "d6eval: $ID $SPL алдаатай дууссан"
+    done
+    ;;
+  d7)   # 2026-11-08: d7 — d6-аас үргэлжлүүлэх QLoRA (Kaggle 2×T4). Input: кодын dataset (build/train_q7/train_q7.jsonl
+        # KEEP_FILES-д), t2s-adapter-d2, t2s-adapter-d5d6. Алхам бүр build/d7/-д тэмдэг/хуулбар үлдээнэ (notebook build/-ийг
+        # архивладаг) тул дараагийн сесс (өмнөх Output-ыг input болговол) дууссан алхмыг алгасна:
+        #   validate (PG) → sample + cot (d6, vLLM) → build (recipe d7) → sft (QLoRA DDP, суурь d6 merged16; checkpoint
+        #   /kaggle/working/d7_train-д) → merge (d7 → fp16) → eval M1s7 fresh/test → reselect M1s7_v3 (rules v3).
+        # D7_BUDGET_MIN (анхдагч 680): сургалт T_END − D7_EVAL_RESERVE_MIN (анхдагч 200) минутад checkpoint хадгалаад зогсоно.
+    MODEL=arctic-r1-7b
+    type t2s_train >/dev/null 2>&1 || t2s_train() { python -m mn_text2sql.training "$@"; }
+    export T2S_BEST_A="${BEST_A:-A7}"
+    VARS="--var best_a=$T2S_BEST_A"
+    T0=$(date +%s); mins() { echo "$(( ($(date +%s) - T0) / 60 )) мин"; }
+    T_END=$(( T0 + ${D7_BUDGET_MIN:-680} * 60 ))
+    SRC="${TRAIN_SRC:-/kaggle/input}"
+    W="${D7_WORK:-/kaggle/working}"; [ -d "$W" ] || W="$T2S_ROOT/adapters"
+    B=build/d7; mkdir -p "$B/samples" data/train/sft
+    # sample/cot-ийн гаралт build/ дотор (notebook 15 мин тутам архивлана → тасарвал дараагийн сесс үргэлжилнэ)
+    if [ ! -L data/train/samples ]; then
+      if [ -d data/train/samples ]; then cp -n data/train/samples/* "$B/samples/" 2>/dev/null || true; rm -rf data/train/samples; fi
+      ln -s "$PWD/$B/samples" data/train/samples
+    fi
+    D5A="adapters/d5__${MODEL}"; D6A="adapters/d6__${MODEL}"; D7A="adapters/d7__${MODEL}"
+    D2M="adapters/d2__${MODEL}__merged16"; D5M="${D5A}__merged16"; D6M="${D6A}__merged16"; D7M="${D7A}__merged16"
+    TD="$W/d7_train"; AD="$TD/d7__$MODEL"; OUTA="$W/adapters_out/d7__$MODEL"
+    d7_ckpt() { { find "$@" -path '*d7__*/checkpoint-*/trainer_state.json' 2>/dev/null || true; } \
+                  | sed -E 's#^(.*/checkpoint-([0-9]+))/trainer_state.json$#\2 \1#' | sort -n | tail -1 | cut -d' ' -f2; }
+    acp() { cp "$1" "$2.tmp" && mv -f "$2.tmp" "$2"; }   # архивын thread хагас хуулбар авахгүй
+    left_min() { echo $(( (T_END - $(date +%s)) / 60 )); }
+    log "### d7: $(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>/dev/null | tr '\n' ';') budget ${D7_BUDGET_MIN:-680} мин"
+    if [ "${D7_PINS:-1}" = 1 ]; then
+      pip install -q -r requirements-d3.txt; pip uninstall -y -q torchaudio || true
+    fi
+    log "хувилбар: $(python -c "import torch, transformers, trl, peft, vllm; print('torch', torch.__version__, '| transformers', transformers.__version__, '| trl', trl.__version__, '| peft', peft.__version__, '| vllm', vllm.__version__)")"
+    # 0a) Өмнөх сессийн build/d7 (validate + sample-ийн хагас), кодын dataset-д t2s_d7_state.zip болгож оруулсан
+    #     (2026-11-08: амжилтгүй V35-ийн Output-ыг input болгож болохгүй байсан)
+    if [ ! -f "$B/own_d7_clean.jsonl" ]; then
+      ST="$(find "$SRC" -name 't2s_d7_state.zip' 2>/dev/null | head -1 || true)"
+      if [ -n "$ST" ]; then
+        python -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall('.')" "$ST"
+        log "d7 төлөв сэргээв: $ST ($(wc -l < "$B/samples/${MODEL}__h4s__own_d7_clean.stats.jsonl" 2>/dev/null || echo 0) sample stats)"
+      fi
+    fi
+    # 0) Өмнөх сессийн дууссан adapter (Output → input)
+    if [ ! -f "$OUTA/t2s_meta.json" ]; then
+      PREV="$(find "$SRC" -path "*adapters_out/d7__$MODEL/t2s_meta.json" 2>/dev/null | head -1 || true)"
+      if [ -n "$PREV" ]; then mkdir -p "$OUTA"; cp "$(dirname "$PREV")"/* "$OUTA"/; log "d7 adapter өмнөх сессээс: $(dirname "$PREV")"; fi
+    fi
+    # 0b) 2026-11-12 (docs/review/FULL_REVIEW_2026-11-12.md A1–A4) — merge/GPU-ээс ӨМНӨ:
+    #     D7_EVAL_ONLY=1: сургасан adapter алга бол дахин сургахгүй, зогсоно; D7_ADAPTER_SHA256 (заавал биш) — adapter-ийн хэш;
+    #     fresh2 (битүүмжилсэн) зөвхөн ALLOW_FINAL=1-тэй; split бүрийн MADLAD орчуулгын хамралт — дутуу бол M1 adapter-аар
+    #     орчуулж нэгтгэнэ, тэгээд ч дутуу бол зогсоно (eval нь дутуу кэштэй үед ажиллахгүй — өмнө нь алдаа нуугддаг байв).
+    R7="${D7_RUN:-M1s7}"
+    if [ "${D7_EVAL_ONLY:-0}" = 1 ] && [ ! -f "$OUTA/t2s_meta.json" ]; then
+      log "d7: D7_EVAL_ONLY=1 боловч сургасан adapter (adapters_out/d7__$MODEL) input-д алга — дахин сургахгүй, зогсоно"; exit 2
+    fi
+    if [ -n "${D7_ADAPTER_SHA256:-}" ]; then
+      [ "$(sha256sum "$OUTA/adapter_model.safetensors" 2>/dev/null | cut -d' ' -f1)" = "$D7_ADAPTER_SHA256" ] \
+        || { log "d7: adapter-ийн SHA256 таарсангүй (хүлээсэн $D7_ADAPTER_SHA256)"; exit 2; }
+    fi
+    case " ${D7_SPLITS:-fresh test} " in *" fresh2 "*)
+      [ "${ALLOW_FINAL:-0}" = 1 ] || { log "d7: fresh2 битүүмжилсэн — override-д ALLOW_FINAL=1 заагаагүй тул зогсоно"; exit 2; } ;;
+    esac
+    # 2026-11-20: fresh3-ийг d7 stage хэзээ ч хэмжихгүй — эцсийн d7 хэмжилт зөвхөн STAGE=d8 D8_FINAL_BASE=d7 F3_FINAL=1 (битүүмжтэй)
+    case " ${D7_SPLITS:-fresh test} " in *" fresh3 "*)
+      log "d7: fresh3 битүүмжилсэн — эцсийн хэмжилтийг STAGE=d8 D8_FINAL_BASE=d7-ээр л хийнэ, зогсоно"; exit 2 ;;
+    esac
+    [ -f build/translations/m1_madlad_improved.jsonl ] || { log "m1_madlad_improved.jsonl кэш алга"; exit 2; }
+    d7_cov() {   # $1 = split → кэшид (mn) байхгүй/хоосон/хуучирсан асуултын тоо (асуултын текст хэвлэхгүй)
+      python - "$1" <<'PY'
+import json, sys
+cache = {}
+for x in open("build/translations/m1_madlad_improved.jsonl", encoding="utf-8"):
+    if x.strip():
+        r = json.loads(x); cache[f'{r["id"]}:{r["variant"]}'] = r
+miss = 0
+for x in open(f"evalset/{sys.argv[1]}.jsonl", encoding="utf-8"):
+    if x.strip():
+        q = json.loads(x); r = cache.get(f'{q["id"]}:mn') or {}
+        miss += not (r.get("text") or "").strip() or (r.get("source") or "").strip() != q["question_mn"].strip()
+print(miss)
+PY
+    }
+    d7_merge() {   # $1 = split-ийн кэш → үндсэн кэшид нэмнэ (хуучин/хоосон мөрийг ижил id:variant-аар солино)
+      python - "build/translations/m1_madlad_improved.jsonl" "$1" <<'PY'
+import json, sys
+main, extra = sys.argv[1], sys.argv[2]
+new = {}
+for x in open(extra, encoding="utf-8"):
+    if x.strip():
+        r = json.loads(x)
+        if (r.get("text") or "").strip():
+            new[(r["id"], r["variant"])] = x if x.endswith("\n") else x + "\n"
+keep = [x if x.endswith("\n") else x + "\n" for x in open(main, encoding="utf-8")
+        if x.strip() and (json.loads(x)["id"], json.loads(x)["variant"]) not in new]
+open(main, "w", encoding="utf-8", newline="\n").writelines(keep + list(new.values()))
+print(f"кэш {main}: +{len(new)} мөр ({extra})")
+PY
+    }
+    for SPL in ${D7_SPLITS:-fresh test}; do
+      M="$(d7_cov "$SPL")" || { log "d7: $SPL орчуулгын хамралтыг шалгаж чадсангүй"; exit 2; }
+      [ "$M" = 0 ] && continue
+      TAG="m1_madlad_improved_$SPL"
+      PC="$(find "$SRC" "$W" -name "$TAG.jsonl" 2>/dev/null | head -1 || true)"   # өмнөх сессийн орчуулга
+      if [ -n "$PC" ]; then d7_merge "$PC"; M="$(d7_cov "$SPL")"; fi
+      if [ "$M" != 0 ]; then
+        log "d7: $SPL — MADLAD орчуулга $M асуултад дутуу → M1 adapter-аар орчуулна ($(mins))"
+        MA="$W/madlad_m1"
+        if [ ! -f "$MA/t2s_meta.json" ]; then
+          P="$(find "$SRC" -path "*madlad_m1/t2s_meta.json" 2>/dev/null | head -1 || true)"
+          [ -n "$P" ] || { log "d7: MADLAD M1 adapter (madlad_m1/t2s_meta.json) input-д алга — орчуулж чадахгүй, зогсоно"; exit 2; }
+          mkdir -p "$MA"; cp -r "$(dirname "$P")"/. "$MA/"
+        fi
+        python -c "import bitsandbytes, sentencepiece" 2>/dev/null || pip install -q bitsandbytes sentencepiece
+        pip uninstall -y -q torchao 2>/dev/null || true   # mt stage-тэй адил: peft LoRA ачаалахад хуучин torchao саад болдог
+        python scripts/mt/m0_translate.py --backend hf_seq2seq --model google/madlad400-3b-mt --adapter "$MA" \
+          --hints lexicon --translit improved --split "$SPL" --final-test --variants mn --tag "$TAG" --batch 8 \
+          || { log "d7: $SPL орчуулга алдаатай — зогсоно"; exit 2; }
+        cp "build/translations/$TAG.jsonl" "$W/"
+        d7_merge "build/translations/$TAG.jsonl"
+        M="$(d7_cov "$SPL")"
+      fi
+      [ "$M" = 0 ] || { log "d7: $SPL орчуулга $M асуултад дутуу хэвээр — зогсоно"; exit 2; }
+      cp build/translations/m1_madlad_improved.jsonl "$W/"
+      log "d7: $SPL орчуулгын хамралт бүрэн ($(mins))"
+    done
+    # 1) validate (PG) → own_d7_clean.jsonl — хамгийн хямд, алдаа гарч болох алхам тул merge-ээс өмнө
+    if [ "${D7_EVAL_ONLY:-0}" = 1 ]; then
+      log "d7: D7_EVAL_ONLY=1 — validate/sample/sft алгасна"
+    elif [ ! -f "$B/own_d7_clean.jsonl" ]; then
+      [ -f build/train_q7/train_q7.jsonl ] || { log "build/train_q7/train_q7.jsonl алга"; exit 2; }
+      rm -f data/train/own_d7.jsonl data/train/own_d7_clean.jsonl
+      python scripts/synth/exec_validate.py --in build/train_q7/train_q7.jsonl --out "$B/validated.jsonl" \
+        --rejected "$B/rejected.jsonl" --train-out data/train/own_d7.jsonl --append \
+        --origin own_d7 --source-name own_d7 --stats-out "$B/exec_stats.json" | tail -30
+      t2s_train dedup --only own_d7.jsonl | tail -20
+      acp data/train/own_d7.jsonl "$B/own_d7.jsonl"; acp data/train/own_d7_clean.jsonl "$B/own_d7_clean.jsonl"
+      log "d7 validate ($(mins)): $(wc -l < "$B/own_d7_clean.jsonl") мөр"
+    else
+      cp "$B/own_d7.jsonl" "$B/own_d7_clean.jsonl" data/train/
+    fi
+    [ "${D7_EVAL_ONLY:-0}" = 1 ] || [ -s "$B/own_d7_clean.jsonl" ] || { log "d7: own_d7_clean.jsonl хоосон"; exit 2; }
+    # 2) d5/d6 adapter (fp16 zip) → HF + d2 → d5 → d6 merged16 (sample ба sft-ийн суурь; d7 нэгтгэлд ч хэрэгтэй)
+    if [ ! -f "$D7M/t2s_merge.json" ]; then
+      if [ ! -f "$D6A/adapter_model.safetensors" ]; then
+        P0="$(find "${ADAPTER_SRC:-/kaggle/input}" -name 't2s_adapter_d5d6.zip.part00' 2>/dev/null | head -1 || true)"
+        [ -n "$P0" ] || { log "d5/d6 adapter алга: t2s_adapter_d5d6.zip.part00 олдсонгүй"; exit 2; }
+        D="$(dirname "$P0")"
+        cat "$D"/t2s_adapter_d5d6.zip.part* > /tmp/t2s_adapter_d5d6.zip
+        [ "$(sha256sum /tmp/t2s_adapter_d5d6.zip | cut -d' ' -f1)" = "$(cut -d' ' -f1 "$D/SHA256_d5d6.txt")" ] \
+          || { log "d5d6 zip-ийн SHA256 таарсангүй"; exit 2; }
+        python -c "import zipfile; zipfile.ZipFile('/tmp/t2s_adapter_d5d6.zip').extractall('.')"
+        rm -f /tmp/t2s_adapter_d5d6.zip
+      fi
+      if [ ! -f "$D6M/t2s_merge.json" ]; then
+        if [ ! -f "$D5M/t2s_merge.json" ]; then
+          D2_MERGE_ONLY=1 serve_d2_merged
+          log "d5-ыг D2 дээр нэгтгэж байна ($(mins))"
+          python scripts/notebook/merge_lora.py --base "$D2M" --adapter "$D5A" --out "$D5M"
+          rm -rf "$D2M"
+        fi
+        log "d6-г d5 дээр нэгтгэж байна ($(mins))"
+        python scripts/notebook/merge_lora.py --base "$D5M" --adapter "$D6A" --out "$D6M"
+        rm -rf "$D5M"
+      fi
+    fi
+    # 3) Индекс: build/index_plus (сургалтын prompt — d5/d6-тай ижил), build/index_plus_dev (M1s* үнэлгээ)
+    [ -f build/index/.ok ] || { T2S_EMBED_DEVICE=auto t2s index-build > build/index.json && touch build/index/.ok; }
+    if [ ! -f build/index_plus/.ok ]; then
+      T2S_EMBED_DEVICE=auto t2s index-build --extra-examples knowledge/examples_plus.jsonl --out build/index_plus \
+        > build/index_plus.json && touch build/index_plus/.ok
+    fi
+    if [ ! -f build/index_plus_dev/.ok ]; then
+      T2S_EMBED_DEVICE=auto t2s index-build --dev-examples --extra-examples knowledge/examples_plus.jsonl \
+        --out build/index_plus_dev > build/index_plus_dev.json && touch build/index_plus_dev/.ok
+    fi
+    [ -f build/translations/m1_madlad_improved.jsonl ] || { log "m1_madlad_improved.jsonl кэш алга"; exit 2; }
+    # 4) sample + cot (d6, served нэр = $MODEL). Гаралт build/d7/samples (symlink) — sample нь .stats-аас үргэлжилнэ,
+    #    cot нь үргэлжлүүлдэггүй тул дуусаагүй cot файлыг устгаад дахин
+    DATA="$B/d7__$MODEL.jsonl"
+    if [ ! -f "$OUTA/t2s_meta.json" ] && [ ! -f "$DATA" ] && { [ ! -f "$B/sample.ok" ] || [ ! -f "$B/cot.ok" ]; }; then
+      # Архивын үед тасарсан JSONL мөрийг хасна (notebook нь зөвхөн results/-ийг цэвэрлэдэг; 2026-11-08 V35)
+      python - "$B/samples" <<'PY'
+import json, pathlib, sys
+for f in pathlib.Path(sys.argv[1]).glob("*.jsonl"):
+    good = []
+    for x in f.read_text(encoding="utf-8").splitlines():
+        try:
+            json.loads(x); good.append(x)
+        except ValueError:
+            pass
+    f.write_text("".join(x + "\n" for x in good), encoding="utf-8")
+    print("d7 samples:", f.name, len(good))
+PY
+      MODEL_PATH="$D6M" SERVED="$MODEL" bash "$S/serve_model.sh" "$MODEL"
+      if [ ! -f "$B/sample.ok" ]; then
+        t2s_train sample --model "$MODEL" --source own_d7_clean.jsonl --prompt h4s --n "${SAMPLE_N:-4}" --max-keep "${MAX_KEEP:-2}" | tail -20
+        touch "$B/sample.ok"; log "d7 sample ($(mins))"
+      fi
+      rm -f "$B/samples/"*own_d7_clean__cot.jsonl
+      t2s_train cot --model "$MODEL" --source own_d7_clean.jsonl --prompt h4s | tail -20
+      touch "$B/cot.ok"; log "d7 cot ($(mins))"
+      bash "$S/serve_model.sh" stop || true
+    fi
+    # 5) build → SFT мөр (eval_share 0 — .eval.jsonl үүсэхгүй)
+    if [ ! -f "$DATA" ] && [ ! -f "$OUTA/t2s_meta.json" ]; then
+      T2S_EMBED_DEVICE=auto t2s_train build --recipe d7 --model "$MODEL" > "$B/build_report.json"
+      tail -40 "$B/build_report.json"
+      acp "data/train/sft/d7__$MODEL.jsonl" "$DATA"
+      log "d7 SFT мөр ($(mins)): $(wc -l < "$DATA")"
+    fi
+    # 6) QLoRA SFT (DDP), суурь d6 merged16; checkpoint-оос үргэлжилнэ
+    if [ ! -f "$OUTA/t2s_meta.json" ]; then
+      mkdir -p "$TD"
+      if [ -z "$(d7_ckpt "$AD")" ]; then
+        CK="$(d7_ckpt "$SRC")"
+        if [ -n "$CK" ]; then mkdir -p "$AD"; cp -r "$CK" "$AD/"; log "d7 checkpoint сэргээв: $CK"; fi
+      fi
+      # vLLM-ийн TP worker-ууд GPU санах ойг чөлөөлтөл хүлээнэ (≤ 3 мин)
+      for _ in $(seq 36); do
+        pgrep -f "vllm serve|VllmWorker|EngineCore" >/dev/null 2>&1 || break; sleep 5
+      done
+      NG="$(nvidia-smi -L 2>/dev/null | wc -l || true)"; NP=1; [ "${NG:-0}" -ge 2 ] && NP=2
+      export T2S_SAVE_STEPS="${T2S_SAVE_STEPS:-10}" TOKENIZERS_PARALLELISM=false \
+        PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}" \
+        NCCL_P2P_DISABLE="${NCCL_P2P_DISABLE:-1}" TORCH_NCCL_ASYNC_ERROR_HANDLING="${TORCH_NCCL_ASYNC_ERROR_HANDLING:-1}"
+      export T2S_TRAIN_DEADLINE=$(( T_END - ${D7_EVAL_RESERVE_MIN:-200} * 60 ))
+      log "d7 SFT: $NP процесс, хязгаар $(( (T2S_TRAIN_DEADLINE - $(date +%s)) / 60 )) мин, checkpoint: $(d7_ckpt "$AD")"
+      if [ "$NP" -ge 2 ]; then
+        python -m torch.distributed.run --standalone --nproc_per_node "$NP" -m mn_text2sql.training \
+          sft --recipe d7 --model "$MODEL" --output-dir "$AD" --data-file "$DATA" --base "$D6M"
+      else
+        t2s_train sft --recipe d7 --model "$MODEL" --output-dir "$AD" --data-file "$DATA" --base "$D6M"
+      fi
+      # V37/V49: SFT-ийн env vLLM-д үлдвэл TP=2-ийн custom_all_reduce 'invalid argument'-аар унадаг. V49-д NCCL-ийг
+      # цэвэрлэсэн ч давтагдсан → expandable_segments (VMM санах ойд CUDA IPC handle авч чадахгүй) ч цэвэрлэнэ.
+      unset T2S_TRAIN_DEADLINE NCCL_P2P_DISABLE TORCH_NCCL_ASYNC_ERROR_HANDLING PYTORCH_CUDA_ALLOC_CONF
+      if [ ! -f "$AD/t2s_meta.json" ]; then
+        log "d7 SFT дуусаагүй ($(mins)); checkpoint: $(d7_ckpt "$AD") — Output-ыг input болгоод ижил STAGE=d7"; exit 0
+      fi
+      mkdir -p "$OUTA"
+      for f in adapter_config.json adapter_model.safetensors t2s_meta.json; do cp "$AD/$f" "$OUTA/"; done
+      cp "$B/build_report.json" "$OUTA/" 2>/dev/null || true
+      rm -rf "$AD"/checkpoint-*
+      log "d7 SFT дууслаа ($(mins)) → $OUTA"
+    fi
+    # 7) merge d7 → fp16 (≥ 40 мин үлдсэн үед л; эс бөгөөс дараагийн сесс)
+    if [ ! -f "$D7M/t2s_merge.json" ]; then
+      [ "$(left_min)" -ge 40 ] || { log "d7: merge/eval-д хугацаа хүрэлцэхгүй ($(left_min) мин) — дараагийн сесс"; exit 0; }
+      mkdir -p "$D7A"; cp "$OUTA"/adapter_config.json "$OUTA"/adapter_model.safetensors "$D7A/"
+      log "d7-г d6 дээр нэгтгэж байна ($(mins))"
+      python scripts/notebook/merge_lora.py --base "$D6M" --adapter "$D7A" --out "$D7M"
+      rm -rf "$D6M"
+    fi
+    # 8) eval M1s7 (T_END − 5 мин-д timeout, дараагийн сесс үргэлжилнэ) + reselect M1s7_v3 (DB энд байгаа)
+    #    D7_RUN (анхдагч M1s7): 2026-11-09 V39 — M1s7e (засвар 2 + 8 хувилбарын санал хураалт); олон хувилбартай run-д
+    #    шүүлттэй (_v3f, E4-ийн журам) reselect-ийг нэмж гаргана
+    #    2026-11-12: eval-ийн алдааг (timeout 124-өөс бусад) нуухгүй; дутуу run дээр reselect хийхгүй (FULL_REVIEW A4)
+    MODEL_PATH="$D7M" SERVED=d7 bash "$S/serve_model.sh" "$MODEL"
+    EVAL_FAIL=0
+    for SPL in ${D7_SPLITS:-fresh test}; do
+      REM=$(( $(left_min) - 5 )); [ "$REM" -ge 10 ] || { log "d7: $R7 $SPL — хугацаа дууссан"; break; }
+      log "d7: $R7 $SPL ($(mins), үлдсэн $REM мин)"
+      RC=0
+      timeout "${REM}m" python -m mn_text2sql eval --run "$R7" --model "$MODEL" --split "$SPL" --variants mn         --workers "${WORKERS:-8}" $VARS || RC=$?
+      if [ "$RC" = 124 ]; then log "d7: $R7 $SPL хугацаагаар зогссон — дараагийн сесс үргэлжилнэ"
+      elif [ "$RC" != 0 ]; then log "!!! d7: $R7 $SPL АЛДАА (exit $RC)"; EVAL_FAIL=1; fi
+    done
+    bash "$S/serve_model.sh" stop || true
+    d7_done() {   # $1 = split → run-ийн өвөрмөц асуултын тоо split-ийн хэмжээтэй тэнцүү эсэх
+      python - "$1" "results/runs/$1/$R7/${MODEL}__mn__s0.jsonl" <<'PY'
+import json, os, sys
+n = sum(1 for x in open(f"evalset/{sys.argv[1]}.jsonl", encoding="utf-8") if x.strip())
+ids = set()
+if os.path.exists(sys.argv[2]):
+    for x in open(sys.argv[2], encoding="utf-8"):
+        try:
+            r = json.loads(x)
+        except ValueError:
+            continue
+        if r.get("variant", "mn") == "mn":
+            ids.add(r["question_id"])
+print(f"{len(ids)}/{n}")
+sys.exit(0 if len(ids) >= n else 1)
+PY
+    }
+    for SPL in ${D7_SPLITS:-fresh test}; do
+      CNT="$(d7_done "$SPL")" || { log "d7: $R7 $SPL дутуу ($CNT) — reselect хийхгүй (дараагийн сесс үргэлжилнэ)"; continue; }
+      python -m mn_text2sql reselect --from "$R7" --to "${R7}_v3" --split "$SPL" --no-filter         --refix afx --kpi-fix --trunc-date --rules v3 2>&1 | tail -5 || log "d7: ${R7}_v3 $SPL reselect алдаатай"
+      if [ "$R7" != M1s7 ]; then
+        python -m mn_text2sql reselect --from "$R7" --to "${R7}_v3f" --split "$SPL"           --refix afx --kpi-fix --trunc-date --rules v3 2>&1 | tail -5 || log "d7: ${R7}_v3f $SPL reselect алдаатай"
+      fi
+      log "d7: ${R7}_v3/_v3f $SPL ($CNT)"
+    done
+    [ "$EVAL_FAIL" = 0 ] || { log "d7: eval алдаатай дууссан — дээрх лог"; exit 3; }
+    ;;
+  d8)   # 2026-11-18: d8 — d7-оос үргэлжлүүлэх QLoRA (Kaggle 2×T4), d7 stage-ийн журмаар. Input: кодын dataset
+        # (build/train_q8/train_q8.jsonl KEEP_FILES-д), t2s-adapter-d2, t2s-adapter-d5d6, d7 adapter (adapters_out/d7__*),
+        # MADLAD M1 adapter (madlad_m1). Шинэ зүйл: sample-ийн h4s prompt-д цэвэр question_en-ийн оронд сургалтын асуултын
+        # MADLAD M1 орчуулга (T2S_TRAIN_EN_CACHE; үнэлгээтэй ижил оролт — сургалт/хэрэглээний зөрүү, WORKLOG 2026-11-16);
+        # cot нь цэвэр англиар. Алхмууд: validate → MADLAD (train_q8) → d2→d5→d6→d7 merged16 → sample + cot (d7) →
+        # build (recipe d8) → sft (суурь d7 merged16) → merge d8 → eval D8_RUN (анхдагч M1s8e) D8_SPLITS (анхдагч
+        # "fresh test") → reselect _v3f. fresh2 ашиглагдсан (дахин хэмжихгүй); fresh3 зөвхөн F3_FINAL=1 + D8_EVAL_ONLY=1.
+    MODEL=arctic-r1-7b
+    type t2s_train >/dev/null 2>&1 || t2s_train() { python -m mn_text2sql.training "$@"; }
+    export T2S_BEST_A="${BEST_A:-A7}"
+    VARS="--var best_a=$T2S_BEST_A"
+    T0=$(date +%s); mins() { echo "$(( ($(date +%s) - T0) / 60 )) мин"; }
+    T_END=$(( T0 + ${D8_BUDGET_MIN:-680} * 60 ))
+    SRC="${TRAIN_SRC:-/kaggle/input}"
+    W="${D8_WORK:-/kaggle/working}"; [ -d "$W" ] || W="$T2S_ROOT/adapters"
+    B=build/d8; mkdir -p "$B/samples" data/train/sft
+    if [ ! -L data/train/samples ]; then
+      if [ -d data/train/samples ]; then cp -n data/train/samples/* "$B/samples/" 2>/dev/null || true; rm -rf data/train/samples; fi
+      ln -s "$PWD/$B/samples" data/train/samples
+    fi
+    D5A="adapters/d5__${MODEL}"; D6A="adapters/d6__${MODEL}"; D7A="adapters/d7__${MODEL}"; D8A="adapters/d8__${MODEL}"
+    D2M="adapters/d2__${MODEL}__merged16"; D5M="${D5A}__merged16"; D6M="${D6A}__merged16"; D7M="${D7A}__merged16"
+    D8M="${D8A}__merged16"
+    TD="$W/d8_train"; AD="$TD/d8__$MODEL"; OUTA="$W/adapters_out/d8__$MODEL"; OUT7="$W/adapters_out/d7__$MODEL"
+    d8_ckpt() { { find "$@" -path '*d8__*/checkpoint-*/trainer_state.json' 2>/dev/null || true; } \
+                  | sed -E 's#^(.*/checkpoint-([0-9]+))/trainer_state.json$#\2 \1#' | sort -n | tail -1 | cut -d' ' -f2; }
+    acp() { cp "$1" "$2.tmp" && mv -f "$2.tmp" "$2"; }
+    left_min() { echo $(( (T_END - $(date +%s)) / 60 )); }
+    log "### d8: $(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>/dev/null | tr '\n' ';') budget ${D8_BUDGET_MIN:-680} мин"
+    R8="${D8_RUN:-M1s8e}"
+    if [ "${D8_TRAIN_ONLY:-0}" = 1 ] && [ "${D8_EVAL_ONLY:-0}" = 1 ]; then
+      log "d8: D8_TRAIN_ONLY=1 ба D8_EVAL_ONLY=1 зэрэг — зөрчилтэй, зогсоно"; exit 2
+    fi
+    # D8_FINAL_BASE=d7: d8 нь fresh/test дээр M1s7e_v3f-ээс сул бол эцсийн (fresh3) хэмжилтийг d7 merged16 + M1s7e-ээр
+    # ижил битүүмжийн хамгаалалттайгаар хийнэ (d7 stage-д fresh3-ийн хамгаалалт байхгүй тул энд).
+    FINAL7=0
+    case "${D8_FINAL_BASE:-d8}" in
+      d8) ;;
+      d7) FINAL7=1
+          # зөвхөн fresh3 (fresh/test-ийн M1s7e суурь үр дүнг дахин бичихгүй); d8-ийн sha заасан бол зөрчилтэй тохиргоо
+          [ "${D8_EVAL_ONLY:-0}" = 1 ] && [ "$R8" = M1s7e ] && [ "${D8_SPLITS:-}" = fresh3 ] \
+            || { log "d8: D8_FINAL_BASE=d7 нь D8_EVAL_ONLY=1, D8_RUN=M1s7e, D8_SPLITS=fresh3 шаардана"; exit 2; }
+          [ -z "${D8_ADAPTER_SHA256:-}" ] || { log "d8: D8_FINAL_BASE=d7 ба D8_ADAPTER_SHA256 зэрэг — зөрчилтэй, зогсоно"; exit 2; } ;;
+      *) log "d8: үл мэдэгдэх D8_FINAL_BASE=${D8_FINAL_BASE}"; exit 2 ;;
+    esac
+    # 0) Битүүмж: fresh2 нэг удаа хэмжигдсэн (V42); fresh3 зөвхөн эцсийн нэг удаагийн хэмжилтэд
+    for SPL in ${D8_SPLITS:-fresh test}; do
+      case "$SPL" in
+        fresh2) log "d8: fresh2 ашиглагдсан (V42) — дахин хэмжихгүй, зогсоно"; exit 2 ;;
+        fresh3) { [ "${F3_FINAL:-0}" = 1 ] && [ "${D8_EVAL_ONLY:-0}" = 1 ]; } \
+                  || { log "d8: fresh3 битүүмжилсэн — F3_FINAL=1 ба D8_EVAL_ONLY=1 хоёулаа шаардлагатай"; exit 2; }
+                if [ "$FINAL7" = 1 ]; then
+                  [ -n "${D7_ADAPTER_SHA256:-}" ] || { log "d8: fresh3-ийн эцсийн хэмжилтэд (d7) D7_ADAPTER_SHA256 заавал"; exit 2; }
+                else
+                  [ -n "${D8_ADAPTER_SHA256:-}" ] || { log "d8: fresh3-ийн эцсийн хэмжилтэд D8_ADAPTER_SHA256 заавал"; exit 2; }
+                fi
+                # нэг удаагийн хэмжилт: өөр run-ийн fresh3 үр дүн аль хэдийн байвал зогсоно (тасарсан ижил run-ийг үргэлжлүүлж болно)
+                for OTHER in results/runs/fresh3/*/; do
+                  [ -d "$OTHER" ] || continue
+                  [ "$(basename "$OTHER")" = "$R8" ] || [ "$(basename "$OTHER")" = "${R8}_v3f" ] \
+                    || { log "d8: fresh3 өмнө нь хэмжигдсэн ($(basename "$OTHER")) — дахин хэмжихгүй"; exit 2; }
+                done ;;
+      esac
+    done
+    if [ "${D8_PINS:-1}" = 1 ]; then
+      pip install -q -r requirements-d3.txt; pip uninstall -y -q torchaudio || true
+    fi
+    log "хувилбар: $(python -c "import torch, transformers, trl, peft, vllm; print('torch', torch.__version__, '| transformers', transformers.__version__, '| trl', trl.__version__, '| peft', peft.__version__, '| vllm', vllm.__version__)")"
+    # 0a) Өмнөх сессийн adapter-ууд (Output → input): d8 (дууссан бол), d7 (заавал — суурь)
+    if [ ! -f "$OUTA/t2s_meta.json" ]; then
+      PREV="$(find "$SRC" -path "*adapters_out/d8__$MODEL/t2s_meta.json" 2>/dev/null | head -1 || true)"
+      if [ -n "$PREV" ]; then mkdir -p "$OUTA"; cp "$(dirname "$PREV")"/* "$OUTA"/; log "d8 adapter өмнөх сессээс: $(dirname "$PREV")"; fi
+    fi
+    if [ ! -f "$OUT7/t2s_meta.json" ]; then
+      P7="$(find "$SRC" -path "*adapters_out/d7__$MODEL/t2s_meta.json" 2>/dev/null | head -1 || true)"
+      [ -n "$P7" ] || { log "d8: d7 adapter (adapters_out/d7__$MODEL) input-д алга — суурь бэлдэж чадахгүй, зогсоно"; exit 2; }
+      mkdir -p "$OUT7"; cp "$(dirname "$P7")"/* "$OUT7"/; log "d7 adapter: $(dirname "$P7")"
+    fi
+    SHA7="$(sha256sum "$OUT7/adapter_model.safetensors" | cut -d' ' -f1)"; log "d7 adapter sha256: $SHA7"
+    if [ -n "${D7_ADAPTER_SHA256:-}" ] && [ "$SHA7" != "$D7_ADAPTER_SHA256" ]; then
+      log "d8: d7 adapter-ийн SHA256 таарсангүй (хүлээсэн $D7_ADAPTER_SHA256)"; exit 2
+    fi
+    if [ "${D8_EVAL_ONLY:-0}" = 1 ] && [ "$FINAL7" != 1 ] && [ ! -f "$OUTA/t2s_meta.json" ]; then
+      log "d8: D8_EVAL_ONLY=1 боловч сургасан adapter (adapters_out/d8__$MODEL) input-д алга — зогсоно"; exit 2
+    fi
+    if [ -n "${D8_ADAPTER_SHA256:-}" ]; then
+      [ "$(sha256sum "$OUTA/adapter_model.safetensors" 2>/dev/null | cut -d' ' -f1)" = "$D8_ADAPTER_SHA256" ] \
+        || { log "d8: adapter-ийн SHA256 таарсангүй (хүлээсэн $D8_ADAPTER_SHA256)"; exit 2; }
+    fi
+    [ -f build/translations/m1_madlad_improved.jsonl ] || { log "m1_madlad_improved.jsonl кэш алга"; exit 2; }
+    d8_madlad() {   # MADLAD M1 adapter-ийг $W/madlad_m1-д бэлдэнэ
+      MA="$W/madlad_m1"
+      if [ ! -f "$MA/t2s_meta.json" ]; then
+        P="$(find "$SRC" -path "*madlad_m1/t2s_meta.json" 2>/dev/null | head -1 || true)"
+        [ -n "$P" ] || { log "d8: MADLAD M1 adapter (madlad_m1/t2s_meta.json) input-д алга — зогсоно"; exit 2; }
+        mkdir -p "$MA"; cp -r "$(dirname "$P")"/. "$MA/"
+      fi
+      python -c "import bitsandbytes, sentencepiece" 2>/dev/null || pip install -q bitsandbytes sentencepiece
+      # torchao нь MADLAD-ын peft ачаалалд саад болдог (mt stage) — SFT өмнөх хувилбараараа ажиллах ёстой тул d8_tao_back-аар сэргээнэ
+      TAO_V="${TAO_V:-$(python -c "import importlib.metadata as m; print(m.version('torchao'))" 2>/dev/null || true)}"
+      pip uninstall -y -q torchao 2>/dev/null || true
+    }
+    d8_tao_back() {
+      if [ -n "${TAO_V:-}" ] && ! python -c "import torchao" 2>/dev/null; then
+        if pip install -q "torchao==$TAO_V"; then log "torchao $TAO_V сэргээв"; else log "!!! torchao $TAO_V сэргээж чадсангүй"; fi
+      fi
+    }
+    # 0b) Үнэлгээний split бүрийн MADLAD орчуулгын хамралт (d7 stage-тэй ижил; асуултын текст хэвлэхгүй)
+    d8_cov() {
+      python - "$1" <<'PY'
+import json, sys
+cache = {}
+for x in open("build/translations/m1_madlad_improved.jsonl", encoding="utf-8"):
+    if x.strip():
+        r = json.loads(x); cache[f'{r["id"]}:{r["variant"]}'] = r
+miss = 0
+for x in open(f"evalset/{sys.argv[1]}.jsonl", encoding="utf-8"):
+    if x.strip():
+        q = json.loads(x); r = cache.get(f'{q["id"]}:mn') or {}
+        miss += not (r.get("text") or "").strip() or (r.get("source") or "").strip() != q["question_mn"].strip()
+print(miss)
+PY
+    }
+    d8_merge() {
+      python - "build/translations/m1_madlad_improved.jsonl" "$1" <<'PY'
+import json, sys
+main, extra = sys.argv[1], sys.argv[2]
+new = {}
+for x in open(extra, encoding="utf-8"):
+    if x.strip():
+        r = json.loads(x)
+        if (r.get("text") or "").strip():
+            new[(r["id"], r["variant"])] = x if x.endswith("\n") else x + "\n"
+keep = [x if x.endswith("\n") else x + "\n" for x in open(main, encoding="utf-8")
+        if x.strip() and (json.loads(x)["id"], json.loads(x)["variant"]) not in new]
+open(main, "w", encoding="utf-8", newline="\n").writelines(keep + list(new.values()))
+print(f"кэш {main}: +{len(new)} мөр ({extra})")
+PY
+    }
+    EVAL_SPLITS="${D8_SPLITS:-fresh test}"; [ "${D8_TRAIN_ONLY:-0}" = 1 ] && EVAL_SPLITS=""
+    for SPL in $EVAL_SPLITS; do
+      M="$(d8_cov "$SPL")" || { log "d8: $SPL орчуулгын хамралтыг шалгаж чадсангүй"; exit 2; }
+      [ "$M" = 0 ] && continue
+      TAG="m1_madlad_improved_$SPL"
+      PC="$(find "$SRC" "$W" -name "$TAG.jsonl" 2>/dev/null | head -1 || true)"
+      if [ -n "$PC" ]; then d8_merge "$PC"; M="$(d8_cov "$SPL")"; fi
+      if [ "$M" != 0 ]; then
+        log "d8: $SPL — MADLAD орчуулга $M асуултад дутуу → M1 adapter-аар орчуулна ($(mins))"
+        d8_madlad
+        python scripts/mt/m0_translate.py --backend hf_seq2seq --model google/madlad400-3b-mt --adapter "$MA" \
+          --hints lexicon --translit improved --split "$SPL" --final-test --variants mn --tag "$TAG" --batch 8 \
+          || { log "d8: $SPL орчуулга алдаатай — зогсоно"; exit 2; }
+        cp "build/translations/$TAG.jsonl" "$W/"
+        d8_merge "build/translations/$TAG.jsonl"
+        M="$(d8_cov "$SPL")"
+      fi
+      [ "$M" = 0 ] || { log "d8: $SPL орчуулга $M асуултад дутуу хэвээр — зогсоно"; exit 2; }
+      cp build/translations/m1_madlad_improved.jsonl "$W/"
+      log "d8: $SPL орчуулгын хамралт бүрэн ($(mins))"
+    done
+    d8_tao_back
+    # 1) validate (PG) → own_d8_clean.jsonl
+    if [ "${D8_EVAL_ONLY:-0}" = 1 ]; then
+      log "d8: D8_EVAL_ONLY=1 — validate/sample/sft алгасна"
+    elif [ ! -f "$B/own_d8_clean.jsonl" ]; then
+      [ -f build/train_q8/train_q8.jsonl ] || { log "build/train_q8/train_q8.jsonl алга"; exit 2; }
+      rm -f data/train/own_d8.jsonl data/train/own_d8_clean.jsonl
+      python scripts/synth/exec_validate.py --in build/train_q8/train_q8.jsonl --out "$B/validated.jsonl" \
+        --rejected "$B/rejected.jsonl" --train-out data/train/own_d8.jsonl --append \
+        --origin own_d8 --source-name own_d8 --stats-out "$B/exec_stats.json" | tail -30
+      t2s_train dedup --only own_d8.jsonl | tail -20
+      acp data/train/own_d8.jsonl "$B/own_d8.jsonl"; acp data/train/own_d8_clean.jsonl "$B/own_d8_clean.jsonl"
+      sha256sum build/train_q8/train_q8.jsonl | cut -d' ' -f1 > "$B/INPUT_SHA"
+      log "d8 validate ($(mins)): $(wc -l < "$B/own_d8_clean.jsonl") мөр"
+    else
+      # өмнөх сессийн төлөв нь өөр train_q8-аас бол (засварласан өгөгдөл) хуучин sample/SFT-ээр сургахгүй
+      [ "$(cat "$B/INPUT_SHA" 2>/dev/null)" = "$(sha256sum build/train_q8/train_q8.jsonl | cut -d' ' -f1)" ] \
+        || { log "d8: build/d8 нь өөр train_q8.jsonl-аас (INPUT_SHA таарахгүй) — өмнөх Output-гүйгээр эхлүүл"; exit 2; }
+      cp "$B/own_d8.jsonl" "$B/own_d8_clean.jsonl" data/train/
+    fi
+    [ "${D8_EVAL_ONLY:-0}" = 1 ] || [ -s "$B/own_d8_clean.jsonl" ] || { log "d8: own_d8_clean.jsonl хоосон"; exit 2; }
+    # 1b) Сургалтын асуултын MADLAD M1 орчуулга (vLLM асахаас өмнө GPU чөлөөтэй үед) → T2S_TRAIN_EN_CACHE
+    TRC="build/translations/m1_madlad_train_q8.jsonl"
+    DATA="$B/d8__$MODEL.jsonl"
+    if [ "${D8_EVAL_ONLY:-0}" != 1 ] && [ "${D8_MT_TRAIN:-1}" = 1 ] && [ ! -f "$OUTA/t2s_meta.json" ] \
+       && [ ! -f "$DATA" ] && [ ! -f "$B/sample.ok" ]; then
+      if [ ! -s "$TRC" ]; then
+        PT="$(find "$SRC" "$W" -name 'm1_madlad_train_q8.jsonl' 2>/dev/null | head -1 || true)"
+        if [ -n "$PT" ]; then cp "$PT" "$TRC"
+        else
+          d8_madlad
+          log "d8: сургалтын асуултыг MADLAD M1-ээр орчуулна ($(mins))"
+          python scripts/mt/m0_translate.py --backend hf_seq2seq --model google/madlad400-3b-mt --adapter "$MA" \
+            --hints lexicon --translit improved --in build/train_q8/train_q8.jsonl --id-prefix own_d8- \
+            --variants mn --tag m1_madlad_train_q8 --batch 8 || { log "d8: train_q8 орчуулга алдаатай — зогсоно"; exit 2; }
+        fi
+        cp "$TRC" "$W/"
+      fi
+      d8_tao_back
+      # Хамралт: own_d8_clean-ийн мөр бүрт (id:mn|question_mn) хоосон биш орчуулга байх ёстой — эс бөгөөс sample чимээгүй
+      # цэвэр англи руу буцна (tester 2026-11-18 №1)
+      MISS="$(python scripts/dev/mt_cache_cov.py "$TRC" "$B/own_d8_clean.jsonl")" \
+        || { log "d8: орчуулгын хамралтыг шалгаж чадсангүй"; exit 2; }
+      [ "$MISS" = 0 ] || { log "d8: $TRC нь own_d8_clean-ийн $MISS мөрт орчуулгагүй — зогсоно"; exit 2; }
+      export T2S_TRAIN_EN_CACHE="$TRC"
+      log "d8: T2S_TRAIN_EN_CACHE=$TRC ($(wc -l < "$TRC") мөр)"
+    fi
+    if [ "${D8_TRAIN_ONLY:-0}" = 1 ] && [ -f "$OUTA/t2s_meta.json" ]; then
+      log "d8: D8_TRAIN_ONLY=1 ба d8 adapter бэлэн ($(sha256sum "$OUTA/adapter_model.safetensors" | cut -d' ' -f1)) — дуусгав"; exit 0
+    fi
+    # 2) d2 → d5 → d6 → d7 merged16 (sample ба sft-ийн суурь; d8 нэгтгэлд ч хэрэгтэй)
+    # FINAL7: d8 merged16 үлдсэн (d7 merged16 устсан) workspace-д ч d7-г дахин нэгтгэнэ
+    if [ ! -f "$D7M/t2s_merge.json" ] && { [ "$FINAL7" = 1 ] || [ ! -f "$D8M/t2s_merge.json" ]; }; then
+      if [ ! -f "$D6A/adapter_model.safetensors" ]; then
+        P0="$(find "${ADAPTER_SRC:-/kaggle/input}" -name 't2s_adapter_d5d6.zip.part00' 2>/dev/null | head -1 || true)"
+        [ -n "$P0" ] || { log "d5/d6 adapter алга: t2s_adapter_d5d6.zip.part00 олдсонгүй"; exit 2; }
+        D="$(dirname "$P0")"
+        cat "$D"/t2s_adapter_d5d6.zip.part* > /tmp/t2s_adapter_d5d6.zip
+        [ "$(sha256sum /tmp/t2s_adapter_d5d6.zip | cut -d' ' -f1)" = "$(cut -d' ' -f1 "$D/SHA256_d5d6.txt")" ] \
+          || { log "d5d6 zip-ийн SHA256 таарсангүй"; exit 2; }
+        python -c "import zipfile; zipfile.ZipFile('/tmp/t2s_adapter_d5d6.zip').extractall('.')"
+        rm -f /tmp/t2s_adapter_d5d6.zip
+      fi
+      if [ ! -f "$D6M/t2s_merge.json" ]; then
+        if [ ! -f "$D5M/t2s_merge.json" ]; then
+          D2_MERGE_ONLY=1 serve_d2_merged
+          log "d5-ыг D2 дээр нэгтгэж байна ($(mins))"
+          python scripts/notebook/merge_lora.py --base "$D2M" --adapter "$D5A" --out "$D5M"
+          rm -rf "$D2M"
+        fi
+        log "d6-г d5 дээр нэгтгэж байна ($(mins))"
+        python scripts/notebook/merge_lora.py --base "$D5M" --adapter "$D6A" --out "$D6M"
+        rm -rf "$D5M"
+      fi
+      mkdir -p "$D7A"; cp "$OUT7"/adapter_config.json "$OUT7"/adapter_model.safetensors "$D7A/"
+      log "d7-г d6 дээр нэгтгэж байна ($(mins))"
+      python scripts/notebook/merge_lora.py --base "$D6M" --adapter "$D7A" --out "$D7M"
+      rm -rf "$D6M"
+    fi
+    # 3) Индекс (d7 stage-тэй ижил)
+    [ -f build/index/.ok ] || { T2S_EMBED_DEVICE=auto t2s index-build > build/index.json && touch build/index/.ok; }
+    if [ ! -f build/index_plus/.ok ]; then
+      T2S_EMBED_DEVICE=auto t2s index-build --extra-examples knowledge/examples_plus.jsonl --out build/index_plus \
+        > build/index_plus.json && touch build/index_plus/.ok
+    fi
+    if [ ! -f build/index_plus_dev/.ok ]; then
+      T2S_EMBED_DEVICE=auto t2s index-build --dev-examples --extra-examples knowledge/examples_plus.jsonl \
+        --out build/index_plus_dev > build/index_plus_dev.json && touch build/index_plus_dev/.ok
+    fi
+    # 4) sample (MADLAD prompt) + cot (цэвэр англи), d7 merged16-аар
+    if [ "${D8_EVAL_ONLY:-0}" != 1 ] && [ ! -f "$OUTA/t2s_meta.json" ] && [ ! -f "$DATA" ] \
+       && { [ ! -f "$B/sample.ok" ] || [ ! -f "$B/cot.ok" ]; }; then
+      python - "$B/samples" <<'PY'
+import json, pathlib, sys
+for f in pathlib.Path(sys.argv[1]).glob("*.jsonl"):
+    good = []
+    for x in f.read_text(encoding="utf-8").splitlines():
+        try:
+            json.loads(x); good.append(x)
+        except ValueError:
+            pass
+    f.write_text("".join(x + "\n" for x in good), encoding="utf-8")
+    print("d8 samples:", f.name, len(good))
+PY
+      MODEL_PATH="$D7M" SERVED="$MODEL" bash "$S/serve_model.sh" "$MODEL"
+      if [ ! -f "$B/sample.ok" ]; then
+        [ -n "${T2S_TRAIN_EN_CACHE:-}" ] || [ "${D8_MT_TRAIN:-1}" = 0 ] \
+          || { log "d8: sample-ийн өмнө T2S_TRAIN_EN_CACHE тохируулагдаагүй — зогсоно"; exit 2; }
+        # 2 удаа: эхнийх нь timeout-оор алгассан асуултыг хоёр дахь нь (үргэлжлүүлэн) дахин оролдоно
+        for _ in 1 2; do
+          t2s_train sample --model "$MODEL" --source own_d8_clean.jsonl --prompt h4s --n "${SAMPLE_N:-4}" --max-keep "${MAX_KEEP:-2}" | tail -20
+        done
+        touch "$B/sample.ok"; log "d8 sample ($(mins))"
+      fi
+      t2s_train cot --model "$MODEL" --source own_d8_clean.jsonl --prompt h4s | tail -20
+      touch "$B/cot.ok"; log "d8 cot ($(mins))"
+      bash "$S/serve_model.sh" stop || true
+    fi
+    # 5) build → SFT мөр
+    if [ "${D8_EVAL_ONLY:-0}" != 1 ] && [ ! -f "$DATA" ] && [ ! -f "$OUTA/t2s_meta.json" ]; then
+      T2S_EMBED_DEVICE=auto t2s_train build --recipe d8 --model "$MODEL" > "$B/build_report.json"
+      tail -40 "$B/build_report.json"
+      acp "data/train/sft/d8__$MODEL.jsonl" "$DATA"
+      log "d8 SFT мөр ($(mins)): $(wc -l < "$DATA")"
+    fi
+    # 6) QLoRA SFT (DDP), суурь d7 merged16; checkpoint-оос үргэлжилнэ
+    if [ "$FINAL7" != 1 ] && [ ! -f "$OUTA/t2s_meta.json" ]; then
+      mkdir -p "$TD"
+      if [ -z "$(d8_ckpt "$AD")" ]; then
+        CK="$(d8_ckpt "$SRC")"
+        if [ -n "$CK" ]; then mkdir -p "$AD"; cp -r "$CK" "$AD/"; log "d8 checkpoint сэргээв: $CK"; fi
+      fi
+      for _ in $(seq 36); do
+        pgrep -f "vllm serve|VllmWorker|EngineCore" >/dev/null 2>&1 || break; sleep 5
+      done
+      NG="$(nvidia-smi -L 2>/dev/null | wc -l || true)"; NP=1; [ "${NG:-0}" -ge 2 ] && NP=2
+      export T2S_SAVE_STEPS="${T2S_SAVE_STEPS:-10}" TOKENIZERS_PARALLELISM=false \
+        PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}" \
+        NCCL_P2P_DISABLE="${NCCL_P2P_DISABLE:-1}" TORCH_NCCL_ASYNC_ERROR_HANDLING="${TORCH_NCCL_ASYNC_ERROR_HANDLING:-1}"
+      export T2S_TRAIN_DEADLINE=$(( T_END - ${D8_EVAL_RESERVE_MIN:-60} * 60 ))
+      log "d8 SFT: $NP процесс, хязгаар $(( (T2S_TRAIN_DEADLINE - $(date +%s)) / 60 )) мин, checkpoint: $(d8_ckpt "$AD")"
+      if [ "$NP" -ge 2 ]; then
+        python -m torch.distributed.run --standalone --nproc_per_node "$NP" -m mn_text2sql.training \
+          sft --recipe d8 --model "$MODEL" --output-dir "$AD" --data-file "$DATA" --base "$D7M"
+      else
+        t2s_train sft --recipe d8 --model "$MODEL" --output-dir "$AD" --data-file "$DATA" --base "$D7M"
+      fi
+      # V49: expandable_segments vLLM-д үлдэж custom_all_reduce 'invalid argument'-аар унав (d7 stage-ийн тайлбар)
+      unset T2S_TRAIN_DEADLINE NCCL_P2P_DISABLE TORCH_NCCL_ASYNC_ERROR_HANDLING PYTORCH_CUDA_ALLOC_CONF
+      if [ ! -f "$AD/t2s_meta.json" ]; then
+        log "d8 SFT дуусаагүй ($(mins)); checkpoint: $(d8_ckpt "$AD") — Output-ыг input болгоод ижил STAGE=d8"; exit 0
+      fi
+      mkdir -p "$OUTA"
+      for f in adapter_config.json adapter_model.safetensors t2s_meta.json; do cp "$AD/$f" "$OUTA/"; done
+      cp "$B/build_report.json" "$OUTA/" 2>/dev/null || true
+      rm -rf "$AD"/checkpoint-*
+      log "d8 SFT дууслаа ($(mins)) → $OUTA ($(sha256sum "$OUTA/adapter_model.safetensors" | cut -d' ' -f1))"
+    fi
+    # 7) Сургалтын сесс энд зогсож болно (D8_TRAIN_ONLY=1 — eval-ийг дараагийн сесст D8_EVAL_ONLY=1-ээр)
+    if [ "${D8_TRAIN_ONLY:-0}" = 1 ]; then log "d8: D8_TRAIN_ONLY=1 — eval-гүй дуусгав ($(mins))"; exit 0; fi
+    # 8) merge d8 → fp16
+    if [ "$FINAL7" != 1 ] && [ ! -f "$D8M/t2s_merge.json" ]; then
+      [ "$(left_min)" -ge 40 ] || { log "d8: merge/eval-д хугацаа хүрэлцэхгүй ($(left_min) мин) — дараагийн сесс"; exit 0; }
+      mkdir -p "$D8A"; cp "$OUTA"/adapter_config.json "$OUTA"/adapter_model.safetensors "$D8A/"
+      log "d8-г d7 дээр нэгтгэж байна ($(mins))"
+      python scripts/notebook/merge_lora.py --base "$D7M" --adapter "$D8A" --out "$D8M"
+      rm -rf "$D7M"
+    fi
+    # 9) eval D8_RUN + reselect _v3f (rules v3 — M1s7e_v3f-тэй ижил журам)
+    if [ "$FINAL7" = 1 ]; then
+      [ -f "$D7M/t2s_merge.json" ] || { log "d8: D8_FINAL_BASE=d7 боловч $D7M алга — зогсоно"; exit 2; }
+      log "d8: D8_FINAL_BASE=d7 — d7 merged16 + $R8 (SFT/d8 merge алгасна)"
+      MODEL_PATH="$D7M" SERVED=d7 bash "$S/serve_model.sh" "$MODEL"
+    else
+      MODEL_PATH="$D8M" SERVED=d8 bash "$S/serve_model.sh" "$MODEL"
+    fi
+    EVAL_FAIL=0
+    for SPL in ${D8_SPLITS:-fresh test}; do
+      REM=$(( $(left_min) - 5 )); [ "$REM" -ge 10 ] || { log "d8: $R8 $SPL — хугацаа дууссан"; break; }
+      log "d8: $R8 $SPL ($(mins), үлдсэн $REM мин)"
+      RC=0
+      timeout "${REM}m" python -m mn_text2sql eval --run "$R8" --model "$MODEL" --split "$SPL" --variants mn \
+        --workers "${WORKERS:-8}" $VARS || RC=$?
+      if [ "$RC" = 124 ]; then log "d8: $R8 $SPL хугацаагаар зогссон — дараагийн сесс үргэлжилнэ"
+      elif [ "$RC" != 0 ]; then log "!!! d8: $R8 $SPL АЛДАА (exit $RC)"; EVAL_FAIL=1; fi
+    done
+    bash "$S/serve_model.sh" stop || true
+    d8_done() {
+      python - "$1" "results/runs/$1/$R8/${MODEL}__mn__s0.jsonl" <<'PY'
+import json, os, sys
+n = sum(1 for x in open(f"evalset/{sys.argv[1]}.jsonl", encoding="utf-8") if x.strip())
+ids = set()
+if os.path.exists(sys.argv[2]):
+    for x in open(sys.argv[2], encoding="utf-8"):
+        try:
+            r = json.loads(x)
+        except ValueError:
+            continue
+        if r.get("variant", "mn") == "mn":
+            ids.add(r["question_id"])
+print(f"{len(ids)}/{n}")
+sys.exit(0 if len(ids) >= n else 1)
+PY
+    }
+    RES_FAIL=0
+    for SPL in ${D8_SPLITS:-fresh test}; do
+      CNT="$(d8_done "$SPL")" || { log "d8: $R8 $SPL дутуу ($CNT) — reselect хийхгүй"; continue; }
+      python -m mn_text2sql reselect --from "$R8" --to "${R8}_v3f" --split "$SPL" \
+        --refix afx --kpi-fix --trunc-date --rules v3 > "$B/reselect_$SPL.log" 2>&1 \
+        || { log "!!! d8: ${R8}_v3f $SPL reselect алдаатай"; RES_FAIL=1; }
+      tail -5 "$B/reselect_$SPL.log"
+      log "d8: ${R8}_v3f $SPL ($CNT)"
+    done
+    { [ "$EVAL_FAIL" = 0 ] && [ "$RES_FAIL" = 0 ]; } || { log "d8: eval/reselect алдаатай дууссан — дээрх лог"; exit 3; }
     ;;
   *) echo "үл мэдэгдэх STAGE=$STAGE"; exit 2 ;;
 esac

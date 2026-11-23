@@ -161,7 +161,7 @@ def build_parser() -> argparse.ArgumentParser:
                    help="R7: хувилбарын гаралтын DATE_TRUNC-ийг DATE болгож гүйцэтгэнэ (RunOptions.trunc_date-тэй ижил; GPU-гүй)")
     p.add_argument("--refix", choices=["afx", "none"], default=None,
                    help="хувилбарыг raw_output-оос дахин гаргана: afx — M1afx-ийн 4 засвартай, none — засваргүй тулгалт (GPU-гүй)")
-    p.add_argument("--rules", choices=["v1", "v2"], default="v1",
+    p.add_argument("--rules", choices=["v1", "v2", "v3"], default="v1",
                    help="татгалзал/тодруулгын дүрэм: v1 (E4) эсвэл v2 (AUTHORING-ийн 5 ангилал + англи орчуулга; RunOptions.rules_version)")
     p.add_argument("--lint", action="store_true",
                    help="санал хураалтаас fan/chasm ба KPI-ийн lint-д унасан хувилбарыг хасах (RunOptions.vote_lint; GPU-гүй)")
@@ -204,6 +204,16 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--format", choices=["v1", "sft"],
                            help="sft = fine-tune хийсэн орчуулагчийн prompt (M1) → <орчуулагч>.sft.jsonl "
                                 "(анхдагч: models.yaml translator_prompt)")
+
+    p = sub.add_parser("triage", help="асуултын ангилагч (answerable/ambiguous/unanswerable) кэш → reselect --triage")
+    p.add_argument("--split", default="dev")
+    p.add_argument("--variants", default="mn")
+    p.add_argument("--model", default="qwen3.5-9b")
+    p.add_argument("--base-url")
+    p.add_argument("--workers", type=int, default=8)
+    p.add_argument("--samples", type=int, default=5)
+    p.add_argument("--translations", default="m1_madlad_improved", help="build/translations/<нэр>.jsonl ('' = ашиглахгүй)")
+    p.add_argument("--final-test", action="store_true", help="битүүмжилсэн (fresh3) хуваалтад зөвшөөрөх")
 
     p = sub.add_parser("judge", help="LLM judge (туслах хэмжүүр) — run-ийн буруу бичлэгүүдийг дахин үнэлнэ")
     p.add_argument("--file", required=True)
@@ -398,6 +408,12 @@ def main(argv: list[str] | None = None) -> int:
         else:
             from .pipeline.router import build_routes
             _print(build_routes(cfg, items, variants, args.model, args.base_url, args.workers))
+        return 0
+    if args.cmd == "triage":
+        from .pipeline.triage import build_triage
+        _print(build_triage(cfg, _items_for(cfg, args.split), _csv(args.variants), args.model, args.base_url,
+                            args.workers, args.samples, args.translations or None, split=args.split,
+                            final=args.final_test))
         return 0
     if args.cmd == "judge":
         from .eval.judge import run_judge

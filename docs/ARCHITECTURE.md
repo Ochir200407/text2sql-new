@@ -41,3 +41,30 @@ vLLM (OpenAI API) — n хувилбар, seed, prefill, context-ийн хамг
 `training/`: data (BIRD train + BIRDTurk орчуулга + dedup) → synth (C3) → sampling (C1, C2, F10) → formats (chat
 template, D2 RAG prompt, F6 pivot, C4 англи хувь) → sft (TRL + PEFT) → grpo (TRL GRPOTrainer + vLLM, гүйцэтгэлийн
 reward, F4 бонус) → general_eval (Belebele).
+
+## Эцсийн тохиргоо (M1s8e_v3f, 2026-11-23)
+
+Дээрх схем нь harness-ийн бүх боломжийг харуулна. Эцсийн хэмжилтэд (fresh3) ашигласан зам:
+
+```
+монгол асуулт (кирилл)
+  ▼
+орчуулга: MADLAD-400-3B + M1 adapter (санхүүгийн хэллэгт сургасан) → англи асуулт
+          [кэш: build/translations/m1_madlad_improved*.jsonl]
+  ▼
+хайлт (монгол асуултаар): схем · утга · нэр томьёо · жишээ → prompt (загварт зөвхөн англи орчуулга; H4-ийн en_prompt горим)
+  ▼
+Arctic-Text2SQL-R1-7B + d8 (D2 → d5 → d6 → d7 → d8-ыг нэгтгэсэн fp16 жин; vLLM, 2×T4 дээр tensor-parallel 2)
+  8 хувилбар (sampling) · алдаатай/хоосон SQL-ийг 2 удаа засах
+  ▼
+SQLite → PostgreSQL хөрвүүлэлт (sqlglot, A7) → guard → READ ONLY гүйцэтгэл
+  ▼
+дахин сонголт (reselect, GPU-гүй; «_v3f»): хувилбарын шүүлт → үр дүнгийн hash-аар санал хураалт →
+  kpi_fix · trunc_date · rules v3 (боломжгүй асуултаас татгалзах, бүдэг үгтэй асуултад тодруулга асуух)
+  ▼
+хариулт | татгалзал | тодруулга
+```
+
+- Тохиргоо: `config/experiments.yaml` — `M1s8e` (base гинж M1s8 → M1s7 → M1s5 → …; adapter d8, candidates 8, repair_rounds 2).
+- Дахин сонголт: `t2s reselect --from M1s8e --to M1s8e_v3f --split <split> --refix afx --kpi-fix --trunc-date --rules v3`.
+- Сургалтын шатууд: `docs/TRAINING.md`. Дүн: `docs/RESULTS_FINAL.md` (fresh3 дээр 175/304 = 57.6%).

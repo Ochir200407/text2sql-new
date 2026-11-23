@@ -103,6 +103,37 @@ recipes:
        per_device_batch_size: 1, gradient_accumulation: 8, learning_rate: 2.0e-4,
        quantize_4bit: true, fp16: true, bf16: false, gradient_checkpointing: true, completion_logits_only: true,
        logging_steps: 1, desc: "H4s-ийн богино prompt-оор өөрийн DB + BIRD 600 (QLoRA, T4 fp16)"}
+  # d5 (2026-11-03, docs/TRAIN_OWN.md): өөрийн DB-ийн их хэмжээний өгөгдөл (агентын бичсэн + synth_own + human),
+  # H4s-ээр шууд түүвэрлэсэн (sample_prompt: h4s) зөв гаргалт + cot; суурь = D2-ийн нэгтгэсэн жин (sft --base); A100 bf16.
+  d5: {kind: sft, data: [synth, human, cot], prompt: h4s, sample_prompt: h4s, drop_truncated: true,
+       index_dir: build/index_plus, max_length: 9216, lora_r: 32, lora_alpha: 64, epochs: 2,
+       per_device_batch_size: 1, gradient_accumulation: 16, learning_rate: 1.0e-4, warmup_ratio: 0.05,
+       quantize_4bit: false, fp16: false, bf16: true, gradient_checkpointing: true, completion_logits_only: true,
+       eval_share: 0.05, save_steps: 50, logging_steps: 5,
+       desc: "D2 + өөрийн DB-ийн их өгөгдөл (агент + synth_own), H4s prompt, A100 bf16 LoRA"}
+  # d6 (2026-11-07): d5-аас үргэлжлүүлнэ — зөвхөн шинэ асуулт (сул ангиуд) + засварласан gold; d5-ын мөрийг давтахгүй, бага LR.
+  d6: {kind: sft, data: [d6], prompt: h4s, sample_prompt: h4s, drop_truncated: true,
+       index_dir: build/index_plus, max_length: 9216, lora_r: 32, lora_alpha: 64, epochs: 2,
+       per_device_batch_size: 1, gradient_accumulation: 16, learning_rate: 5.0e-5, warmup_ratio: 0.05,
+       quantize_4bit: false, fp16: false, bf16: true, gradient_checkpointing: true, completion_logits_only: true,
+       eval_share: 0.05, save_steps: 25, logging_steps: 5,
+       desc: "d5 + шинэ зорилтот асуулт ба засварласан gold, H4s prompt, A100 bf16 LoRA"}
+  # d7 (2026-11-08): d6-аас үргэлжлүүлнэ — шинэ хүнд олон алхамт асуулт (build/train_q7, D7_BRIEF.md). Modal-ын кредит
+  # дууссан тул Kaggle 2×T4 QLoRA (d3-ын тохиргоо, DDP 2 процесс × GA 8 = үр дүнтэй batch 16); суурь = d6 merged16.
+  d7: {kind: sft, data: [d7], prompt: h4s, sample_prompt: h4s, drop_truncated: true,
+       index_dir: build/index_plus, max_length: 9216, lora_r: 32, lora_alpha: 64, epochs: 2,
+       per_device_batch_size: 1, gradient_accumulation: 8, learning_rate: 1.0e-4, warmup_ratio: 0.05,
+       quantize_4bit: true, fp16: true, bf16: false, gradient_checkpointing: true, completion_logits_only: true,
+       eval_share: 0, save_steps: 10, logging_steps: 5,   # DDP + QLoRA + eval-ийг шалгаагүй (tester M3) тул eval-гүй
+       desc: "d6 + шинэ хүнд асуулт (multistep/ratio/date/stats), H4s prompt, Kaggle T4 QLoRA"}
+  # d8 (2026-11-18): d7-оос үргэлжлүүлнэ — хүнд/cross/KPI асуулт (build/train_q8, D8_BRIEF.md); sample-ийн prompt-д MADLAD M1
+  # орчуулга (T2S_TRAIN_EN_CACHE, run_plan STAGE=d8), cot нь цэвэр англи. d7-той ижил Kaggle 2×T4 QLoRA; суурь = d7 merged16.
+  d8: {kind: sft, data: [d8], prompt: h4s, sample_prompt: h4s, drop_truncated: true,
+       index_dir: build/index_plus, max_length: 9216, lora_r: 32, lora_alpha: 64, epochs: 2,
+       per_device_batch_size: 1, gradient_accumulation: 8, learning_rate: 1.0e-4, warmup_ratio: 0.05,
+       quantize_4bit: true, fp16: true, bf16: false, gradient_checkpointing: true, completion_logits_only: true,
+       eval_share: 0, save_steps: 10, logging_steps: 5,
+       desc: "d7 + хүнд/cross/KPI асуулт, MADLAD орчуулгатай sample prompt, H4s, Kaggle T4 QLoRA"}
   # init: `grpo --init` өгөөгүй бол adapters/<init>__<model>__merged (best_sft → training.yaml best_sft) — B5
   d4: {kind: grpo, init: d2, prompt: rag, desc: "D2 + GRPO (RAG-тай prompt)"}
   # MT (docs/MT_INVARIANT_PLAN.md §5.5): scripts/mt/train_mt.py --backend causal — өгөгдлийг өөрөө угсарна (build хэрэггүй).

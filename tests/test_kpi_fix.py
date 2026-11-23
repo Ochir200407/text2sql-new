@@ -100,3 +100,14 @@ def test_negated_label_and_product_name():
     assert tags == ["product_name"] and "p.product_name" in out and "product_type_name" not in out
     typed = "SELECT p.product_type_name, COUNT(*) FROM products AS p GROUP BY p.product_type_name"
     assert kpi_fix("Бүтээгдэхүүний төрөл бүрээр", typed, M) == (typed, [])
+
+
+def test_negated_label_with_parenthesis_does_not_crash():
+    """2026-11-04: enum-ийн шошгонд «(» байхад (жишээ «Идэвхтэй (хэвийн)») regex унаж fresh-ийн чуулга зогссон."""
+    from types import SimpleNamespace
+    from sqlglot import parse_one
+    from mn_text2sql.pipeline.kpi_fix import _negated_label
+    col = SimpleNamespace(values={"ACTIVE": "Идэвхтэй (хэвийн)"})
+    model = SimpleNamespace(tables={"loans": SimpleNamespace(columns={"status": col})})
+    tree = parse_one("SELECT COUNT(*) FROM loans WHERE status = 'ACTIVE'", read="postgres")
+    assert _negated_label(tree, "хэвийн бус болоогүй зээл хэд вэ", model) in (0, 1)

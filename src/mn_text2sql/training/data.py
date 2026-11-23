@@ -78,7 +78,8 @@ def write_items(items: list[TrainItem], path: Path) -> None:
             fh.write(json.dumps(asdict(it), ensure_ascii=False) + "\n")
 
 
-SAMPLED_SOURCES = ("bird_mn.jsonl", "own_synth_clean.jsonl", "human.jsonl")
+SAMPLED_SOURCES = ("bird_mn.jsonl", "own_synth_clean.jsonl", "human.jsonl", "own_d6_clean.jsonl", "own_d7_clean.jsonl",
+                   "own_d8_clean.jsonl")
 
 
 def load_item_index(tcfg: dict) -> dict[str, "TrainItem"]:
@@ -252,8 +253,8 @@ def dedup_against_eval(cfg: Config, items: list[TrainItem], threshold: float = 0
     үгүй бол тэмдэгтийн 3-gram cosine ≥ threshold. Өөрийн DB-ийн мөрийг SQL үр дүнгийн hash-аар мөн шалгана."""
     from ..eval.dataset import load_items
     from ..eval.split import _cos, _vec
-    evals = load_items([p for p in (resolve_path(cfg["eval"]["dev_file"]), resolve_path(cfg["eval"]["test_file"]))
-                        if p.exists()])
+    from ..eval.dataset import heldout_files
+    evals = load_items(heldout_files(cfg))   # dev, test, fresh, fresh2 (2026-11-03)
     eval_texts = []
     for it in evals:
         for v in ("mn", "latin", "en", "mixed"):
@@ -283,16 +284,18 @@ def dedup_against_eval(cfg: Config, items: list[TrainItem], threshold: float = 0
             if sims[j] >= 0.9:
                 keep[i] = False
                 dropped.append({"id": it.id, "eval_id": eval_texts[j[1]][0], "sim": round(float(sims[j]), 3)})
-    else:
-        ev = [(eid, _vec(q)) for eid, q in eval_texts]
-        for i, it in enumerate(items):
-            for q in item_questions(it):
-                vq = _vec(q)
-                best = max(((eid, _cos(vq, v)) for eid, v in ev), key=lambda x: x[1], default=(None, 0))
-                if best[1] >= threshold:
-                    keep[i] = False
-                    dropped.append({"id": it.id, "eval_id": best[0], "sim": round(best[1], 3)})
-                    break
+    # 2026-11-12 (FULL_REVIEW C3): тэмдэгтийн n-gram дүрэм embedding-тэй үед ч ажиллана (өмнө нь аль нэг нь л ажилладаг байв)
+    ev = [(eid, _vec(q)) for eid, q in eval_texts]
+    for i, it in enumerate(items):
+        if not keep[i]:
+            continue
+        for q in item_questions(it):
+            vq = _vec(q)
+            best = max(((eid, _cos(vq, v)) for eid, v in ev), key=lambda x: x[1], default=(None, 0))
+            if best[1] >= threshold:
+                keep[i] = False
+                dropped.append({"id": it.id, "eval_id": best[0], "sim": round(best[1], 3)})
+                break
     # өөрийн DB: eval-ийн gold-той ижил үр дүнтэй (ижил асуултын өөр хэлбэр) мөрийг хасна
     own = [i for i, it in enumerate(items) if keep[i] and it.engine == "postgres"]
     if own:

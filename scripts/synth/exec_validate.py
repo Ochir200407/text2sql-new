@@ -63,13 +63,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--max-rows", type=int, default=2000)
     ap.add_argument("--limit", type=int)
     ap.add_argument("--no-eval-hash", action="store_true", help="dev/test-ийн үр дүнгийн hash шалгалтыг алгасах")
+    # 2026-11-03: агентын бичсэн сургалтын асуулт (build/train_q) ч энэ замаар — эх сурвалжийн нэр/угтвар
+    ap.add_argument("--origin", default="synth_own", help="TrainItem-ийн id угтвар ба extra.origin (жишээ: own_agent)")
+    ap.add_argument("--source-name", default="own_synth", help="TrainItem.source")
+    ap.add_argument("--stats-out", default="build/synth_own/exec_stats.json")
     a = ap.parse_args(argv)
 
     from mn_text2sql.config import load_config, resolve_path
     from mn_text2sql.db.conn import bot_dsn
     from mn_text2sql.db.executor import Executor
     from mn_text2sql.eval.compare import result_hash
-    from mn_text2sql.eval.dataset import load_all_eval_items
+    from mn_text2sql.eval.dataset import heldout_files, load_items
     from mn_text2sql.eval.goldcheck import make_guard
 
     cfg = load_config(a.config)
@@ -82,7 +86,8 @@ def main(argv: list[str] | None = None) -> int:
     # leakage: dev/test gold-ийн үр дүнгийн hash (training.data.dedup_against_eval-тэй ижил санаа)
     eval_hashes: dict[str, str] = {}
     if not a.no_eval_hash:
-        for it in load_all_eval_items(cfg):
+
+        for it in load_items(heldout_files(cfg)):   # dev, test, fresh, fresh2 (2026-11-03)
             for s in it.gold_sqls():
                 g = guard.check(s)
                 r = ex.run(g.sql) if g.ok else None
@@ -114,7 +119,7 @@ def main(argv: list[str] | None = None) -> int:
                 reason = "dup_result"
             if reason:
                 reasons[reason] += 1
-                rejected.append({"id": row["id"], "pattern": row["pattern"], "reason": reason,
+                rejected.append({"id": row["id"], "pattern": row.get("pattern"), "reason": reason,
                                  "error": (res.error if res is not None and not res.ok else g.error)})
                 return
             seen[h] = row["id"]
@@ -133,27 +138,28 @@ def main(argv: list[str] | None = None) -> int:
     rej.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rejected), encoding="utf-8")
 
     stats = {"in": len(rows), "kept": len(kept), "rejected": len(rejected), "reasons": dict(reasons),
-             "kept_by_pattern": dict(Counter(r["pattern"] for r in kept)),
-             "rejected_by_pattern": dict(Counter(r["pattern"] for r in rejected)),
+             "kept_by_pattern": dict(Counter(r.get("pattern") for r in kept)),
+             "rejected_by_pattern": dict(Counter(r.get("pattern") for r in rejected)),
              "eval_result_hashes": len(eval_hashes), "out": str(out)}
     if a.train_out:
         from mn_text2sql.training.data import TrainItem, read_items, write_items
-        items = [TrainItem(id=f"synth_own-{r['id']}", source="own_synth", engine="postgres", gold_sql=r["gold_sql"],
+        items = [TrainItem(id=f"{a.origin}-{r['id']}", source=a.source_name, engine="postgres", gold_sql=r["gold_sql"],
                            question_mn=r["question_mn"], question_en=r["question_en"],
                            question_latin=r["question_latin"], difficulty=r["difficulty"],
-                           extra={"origin": "synth_own", "pattern": r["pattern"], "family": r["family"],
+                           extra={"origin": a.origin, "pattern": r.get("pattern") or "agent", "family": r["family"],
                                   "result_hash": r["result_hash"],
                                   # L10: sampling/GRPO-ийн зөвийн шалгалт дарааллыг үнэлгээний дүрмээр (TrainItem.order_matters)
                                   **({"order_matters": True} if r.get("order_matters") else {})})
                  for r in kept]
         tpath = resolve_path(a.train_out)
         if a.append:
-            prev = [it for it in read_items(tpath) if not it.id.startswith("synth_own-")]
+            prev = [it for it in read_items(tpath) if not it.id.startswith(f"{a.origin}-")]
             items = prev + items
         write_items(items, tpath)
         stats["train_out"] = {"path": str(tpath), "n": len(items)}
-    resolve_path("build/synth_own/exec_stats.json").write_text(json.dumps(stats, ensure_ascii=False, indent=2),
-                                                              encoding="utf-8")
+    sp = resolve_path(a.stats_out)
+    sp.parent.mkdir(parents=True, exist_ok=True)
+    sp.write_text(json.dumps(stats, ensure_ascii=False, indent=2), encoding="utf-8")
     sys.stdout.write(json.dumps(stats, ensure_ascii=False, indent=2) + "\n")
     return 0
 

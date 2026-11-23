@@ -1,4 +1,4 @@
-# V26-ийн үр дүн (Kaggle гаралт)
+# V30-ийн үр дүн (Kaggle гаралт; `--tag V26` preset-ээр үүсгэсэн)
 
 Үүсгэсэн: `scripts/ingest/ingest_results.py --tag V26`, 2026-11-02. EX = зөв / нийт; CI бүр Wilson score 95% интервал (z = 1.96); McNemar exact (p = 2·P(X ≤ min(b,c)), X ~ Bin(b+c, ½)). Түвшин ба домэйн нь зөвхөн хариулах боломжтой асуулт дээр.
 

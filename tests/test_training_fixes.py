@@ -155,6 +155,12 @@ def test_cot_file_counts_drops_by_reason(tmp_path, monkeypatch, caplog):
     assert [r["item_id"] for r in rows] == ["q0"] and rows[0]["cot"] is True
     assert set(fake.hints) == {GOLD}
     assert "gold хуулсан гэж хасагдсан" in caplog.text
+    # resume: дахин ажиллуулахад сэргэсэн q0-ийг дахин түүвэрлэхгүй, файлд давхардал үүсэхгүй
+    fake.hints.clear()
+    tot2 = sampling.cot_file(load_config(), tcfg, MODEL, "src.jsonl")
+    assert tot2["already_recovered"] == 1 and tot2["unsolved"] == 2 and tot2["recovered"] == 0
+    rows = [json.loads(x) for x in Path(tot2["file"]).read_text(encoding="utf-8").splitlines()]
+    assert [r["item_id"] for r in rows] == ["q0"]
 
 
 # --------------------------------------------------------------------------- B3/F9

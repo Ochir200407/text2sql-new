@@ -94,6 +94,16 @@ runs:
   # цэвэр нөлөө (prompt, сан, орчуулга ижил); M1a (56.7%) = D2 + бүтэн prompt.
   M1s3: {base: I3s3, translation_cache: m1_madlad_improved, desc: "I3s3 (D3 adapter, schema linking, I3 сан) + MADLAD M1 орчуулга", group: D}
   M1s2: {base: M1s3, adapter: d2, desc: "M1s3-тай ижил prompt, D2 adapter — D3-ийн хяналт", group: D}
+  M1s5: {base: M1s3, adapter: d5, desc: "M1s3-тай ижил prompt, d5 adapter (өөрийн DB-ийн их өгөгдөл, docs/TRAIN_OWN.md)", group: D}
+  M1s5q: {base: M1s5, sql_rules: true, desc: "M1s5 + ерөнхий SQL дүрэм (knowledge/sql_rules.py)", group: D}
+  M1s5h: {base: M1s5, translation_cache: human_en, desc: "M1s5, MADLAD-ын оронд eval багцын хүний question_en — орчуулгын алдааны дээд хязгаарыг хэмжих туршилт (бүтээгдэхүүний тохиргоо биш)", group: D}
+  M1s6: {base: M1s5, adapter: d6, desc: "M1s5-тай ижил prompt, d6 adapter (d5 + зорилтот өгөгдөл)", group: D}
+  M1s7: {base: M1s5, adapter: d7, desc: "M1s5-тай ижил prompt, d7 adapter (d6 + хүнд олон алхамт өгөгдөл, Kaggle QLoRA)", group: D}
+  M1s8: {base: M1s7, adapter: d8, desc: "M1s7-тэй ижил prompt, d8 adapter (d7 + хүнд/cross/KPI, MADLAD орчуулгатай sample prompt)", group: D}
+  M1s8e: {base: M1s8, repair_rounds: 2, repair_on_empty: true, candidates: 8, sampling: true, desc: "M1s8 + засвар (2) + 8 нэр дэвшигчийн санал хураалт (M1s7e-тэй ижил)", group: D}
+  M1s7e: {base: M1s7, repair_rounds: 2, repair_on_empty: true, candidates: 8, sampling: true, desc: "M1s7 + засвар (2) + 8 нэр дэвшигчийн санал хураалт (E2/M1e2-той ижил)", group: D}
+  M1a5: {base: M1a, adapter: d5, desc: "M1a (бүтэн схем) + d5 adapter — чуулгын гишүүн", group: D}
+  M1rr5: {base: M1rr, adapter: d5, desc: "M1rr (бүтэн схем, reranker) + d5 adapter — чуулгын гишүүн", group: D}
 
   # ---------------- E: шилдэг тохиргоон дээр засвар, санал хураалт, татгалзалт
   E1: {base: "${best_config}", repair_rounds: 2, repair_on_empty: true, desc: "Алдааны мессежээр засах (2 удаа хүртэл; төлөвлөгөө: 1–3)", group: E}
@@ -134,6 +144,7 @@ runs:
   M1e2: {base: M1a, repair_rounds: 2, repair_on_empty: true, candidates: 8, sampling: true, desc: "M1a + засвар (2) + 8 нэр дэвшигчийн санал хураалт (E2-той ижил)", group: M}
   M1e4: {base: M1e2, vote_filter: true, rule_refuse: true, rule_clarify: true, desc: "M1e2 + E4-ийн дүрэм (reselect)", group: M}
   # M1m: M1 + DB-ийн утгыг «» тэмдэглэсэн орчуулга (m0_translate --mark-values db; сургалтын формат) — M1-ийн утга хадгалалт 13.6%-ийг засах
+  M1sq: {base: M1a, sql_rules: true, desc: "M1a + ерөнхий SQL дүрэм (DISTINCT, fan-out, харьцангуй огноо, агшин зуурын хүснэгт; knowledge/sql_rules.py)", group: M}
   M1m: {base: M1a, translation_cache: m1_madlad_marked, desc: "I3 + MADLAD M1 орчуулга, DB-ийн утга «» тэмдэглэгээтэй", group: M}
   M1i4: {base: M1a, index_dir: build/index_plus2_dev, desc: "M1a + 2-р шатны 280 шинэ жишээ (examples_plus_all = 475; eval-тэй давхардлыг хассан) — хэцүү хэв маягийн (LAG, валют, is_active_portfolio, CTE) жишээ RAG-д", group: M}
   # S — хуваарилагч (хэрэглэгчийн санаа, 2026-10-27): нэр томьёоны хайлт top-4 нь dev-д хэрэгтэй нэр томьёоны 79%-ийг л олдог (BM25; k=12 96%).

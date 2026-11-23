@@ -123,6 +123,20 @@ def write_items(items: list[dict], path: str | Path) -> None:
             fh.write(json.dumps(d, ensure_ascii=False) + "\n")
 
 
+HELDOUT_KEYS = ("dev_file", "test_file", "fresh_file", "fresh2_file", "fresh3_file")
+
+
+def heldout_files(cfg) -> list[Path]:
+    """Сургалтаас тусгаарлах бүх үнэлгээний сан (dev, test, fresh, fresh2 — config-д байгаа ба файл нь байгаа нь).
+    Сургалтын өгөгдлийн давхардал/leakage-ийн шүүлтүүд (2026-11-03) үүнийг ашиглана."""
+    out = []
+    for k in HELDOUT_KEYS:
+        v = cfg["eval"].get(k)
+        if v and resolve_path(v).exists():
+            out.append(resolve_path(v))
+    return out
+
+
 def load_all_eval_items(cfg) -> list[EvalItem]:
     """dev + test (байхгүй бол evalset/drafts/*.jsonl — жишээний санг оруулахгүй). ts-score, errors, judge-д."""
     files = [resolve_path(cfg["eval"][k]) for k in ("dev_file", "test_file")]

@@ -31,7 +31,14 @@ def _base_sql(arg: exp.Expression | None) -> str:
     return f"CAST({_pg(arg)} AS TIMESTAMP)"
 
 
-def _apply_mods(base: str, mods: list[exp.Expression]) -> str | None:
+# F6 (transpile_fix, 2026-11-03): загвар SQLite-д байдаггүй modifier-ийг ч зохиодог («end of year», «start of quarter»,
+# «end of month»); санаа нь тодорхой тул PG-д буулгана. SQLite-ийн жинхэнэ «weekday N» (дараагийн N гараг) ч энд.
+_END = {"end of month": "month", "end of year": "year", "end of quarter": "quarter"}
+_UNIT_STEP = {"month": "1 month", "year": "1 year", "quarter": "3 month"}
+_WEEKDAY = re.compile(r"^weekday ([0-6])$")   # txt нь хоосон зайг нэг болгосон
+
+
+def _apply_mods(base: str, mods: list[exp.Expression], ext: bool = False) -> str | None:
     out = base
     for m in mods:
         if not (isinstance(m, exp.Literal) and m.is_string):
@@ -41,6 +48,14 @@ def _apply_mods(base: str, mods: list[exp.Expression]) -> str | None:
             out = f"DATE_TRUNC('{_START[txt]}', {out})"
         elif txt in ("localtime", "utc"):
             continue
+        elif ext and txt == "start of quarter":
+            out = f"DATE_TRUNC('quarter', {out})"
+        elif ext and txt in _END:
+            u = _END[txt]
+            out = f"(DATE_TRUNC('{u}', {out}) + INTERVAL '{_UNIT_STEP[u]}' - INTERVAL '1 day')"
+        elif ext and _WEEKDAY.match(txt):
+            n = int(_WEEKDAY.match(txt).group(1))
+            out = f"({out} + MAKE_INTERVAL(days => CAST(MOD({n} - CAST(EXTRACT(DOW FROM {out}) AS INT) + 7, 7) AS INT)))"
         else:
             mm = _MOD.match(txt)
             if not mm:
@@ -100,7 +115,7 @@ def _strftime_mods(node: exp.Anonymous) -> exp.Expression | None:
     if len(args) < 3 or not (isinstance(args[0], exp.Literal) and args[0].is_string):
         return None
     base = "CAST(CURRENT_TIMESTAMP AS TIMESTAMP)" if _is_now(args[1]) else _base_sql(args[1])
-    body = _apply_mods(base, args[2:])
+    body = _apply_mods(base, args[2:], ext=True)
     if body is None:
         return None
     inner = sqlglot.parse_one(body, read="postgres")
@@ -108,14 +123,29 @@ def _strftime_mods(node: exp.Anonymous) -> exp.Expression | None:
     return quarter_to_char(tts, inner) if "%q" in args[0].this else tts
 
 
+_DOW_FMT = {"%w": "DOW", "%u": "ISODOW"}   # F6: SQLite гарагийн дугаар (текст) — PG TO_CHAR-д '%w' алга ('%1' гарна)
+
+
+def _weekday_format(node: exp.TimeToStr) -> exp.Expression | None:
+    fmt = node.args.get("format")
+    if not (isinstance(fmt, exp.Literal) and fmt.is_string and fmt.this in _DOW_FMT):
+        return None
+    arg = _pg(node.this)
+    return sqlglot.parse_one(f"CAST(CAST(EXTRACT({_DOW_FMT[fmt.this]} FROM {arg}) AS INT) AS TEXT)", read="postgres")
+
+
 def _convert(node: exp.Expression, fix: bool = False) -> exp.Expression | None:
     if isinstance(node, exp.TimeToStr):
+        if fix:
+            wd = _weekday_format(node)
+            if wd is not None:
+                return wd
         return _quarter_format(node)
     if fix and isinstance(node, exp.Anonymous) and (node.name or "").lower() == "strftime":
         return _strftime_mods(node)
     if isinstance(node, exp.Date):
         mods = [x for x in [node.args.get("zone"), *(node.expressions or [])] if x is not None]
-        body = _apply_mods(_base_sql(node.this), mods)
+        body = _apply_mods(_base_sql(node.this), mods, ext=fix)
         if body is None:
             return None
         if not mods and not _is_now(node.this):
@@ -126,7 +156,7 @@ def _convert(node: exp.Expression, fix: bool = False) -> exp.Expression | None:
         args = list(node.expressions or [])
         if name == "datetime" and args:
             body = _apply_mods(_base_sql(args[0]) if not _is_now(args[0]) else "CAST(CURRENT_TIMESTAMP AS TIMESTAMP)",
-                               args[1:])
+                               args[1:], ext=fix)
             return None if body is None else sqlglot.parse_one(f"CAST({body} AS TIMESTAMP)", read="postgres")
         if name == "julianday" and args:
             body = _apply_mods(_base_sql(args[0]), args[1:])

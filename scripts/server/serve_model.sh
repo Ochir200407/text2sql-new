@@ -52,15 +52,55 @@ fi
 if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
   log "Өмнөх vLLM-ийг зогсооно"; kill "$(cat "$PIDFILE")"; sleep 5
 fi
-LOGF="$T2S_ROOT/build/logs/vllm_${SERVED}_$(date +%Y%m%d_%H%M%S).log"
-log "vLLM: $MODEL → served-model-name=$SERVED, port=$PORT, args=${VARGS[*]} ${EXTRA[*]:-}"
-nohup vllm serve "$MODEL" --served-model-name "$SERVED" --port "$PORT" --seed 0 "${VARGS[@]}" "${EXTRA[@]}" > "$LOGF" 2>&1 &
-echo $! > "$PIDFILE"
+# 2026-11-18 (V45): vLLM 0.34-ийн FlashInfer JIT (Qwen3.5-ийн norm) `-lcuda`-тай холбодог; Kaggle-ийн CUDA stubs-д libcuda.so
+# байхгүй тул «ld: cannot find -lcuda» → engine унадаг. Драйверийн libcuda.so.1-ийг LIBRARY_PATH-д libcuda.so нэрээр өгнө.
+# V46: ldconfig-д libcuda.so харагдсан ч ld нь ld.so.cache-ийг -l хайлтад ашигладаггүй (зөвхөн -L/stubs, LIBRARY_PATH,
+# стандарт хавтас) → нөхцөлгүйгээр тохируулна; stubs-д бичих эрхтэй бол тэнд ч холбоос үүсгэнэ.
+LIBCUDA="$(ldconfig -p 2>/dev/null | awk '/libcuda\.so\.1 /{print $NF; exit}' || true)"
+[ -n "$LIBCUDA" ] || LIBCUDA="$(ldconfig -p 2>/dev/null | awk '/libcuda\.so /{print $NF; exit}' || true)"
+[ -n "$LIBCUDA" ] || LIBCUDA="$(ls /usr/lib/x86_64-linux-gnu/libcuda.so.1 /usr/local/nvidia/lib64/libcuda.so.1 /usr/lib64-nvidia/libcuda.so.1 2>/dev/null | head -1 || true)"
+if [ -n "$LIBCUDA" ]; then
+  mkdir -p /tmp/t2s_libcuda && ln -sf "$LIBCUDA" /tmp/t2s_libcuda/libcuda.so
+  export LIBRARY_PATH="/tmp/t2s_libcuda${LIBRARY_PATH:+:$LIBRARY_PATH}"
+  STUBS="${CUDA_HOME:-/usr/local/cuda}/lib64/stubs"
+  if [ -d "$STUBS" ] && [ ! -e "$STUBS/libcuda.so" ] && [ -w "$STUBS" ]; then ln -sf "$LIBCUDA" "$STUBS/libcuda.so"; fi
+  log "libcuda.so → $LIBCUDA (LIBRARY_PATH, FlashInfer JIT; stubs: $(ls "$STUBS/libcuda.so" 2>/dev/null || echo алга))"
+else
+  log "!!! libcuda.so.1 олдсонгүй — FlashInfer JIT-ийн холболт амжилтгүй байж магадгүй"
+fi
+# 2026-11-20 (V37, V49): SFT-ийн export (PYTORCH_CUDA_ALLOC_CONF=expandable_segments, NCCL_P2P_DISABLE) vLLM-д үлдвэл
+# TP=2-ийн custom all-reduce CUDA graph-ийн буферт IPC handle авч чадахгүй — «custom_all_reduce.cuh:164 'invalid argument'».
+# Энэ скрипт тусдаа процесс тул дуудагчийн env-д нөлөөлөхгүй.
+if [[ "${PYTORCH_CUDA_ALLOC_CONF:-}" == *expandable_segments* ]]; then
+  log "vLLM-д PYTORCH_CUDA_ALLOC_CONF=$PYTORCH_CUDA_ALLOC_CONF дамжуулахгүй (custom all-reduce IPC)"; unset PYTORCH_CUDA_ALLOC_CONF
+fi
+if [ -n "${NCCL_P2P_DISABLE:-}${TORCH_NCCL_ASYNC_ERROR_HANDLING:-}" ]; then
+  log "vLLM-д SFT-ийн NCCL env дамжуулахгүй"; unset NCCL_P2P_DISABLE TORCH_NCCL_ASYNC_ERROR_HANDLING
+fi
+launch_vllm() {
+  LOGF="$T2S_ROOT/build/logs/vllm_${SERVED}_$(date +%Y%m%d_%H%M%S)${1:+_retry}.log"
+  log "vLLM: $MODEL → served-model-name=$SERVED, port=$PORT, args=${VARGS[*]} ${EXTRA[*]:-} $*"
+  nohup vllm serve "$MODEL" --served-model-name "$SERVED" --port "$PORT" --seed 0 "${VARGS[@]}" "${EXTRA[@]}" "$@" \
+    > "$LOGF" 2>&1 &
+  echo $! > "$PIDFILE"
+}
+launch_vllm
+CAR_RETRY=0
 for i in $(seq 1 180); do
   if curl -sf "http://localhost:${PORT}/v1/models" | grep -q "\"$SERVED\""; then
     log "vLLM бэлэн ($((i*5)) с), served: $SERVED. Лог: $LOGF"; exit 0
   fi
-  if ! kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then log "vLLM унтарлаа — лог: $LOGF"; tail -40 "$LOGF"; exit 3; fi
+  if ! kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
+    # env-ийг цэвэрлэсэн ч custom all-reduce унавал NCCL all-reduce-аар нэг удаа дахин (тайланд тэмдэглэх)
+    if [ "$CAR_RETRY" = 0 ] && grep -q "custom_all_reduce" "$LOGF" 2>/dev/null; then
+      CAR_RETRY=1
+      log "!!! vLLM custom_all_reduce алдаа — --disable-custom-all-reduce-тай дахин асаана (лог: $LOGF)"
+      pkill -f "vllm serve" 2>/dev/null || true
+      for _ in $(seq 24); do pgrep -f "VllmWorker|EngineCore" >/dev/null 2>&1 || break; sleep 5; done
+      launch_vllm --disable-custom-all-reduce; sleep 5; continue
+    fi
+    log "vLLM унтарлаа — лог: $LOGF"; tail -40 "$LOGF"; exit 3
+  fi
   sleep 5
 done
 log "vLLM 15 минутад бэлэн болсонгүй — лог: $LOGF"; exit 4

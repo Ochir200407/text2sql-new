@@ -101,7 +101,7 @@ CLARIFY_RULES_V2 = [r"сүүлийн (\d+|хоёр|гурав|гурван|зу�
                     r"(?<!өндөр )(?<!бага )(?<!дунд )(?<!маш )эрсдэлтэй (харилцагч|зээл)"]
 _CLARIFY_RESOLVED_V2 = [r"\d+[- ]?р сар", r"\d{4}-\d{2}", r"\w+(аар|ээр|оор|өөр) хамгийн", r"\S+ нь хамгийн", r"хамгийн их\b",
                         r"(дүнгээр|тоогоор|хувиар|үлдэгдлээр|үнэлгээгээр)"]
-RULE_VERSIONS = ("v1", "v2")
+RULE_VERSIONS = ("v1", "v2", "v3")
 
 
 # Glossary/AUTHORING-ийн хоёрдмол нэр томьёо тодотголгүй (тус бүр өөрийн «тодорхой болгосон» хэв маягтай; dev+test-ийн
@@ -135,9 +135,40 @@ def rule_decision_v2(question: str, question_en: str | None = None, refuse: bool
     return None
 
 
+# Rules v3 (2026-11-06): босгогүй үнэлгээний үг ба хэмжүүргүй «хэр/хамгийн» — AUTHORING-ийн «бүдэг босго/хэмжүүр» ангилал.
+# Тоон босго, заасан хэмжүүр эсвэл тодорхой тодотгол байвал бүдэг биш. Тусгай асуултад бус, хэлний ерөнхий хэв маягт.
+CLARIFY_VAGUE_V3 = [
+    r"(?<!хамгийн )(том|өндөр|их|бага|жижиг) дүнтэй", r"(?<!хамгийн )(өндөр|бага) орлого",
+    r"(?<!хамгийн )(том|жижиг) (зээл|харилцагч|зээлдэгч)",
+    r"хурдан (шийд|хаа|төл|бара)", r"туршлагатай", r"(?<!хамгийн )\bзалуу\b", r"(?<!хамгийн )\bахмад\b",
+    r"(урт|богино) хугацаатай",
+    r"\bэмзэг\b", r"(сайн|муу|найдвартай|үнэнч|шилдэг) (зээлдэгч|харилцагч|ажилтан|мэргэжилтэн)",
+    r"\bүнэнч\b", r"(сайн|муу) төлдөг", r"хүнд (кейс|зээл|хэрэг)", r"амжилттай (болсон|хаагдсан|шийд|төгс)",
+    r"сүүлийн үед", r"ойрын үед", r"\bсаяхан\b", r"\bхэр (их|өссөн|буурсан|сайн|олон|өндөр|бага)\b",
+    r"хамгийн муу\b", r"эрэлттэй", r"хамгийн (их )?хэлбэлз", r"шинэ зээлдэгч",
+]
+_VAGUE_RESOLVED_V3 = [r"\d+([.,]\d+)?\s*(сая|тэрбум|мянга|жил|сар|хоног|нас|хувь|%|төгрөг)",
+                      r"\S+(аас|ээс|оос|өөс) (дээш|доош|их|бага|урт|богино|өндөр)",
+                      r"(дүнгээр|тоогоор|хувиар|үлдэгдлээр|хэмжээгээр) (нь )?хамгийн"]
+
+
+def rule_decision_v3(question: str, question_en: str | None = None, refuse: bool = True,
+                     clarify: bool = True) -> tuple[str, str] | None:
+    """v2 + босгогүй бүдэг үг → тодруулга."""
+    hit = rule_decision_v2(question, question_en, refuse, clarify)
+    if hit or not clarify:
+        return hit
+    q = cyr_key(question or "")
+    if any(re.search(p, q) for p in CLARIFY_VAGUE_V3) and not any(re.search(p, q) for p in _VAGUE_RESOLVED_V3):
+        return "clarify", "vague_threshold"
+    return None
+
+
 def rule_decision_for(version: str, question: str, question_en: str | None = None, refuse: bool = True,
                       clarify: bool = True) -> tuple[str, str] | None:
-    """RunOptions.rules_version-оор: "v1" (анхдагч, E4) эсвэл "v2"."""
+    """RunOptions.rules_version-оор: "v1" (анхдагч, E4), "v2" эсвэл "v3"."""
+    if version == "v3":
+        return rule_decision_v3(question, question_en, refuse, clarify)
     if version == "v2":
         return rule_decision_v2(question, question_en, refuse, clarify)
     return rule_decision(question, refuse, clarify)

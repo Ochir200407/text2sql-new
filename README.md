@@ -9,6 +9,17 @@
 - Заавар: `docs/guide/GUIDE.md`. Туршилтын төлөвлөгөө (заавал мөрдөх): `docs/guide/EXPERIMENT_PLAN.md`.
 - DB нь зөвхөн `text2sql-thesis/database`-ээс авсан хуулбар (`db/`). Засварууд `db/CHANGES.md`-д бичигдсэн.
 
+## Одоогийн байдал (2026-11-23)
+
+- **Эцсийн систем:** сургасан MADLAD-400-3B орчуулагч (M1) → RAG → өөрийн DB-ийн өгөгдлөөр 4 шат сургасан
+  Arctic-Text2SQL-R1-7B (d5 → d6 → d7 → d8) → 8 хувилбар, 2 засвар, санал хураалт, шүүлт, татгалзал/тодруулгын дүрэм.
+- **Бие даасан дүн (битүүмжилсэн сан, тус бүр нэг удаа):** fresh2 дээр 172/304 = 56.6% (d7), fresh3 дээр
+  175/304 = **57.6%** (d8; CI95 51.9–63.0). 68%-ийн зорилтод хүрээгүй.
+- **Хөгжүүлэлтийн дүн (тааруулсан сан, өөдрөг):** fresh 400 + test 200 дээр 421/600 = 70.2% (d7), 425/600 = 70.8% (d8).
+- Тоонуудын нэгтгэл: `docs/RESULTS_FINAL.md`. Баримтын жагсаалт: `docs/README.md`. Он цагийн бүртгэл: `docs/WORKLOG.md`.
+- Дипломын тайлан: `report_diplom/Text2SQL_diplom_tailan.pdf`; слайд: `report_diplom/Text2SQL_hamgaalalt_v4.pptx`;
+  хамгаалалтын бэлтгэл: `docs/QA_DEFENSE_2.md`, `docs/TALK_NOTES_2.md`.
+
 ## Бүтэц
 
 | Хавтас | Агуулга |
@@ -17,7 +28,7 @@
 | `db_t2s/` | Text2SQL давхарга: `t2s` схемийн 28 view (PII-гүй), read-only bot role, RLS |
 | `src/mn_text2sql/datagen/` | Тогтмол seed-тэй синтетик өгөгдөл үүсгэгч (3000 харилцагч, 2666 зээл, ~650k мөр, өнөөдөр = 2026-06-30) |
 | `knowledge/` | Мэдлэгийн давхарга: `semantic_model.yaml` (28 view, 425 багана, монгол/англи тайлбар, синоним, enum), `glossary.yaml` (45 нэр томьёо), `metrics.yaml` (F8 semantic layer), `examples.jsonl` (few-shot сан) |
-| `evalset/` | Eval set: `dev.jsonl` (300), `test.jsonl` (200), `MANIFEST.json`, бичих дүрэм `AUTHORING.md`, ноорог `drafts/` |
+| `evalset/` | Eval set: `dev.jsonl` (300), `test.jsonl` (200), `fresh.jsonl` (400), битүүмжилсэн `fresh2.jsonl` ба `fresh3.jsonl` (тус бүр 304; ашиглагдсан — дахин хэмжихгүй), `MANIFEST.json`, бичих дүрэм `AUTHORING.md`, ноорог `drafts/` |
 | `src/mn_text2sql/retrieval/` | 4 индекс (схем, утга — кирилл ба галиг түлхүүр, нэр томьёо, DAIL жишээ), BM25 + embedding (bge-m3) |
 | `src/mn_text2sql/pipeline/` | Урсгал: prompt → үүсгэх → шалгах (sqlglot guard) → гүйцэтгэх → засах → санал хураах → татгалзах; A4 орчуулга, F7 intent, F8 router, dialect хөрвүүлэлт |
 | `src/mn_text2sql/llm/` | vLLM client, загвар тус бүрийн протокол (OmniSQL, sqrl, XiYan, generic) |
@@ -27,7 +38,7 @@
 | `src/mn_text2sql/security/`, `service/` | SQL guard, P2SQL тест, FastAPI (shadow/pilot), шифрлэсэн audit log |
 | `config/` | `default.yaml`, `models.yaml` (загвар, vLLM аргумент), `experiments.yaml` (A1–F10), `training.yaml` |
 | `scripts/server/` | Сервер дээрх суулгалт, vLLM, туршилт, сургалтын скрипт |
-| `docs/` | SERVER, EVAL, EXPERIMENTS, TRAINING, SECURITY, ARCHITECTURE, хянагчдын тайлан (`review/`) |
+| `docs/` | Баримт бичиг — жагсаалт `docs/README.md`: эцсийн дүн (RESULTS_FINAL), гарын авлага (SERVER, EVAL, EXPERIMENTS, TRAINING, SECURITY, ARCHITECTURE), түүхэн төлөвлөгөө ба дүн, хянагчдын тайлан (`review/`) |
 
 ## Сервер дээр ажиллуулах (товч)
 

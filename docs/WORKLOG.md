@@ -1263,3 +1263,615 @@ Kaggle: notebook `notebookd733e76fad` (Version 6 = scriptVersionId 359166785, Ve
   GPU цаг → 11-07-ны квотоор 2 сесс: `config/kaggle_overrides_v32.env` (MT_BUDGET_MIN 690), notebook input-ийн notebook Output-ыг
   V33 болгож (Check for updates), t2s-v8-output v4 хэвээр, text2sql-ийн шинэ хувилбар (зөвхөн NK08 солигдсон fresh.jsonl;
   pipeline-ийн кодыг fresh дуустал өөрчлөхгүй).
+- **~15:35 УБ (11-02): fresh.jsonl-ийн NK08 засвар.** `build_fresh.py` нь `sorted(Path)`-аар эрэмбэлдэг байсан — Windows дээр
+  том/жижиг үсэг ялгахгүй тул `ZZ_review_fgold*` нь `ZZ_review_NL_NK`-ээс өмнө уншигдаж, NK08-ийн сүүлийн солих хувилбарыг
+  (харилцагчийн сегментээр үргэлжилж буй кейс) хуучин (анхны degenerate) нь дарж байв → V33 ба GitHub-ийн e984a29 дахь
+  fresh.jsonl-д NK08 анхны хувилбараараа. Нэрээр (`key=p.name`) эрэмбэлж засав; өөрчлөгдсөн нь зөвхөн NK08 (ND44, NK06 зөв
+  байсан). Регресс тест `tests/test_fresh_split.py::test_fresh_jsonl_matches_parts_build`. NK08-ийн gold glossary_plus-ын
+  «хаагдаагүй кейс» тодорхойлолттой таарна. `kaggle_overrides.env` = v32 (MT_BUDGET_MIN 690), `dist/t2s_code.zip` дахин
+  багцлагдсан (NK08 зөв, pytest бүгд давсан) — 11-07-нд text2sql v40 болгон upload хийнэ (браузерын холболт одоогоор байхгүй).
+  V33-ийн M1a-ийн NK08 гаралтыг `f_prune` асуулт өөрчлөгдсөн тул дахин үүсгэнэ.
+- **~05:00 УБ (11-03): fens-ийн орчуулгын кэшийн хуучралт.** Орчуулгын кэш id-аар түлхүүрлэгддэг (`load_translations`) —
+  V33-ийн `m1_madlad_*_fresh` (ба нэгтгэсэн үндсэн кэш) нь NK08-ийн **хуучин** асуултын орчуулгатай; `mt_cached` бол дахин
+  орчуулдаггүй тул шинэ NK08-д хуучин асуултын англи орчуулга орох байв. `fens`-д `f_stale` (source ≠ одоогийн question_mn
+  мөрийг 4 кэшээс хасна) ба `f_patch` (дутуу id-г л `m0_translate.py --ids`-ээр орчуулж нэмнэ) нэмэв; reranker сонголт fresh-ийг
+  сесс бүр бүтнээр дахин тооцдог тул зөв. Загварлаг шалгалт (scratchpad): NK08-ийн мөр 2 кэшээс хасагдаж, дутуу id = NK08.
+- **Хэрэглэгчийн шинэ даалгавар (11-03): Modal дээр fresh туршилт, өмнө нь gold-ийг DB дээр нарийн шалгах.** Modal-д
+  `run_cpu_db` (GPU-гүй, PG + DB + test-suite DB) ба `--action cpu-db` нэмэв; `scripts/dev/fresh_dbcheck.sh` = check-gold
+  `--testsuite` + `scripts/dev/fresh_audit.py` (gold/alt/тайлбар бүрийн үр дүнгийн хураангуй, үр дүнгийн hash-ийн давхцал
+  fresh ↔ dev/test/жишээний сан ба fresh дотор, хувь [0,100]-аас гадуур, бүхэлдээ NULL багана, давхардсан мөр, сөрөг утга,
+  ганц 0, хоёрдмол тайлбарын ижил үр дүн). D2 adapter-ийн part-уудыг Modal volume `t2s-work:/inputs/d2`-д байршуулав.
+- **~05:30 УБ (11-03): fresh gold-ийн DB аудит (Modal CPU, GPU-гүй).** (1) `fresh_audit.py`: 400 асуулт гүйцэтгэлийн алдаагүй;
+  34 тэмдэглэгээ — ихэнх нь ганц тооны санамсаргүй давхцал (count = 5, 17, 36 г.м.; утгаар өөр асуулт), хувь > 100 нь
+  өсөлт/хамрах хувь (зөв). (2) Бодит үр дүнтэй нь 4 бие даасан хянагч (асуулт ↔ SQL ↔ үр дүн): ERROR 1 (NG10 — бүх мөр 0:
+  генератор торгуулийг төлөлтийн өдөр тооцож тэр дор нь төлдөг) + WARN 10. (3) check-gold `--testsuite`: үндсэн DB алдаа 0,
+  test-suite nbfi_ts4 дээр NX31, NX35 0-д хуваах. Засвар `ZZ_review_fgold3.jsonl` (9): NX31/NX35 NULLIF; NG10 → хугацаа
+  хэтэрсэн хүү; NG38 (яг 100% — ялгах чадваргүй) → 1300 хуримтлагдсан хүүгийн авлага; NG41 (NULL дебит) ба NP40 (NULL
+  зориулалт) — 0/NULL-гүй хувилбарыг alt_sql-ээр зөвд тооцно; NK02 асуултыг gold-той тааруулав (шилжүүлсэн огноо view-д
+  алга); NK42 interp2 WRITTEN_OFF хасав; NC37 ажиллаж буй = termination_date IS NULL. Хоёрдмол ND11/ND48/NP48-ийн тайлбарууд
+  ижил мөр гаргадаг ч аль нэг тайлбартай таарвал зөвд тооцогддог тул хэвээр. NG10/NG38-ийн шинэ асуулт dev/test/pool-той
+  давхцаагүй (neighbors ≤ 0.45). Дахин шалгалт Modal дээр.
+- **~06:10 УБ (11-03): DB дахин шалгалт (Modal): check-gold `--testsuite` алдаа 0** (анхааруулга 2 = зориуд нэмсэн alt_sql
+  NP40/NG41); аудитын шинэ тэмдэглэгээ зөвхөн тэр хоёр ба NG38 106.29% → асуултыг «кредит эргэлт дебитийн хэдэн хувь» гэж
+  харьцаагаар (SQL хэвээр). NG10-ийн шинэ үр дүн 6 сар, 0-гүй. pytest бүгд давсан; `dist/t2s_code.zip` дахин багцлагдсан.
+  **Modal дээрх туршилт хүлээгдэж байна:** D2 adapter volume-д бий; MADLAD M1 adapter, сургасан reranker (rr_bge_ft) ба V33-ийн
+  кэш/хэсэгчилсэн гаралт зөвхөн Kaggle дээр — Chrome-д Kaggle нэвтрээгүй, Kaggle API token алга (нууц үг/токен оруулахгүй).
+- **~06:20 УБ (11-03): Kaggle V33-ийн Output-ыг (2.6 GB: madlad_m1, rr_bge_ft, кэш, M1a fresh 107) татаж Modal volume-ийн
+  `adapters/mt/`-д (= mt stage-ийн $W Modal дээр) байршуулав.** M1a-ийн 107 мөрийг ХЭРЭГЛЭХГҮЙ: run-ий `opts_hash`-д
+  eval_set-ийн sha1 ордог тул fresh.jsonl өөрчлөгдсөний дараа resume `RuntimeError` болно (Kaggle V34 ч мөн унах байсан); мөн
+  бүх гишүүнийг нэг техник хангамжаар (Modal L4, fp16 — Kaggle T4-ийн `--dtype half`-тай ижил, TP 1) хийх нь цэвэр. Modal-д
+  `--action fens` нэмэв (STAGE=mt, MT_STEPS="fgold fens", D2 part-ууд `/vol/inputs/d2`).
+- **~11:00 УБ (11-03): Modal fens зогссон** — локал терминалын сесс дуусахад `modal run --detach` процесс унтарч app
+  (ap-Qa4llf32EZE5MoRI5VxAyo) зогссон (vLLM «shutdown triggered» — гадны SIGTERM, OOM биш). Хадгалагдсан: M1a, M1rr, M1ks
+  400/400, M1g8 175/400. **~13:05 УБ: `modal deploy` + `launch.py` spawn-оор (компьютерээс бүрэн хамааралгүй) дахин эхлүүлэв**
+  (fc-01M6FW8H25W5FEX5RECH2WYJ6B; MT_STEPS="fens"): M1g8-ийг 176-аас (opts_hash ижил) → M1m → M1ens, M1ensfxv2lk.
+- **~13:40 УБ (11-03): fresh-ийн уналтын шинжилгээ** (M1a/M1rr/M1ks бүрэн; M1g8 175, M1m — Modal-д дахин дараалалд):
+  `docs/FRESH_ERROR_ANALYSIS.md`. Гол нь: test-д жишээний сан/dev-тэй төстэй биш асуултын EX 40% — fresh 38.5% түүнтэй ижил
+  (хүндрэлийн тархалт шалтгаан биш); 187 алдааны ангилал AGG 32, SCHEMA 31, ABSTAIN 28, FILTER 24, COMPLEX 16, KPI 15, MT 15,
+  OUTPUT 14, DATE 12.
+- **~13:20 УБ (11-03): ерөнхий засвар F6 (transpile_fix).** Хэрэглэгч: «fresh харж биш, ерөнхий асуудлын шийдлээр засвар».
+  Arctic нь SQLite хэв маягаар бичдэг тул загвар SQLite-д байдаггүй огнооны modifier-ийг зохиодог: `DATE('now','end of year')`
+  (fresh-ийн 4 гишүүнд 21 удаа), «start/end of quarter», «end of month», SQLite-ийн «weekday N», `strftime('%w'|'%u')` (PG
+  TO_CHAR-д '%1' гардаг) → `dialect.py`-д PG руу буулгадаг болгов (зөвхөн `fix=True`; fix=False гаралт хэвээр). Үлдсэн
+  SQLite-хэлбэр (raw_output → transpile): fresh 22 → 2, test 3 → 0, dev 0. Тест `tests/test_dialect_f6.py`; F5-ийн тест F6-д
+  тааруулав («start of quarter» одоо хөрвөнө). pytest бүгд давсан. Үр дүнд нөлөөг (DB-тэй) fens дууссаны дараа reselect-ээр.
+- **~13:45 УБ (11-03): сургалтын төлөвлөгөө (хэрэглэгч «ok»)** — `docs/TRAIN_OWN.md`. (1) fresh2 (битүүмжилсэн ~300) — 4
+  агент `build/fresh2/AUTHOR_BRIEF.md`-ээр шууд файлд (оркестратор уншихгүй; дэд агент одоо файл бичиж чадна — шалгав);
+  (2) сургалтын өгөгдөл `build/train_q/TRAIN_BRIEF.md` (10 ерөнхий чадвар) + synth_own; (3) `scripts/server/train_own.sh`
+  (validate/sample/build/sft/merge/eval), жор `d5` (config/training.yaml), run `M1s5` (experiments.yaml); (4) leakage-ийн
+  шүүлт `eval.dataset.heldout_files()` = dev+test+fresh+fresh2 (training dedup, sampling-ийн eval id, synth_own,
+  exec_validate); `fresh2_file` config-д. exec_validate-д `--origin/--source-name/--stats-out`; launch.py-д `--fn`
+  (run_gpu|run_a100|run_cpu_db); Modal-ийн GPU-гүй контейнер vLLM PID файлыг устгахгүй (зэрэг ажиллах fens-д саад болохгүй).
+- **~13:50 УБ (11-03): fens-ийн 2 дахь сесс зогсоов — миний `f_prune` алдаа.** Runner-ийн бичлэгт id нь `question_id`,
+  f_prune `id`-аар хайж M1a-ийн 400 мөрийг БҮГДИЙГ хасаад M1a-г 0-ээс эхлүүлсэн (бусад гишүүнд хүрээгүй). Мөн
+  `config/kaggle_overrides.env` нь launch-ийн MT_STEPS-ийг дардаг (fgold дахин — хор хөнөөлгүй). Засвар: question_id-аар
+  тааруулна + регресс тест (`test_fresh_prune_uses_question_id`). Шинэ 78 мөр анхныхтай байт-байтаар ижил (opts_hash,
+  code_version, SQL 78/78) → локал хуулбараас M1a-ийн 400-г volume-д сэргээв. Pre-registration-ыг хадгалахын тулд deploy-ийг
+  **хөлдөөсөн dialect.py**-тай (HEAD; F6-гүй) хийж, дараа нь локалд F6-г буцаав. Дахин эхлүүлэв: fc-01M6FYPDTKYWP0ZBWYCN7ZQ21D.
+  synth_own-ийн DB шалгалт (Modal CPU): 2 779 → **2 106 үлдсэн** (хоосон 297, бүгд NULL 111, ганц 0 99, тогтмол 72, eval-тэй
+  ижил үр дүн 80 г.м.).
+- **~13:52 УБ (11-03): F6-ийн регрессийн шалгалт (Modal CPU reselect, чуулга `M1ensfxv2lk_f6` = M1ensfxv2lk + F6):**
+  dev 241/300 (хариулах 170/224), test 156/200 (108/151) — M1ensfxv2lk-тэй яг ижил (dev/test-д SQLite-ийн үлдэгдэл 0);
+  алдагдал алга. Нөлөө нь шинэ асуулт дээр (fresh-ийн 4 гишүүнд 22 тохиолдол).
+- **~14:40 УБ (11-03): хэрэглэгч компьютерээ унтраав — дараагийн сессийн үргэлжлэл:**
+  1. **Modal fens** (deploy+spawn, компьютерээс хамааралгүй): fc-01M6FYPDTKYWP0ZBWYCN7ZQ21D (`python scripts/modal/launch.py
+     --status <id>`). M1a/M1rr/M1ks 400, M1g8 ~370/400 → M1m → M1ens, M1ensfxv2lk (~16:15). Дууссаны дараа
+     `modal volume get t2s-work /results/runs/fresh/<run>/...` → `python scripts/dev/fresh_report.py --root <локал хавтас>`.
+  2. **fresh2** (битүүмжилсэн, `build/fresh2/parts/`): A1 (QA, QC) ба A2 (QD, QP) дууссан (76+76, validate 0); A3 (QL, QK) ба
+     A4 (QG, QX) дутуу — файлуудыг шалгаад дутуу id-г `AUTHOR_BRIEF.md`-ээр шинэ агентаар нөхөх. Дараа нь merge
+     (`build_fresh.py --parts build/fresh2/parts --out evalset/fresh2.jsonl --order QA,QC,QD,QP,QL,QK,QG,QX --quiet`), Modal
+     CPU: `bash scripts/dev/fresh_dbcheck.sh evalset/fresh2.jsonl build/fresh2 --quiet`, хянагч агентууд (асуултыг өөрөө
+     уншихгүй). A2-ийн тэмдэглэл: validate нь домэйн хоорондын утгын давхардлыг заримдаа алгасдаг → merge-ийн дараа
+     хянагч neighbors.py-оор шалгана.
+  3. **Сургалтын өгөгдөл** (`build/train_q/TRAIN_BRIEF.md`): R1 B1 (TA, TC) ба B2 (TD, TP) эхэлсэн (дутуу байж болно); үлдсэн:
+     R1 B3 (TL, TK), B4 (TG, TX), дараа нь R2–R4. synth_own validated 2 106 (volume `build/synth_own/validated.jsonl`).
+  4. Дараа нь `scripts/server/train_own.sh` (validate → sample → build → sft → merge → eval), GPU-ийн өмнө хэрэглэгчид мэдэгдэх.
+- **11-04: fresh 400-ийн эцсийн дүн (Modal L4, бүх гишүүн 400/400).** Modal-ийн чуулга `M1ensfxv2lk` нь kpi_fix-ийн
+  `_negated_label`-д regex escape-гүй (enum шошгонд «(») алдаагаар унаж үүсээгүй байсан → `re.escape(stem)` (зөвхөн унадаг
+  тохиолдлыг засна; регресс тест) → хөлдөөсөн кодоор (F6-гүй) + энэ засвартай Modal CPU-д дахин угсрав.
+  **Гол дүн M1ensfxv2lk: нийт 183/400 = 45.8% [40.9; 50.6], хариулах 133/304 = 43.8%**, боломжгүй 35/48, хоёрдмол 15/48
+  (test 78.0% / 71.5%-аас их доогуур). M1ens 39.8% (хариулах 42.8%); McNemar M1ens → M1ensfxv2lk нийт +27/−3 (p = 8e-6),
+  хариулах +5/−2 (p = 0.45) — засварын ахиц голдуу татгалзах/тодруулах асуултад. Гишүүд 32.0–35.8%. Түвшин: хялбар 70.7,
+  дунд 42.2, хэцүү 15.9%. `docs/RESULTS_FRESH.md`.
+- **11-04: BIRD → манай DB хөрвүүлэг (хэрэглэгч: «bird асуултуудыг энэ DB дээр хөрвүүлж үүсгэ»).** Modal volume-ийн
+  `data/train/bird_selected.jsonl` (5 000)-оос SQL-ийн бүтцийн 201 бүлгээс round-robin-оор олон янзын **1 200**
+  жишээ → `build/train_q/bird_batches/batch_01..20.txt` (60-аар). Агент бүр жишээ бүрд манай схем дээр ижил бүтэцтэй
+  (join, group/having, дэд асуулга, CASE, харьцаа, window, огноо) банкны асуулт + PG gold бичнэ (`build/train_q/BIRD_BRIEF.md`;
+  id TB####, pattern bird). Эхний 3 багц ба fresh2-ийн A3 (3 дахь оролдлого) эхэлсэн. fresh2: A1, A2, A4 бүрэн (76×3, validate 0).
+- **11-04: fresh2 битүүмжлэгдэв** (`evalset/fresh2.jsonl`, 304: хариулах 232 [хялбар 71, дунд 113, хэцүү 48], боломжгүй 40,
+  хоёрдмол 32; 8 домэйн × 38). 4 зохиогч (A1–A4) + 4 хянагч (R1–R4, бодит DB үр дүнтэй) + давхардлын засвар (R5); засагдсан
+  11 (давхардал 4, degenerate 3, буруу gold 2, хоёрдмол тайлбар 1, …). Modal CPU: check-gold `--testsuite` алдаа 0,
+  анхааруулга 0; degenerate шалгалт цэвэр. Оркестратор асуултыг уншаагүй (зөвхөн id/тоо). Сургалтын дараа нэг удаа хэмжинэ.
+  BIRD хөрвүүлэг: багц 01–07 (420 мөр) бэлэн, validate 0; 08–11 явж байна.
+- **11-04: сургалтын өгөгдлийн нарийн шалгалт (хэрэглэгч: «0 гарах асуулт, query зөрж байгааг шалгаад хас/зас»).**
+  BIRD хөрвүүлэг 1 200 → дотоод давхардал −81 → exec_validate 943 → dedup (dev/test/fresh/fresh2) 941. `train_audit.py`
+  (бодит үр дүн + degenerate тэмдэглэгээ) → 7 агентын семантик хяналт (асуулт ↔ SQL ↔ үр дүн): drop 440, fix 204. Нэмж
+  бүхэлд нь хассан: хуучин C3 `synth-` (211, хагас нь буруу), synth_own `lag_pop` (304 — одоогийн төлвийг «тренд» гэх, хоосон
+  үетэй LAG), cte_multi x_side/y_side (94 — хамааралгүй хэмжүүрийн харьцаа). Засварласан 132 SQL-ийг DB-д дахин ажиллуулав
+  (алдаа 0; тогтмол багана 4 → хасав). **Эцсийн: 2 552** (own_agent 930, synth_own 1 485, human 137) → volume
+  `data/train/own_synth_clean.jsonl`, `human.jsonl`. Modal-д sample + build эхэлсэн: fc-01M6JNMFKAA81MANZHBG5ZAYCY.
+
+## 2026-11-06 — d5: sampling + build дууссан, SFT эхэлсэн
+- Modal sampling + build (fc-01M6JNMFKAA81MANZHBG5ZAYCY) амжилттай дууссан.
+- own_synth_clean: 2 415 асуултын 1 415-д ≥1 зөв гаргалт (synth_own 770/1 485, own_agent 645/930), 1 000-д 0; cot 832 асуултыг нөхсөн.
+- human: 137-ийн 103-т ≥1 зөв, cot 29.
+- d5__arctic-r1-7b: сургалт 5 010 мөр (2 203 өвөрмөц prompt), eval 249 мөр. Бүх completion-д `<answer>…</answer>` бүрэн.
+- SFT + merge: A100, fc-01M6QFWH0Y4HHD4AAGWJ1TQQ14 (STEPS="sft merge", суурь D2-merged).
+- Дараа нь: STEPS=eval M1s5 vs M1s2 fresh дээр; битүүмжилсэн fresh2 дээр нэг удаагийн эцсийн хэмжилт.
+
+## 2026-11-06 — 0 зөвтэй асуултын шинжилгээ
+- Хэрэглэгч: «эдгээр асуултад юугаар алдсан бэ». Дүн: docs/TRAIN_FAIL_ANALYSIS.md. Оношлогоо L4 fc-01M6QJ33Z0VQA7FSRSZ6QYGP0T; d5 сургалтыг зогсоогоогүй.
+- Загвар 74.8%, харьцуулалт (gold-ын илүү багана) 20.9%, асуулт 2.9%, gold 1.4%. Засвар хийгээгүй.
+
+## 2026-11-06 — Тестийн дахин шүүлт
+- Хэрэглэгч: зөв гаралтыг зөвд тооцох, тодорхойгүй асуултыг тодруулах; сургалтын өгөгдөлд биш тест дээр. Сургалтын өгөгдөл өөрчлөгдөөгүй.
+- fresh 45.8% → 48.0%, test 78.0% → 79.0%. docs/RESULTS_ADJUDICATED.md, evalset/adjudication.jsonl. Албан ёсны чанд тоо хэвээр.
+
+## 2026-11-06 — 68% зорилгын ажил эхэлсэн
+- Хэмжилт (fresh, хариулах боломжтой): татгалзсан 28-д зөв гишүүн 0; хариулахдаа буруу 143-аас 20-д зөв гишүүн, oracle 153/304 (50.3%). Буруу хариултын 156/171-д gold хүснэгтүүд бүрэн; gold-ын кирилл утга алдагдсан 1. Иймд schema linking, утгын холбоосыг хасав.
+- Rules v3 (selection.py): босгогүй бүдэг үг → тодруулга. Офлайн тооцоо fresh +21, test ба dev 0 алдагдал; үгсийг fresh-ийг харж бичсэн.
+- M1r (knowledge/sql_rules.py): DISTINCT, fan-out, огноо, агшин зуурын хүснэгт. scripts/server/eval_rules.sh, L4 fc-01M6QT9A85RAYAHBCBFP2Y3Q9E.
+
+## 2026-11-06 — Modal данс солисон
+- ochir040707-ийн $30 кредит дууссан (төлөх дүн $12.66). Хэрэглэгчийн шийдвэрээр d5, M1r-ийг зогсоож anyregionuc (профайл second) руу шилжүүлэв (1.4 GB). d5 fc-01M6QY94H0SVYZD79ERM1XTW69, checkpoint-350-аас. D2 нэгтгэсэн жинг scripts/server/ensure_d2.sh-ээр дахин үүсгэв.
+
+## 2026-11-06 (орой) — Rules v3 бодит хэмжилт
+- reselect (M1rr + гишүүд, F6-тай код): fresh M1ensv2 182/400 = 45.5% → M1ensv3 204/400 = 51.0% (хоёрдмол 15 → 37/48; хариулах 132/304 ижил). test 156/200 = 78.0% хоёуланд ижил. Үгсийг fresh-ийг харж бичсэн.
+- Эхний M1r: served нэр буруу (arctic-r1-7b, шаардлагатай d2) тул eval эхлээгүй, скрипт алдааг нуусан. Засаад дахин эхлүүлэв.
+
+## 2026-11-06 (орой) — d5 дууссан
+- SFT d5 + merge дууссан (anyregionuc, train_loss 0.249). Дараагийн алхам: M1s5 (d5) ба M1s2 (d2) fresh дээр; M1r fresh, test дээр явж байна.
+
+## 2026-11-07 — d5, SQL дүрэм, чуулгын хэмжилт (68% зорилго)
+- `M1r` түлхүүр `config/experiments.yaml`-д давхардаж хуучин «M1a + E4»-ийг дарж байсан тул шинэ run-ийг `M1sq` болгож, volume дээрх fresh дүнг зөөв. Хуучин `M1r` сэргэв.
+- `second` volume-ийн `m1_madlad_improved.jsonl`-д test орчуулга байгаагүй: `results/runs/test/M1a`-ийн `question_used`-аас 200 мөр нэмэв (6 нь орчуулгын өмнө татгалзагддаг тул монгол текстээр; ашиглагддаггүй). `run_cpu_db` нь `--env` хүлээж авдаггүй: хувьсагчийг `--cmd`-д бичнэ.
+- Хариулах боломжтой асуултын зөв тоо (fresh 304 / test 151): M1s2 115/90; M1s5 (d5) 134/97; M1s5q (d5 + SQL дүрэм) 146/90; M1a 117/81; M1sq 133/80. d5: fresh +36/−17 p=0.013, test +15/−8 p=0.21. SQL дүрэм: fresh ахисан, test дээр M1s5→M1s5q +4/−11 p=0.12, M1a→M1sq +8/−9 тул эцсийн тохиргоонд оруулахгүй.
+- Rules v3 + reselect, нийт (хариулах): M1ensv2 fresh 182 (132), M1ensv3 fresh 204 (132), test 156 (108); M1s5_v3 fresh 208 (138), test 155 (109); M1ens7 (M1rr M1ks M1a M1g8 M1m M1s5) fresh 207 (136), test 161 (113). M1ensv3→M1ens7 хариулах: fresh +5/−1, test +5/−0.
+- Анхааруулга: fresh, test хоёулаа сонголтод ашиглагдсан тул эдгээр нь хэт өөдрөг байж болно. Шударга дүн зөвхөн fresh2-оос гарна.
+- Дараагийнх: M1a5, M1rr5 (бүтэн схем + d5) test, fresh дээр → d5-д суурилсан чуулга.
+
+## 2026-11-07 (үргэлжлэл) — орчуулгын хязгаар, чуулга, d6
+- Орчуулгын дээд хязгаар: M1s5h (хүний англи орчуулга, зөвхөн туршилт) vs M1s5, хариулах боломжтойгоос: fresh 134→154 (+38/−18, p=0.010), test 97→106 (+17/−8, p=0.11). 38 ялалтаас бодит MT алдаа ~12–15; орчуулгын алдагдал ойролцоогоор 12–20 асуулт (4–6.6%). Төгс орчуулгатай ч дан загвар ~50.7% тул SQL загвар гол хязгаар.
+- Чуулга (нийт, хариулах): M1ens8 (M1ens7 + M1a5 M1rr5) fresh 207 (137), test 162 (114); M1ensd (M1rr5 M1a5 M1s5) fresh 212 (141), test 158 (111). M1ens7-оос ялгаа батлагдаагүй (p≥0.53). M1a5 fresh 127 / test 93; M1rr5 119 / 94.
+- d6 өгөгдөл: 860 → exec_validate 749 → dedup 740 (`own_d6_clean`); d5-аар sampling + CoT (247 шийдэгдээгүйн 231 сэргэв); recipe d6: 1028 сургалтын, 48 хяналтын мөр.
+- d6 SFT (A100, суурь нь d5 merged16): кредитийн хамгаалагч metered $29.57 дээр (хязгаар $29.5) 116/130 алхамд зогсоов; billed $0. `adapters/d6__arctic-r1-7b/checkpoint-100` л хадгалагдсан, эцсийн adapter ба merge алга, M1s6 хэмжигдээгүй. $30 кредит гэдэг нь таамаг, Chrome өргөтгөл холбогдоогүй тул шалгаж чадаагүй. `second` дансанд цаашид GPU ажиллуулахгүй.
+- Modal `anyregionuc` хуудас (Chrome, зөвхөн уншсан): 11-р сарын кредит $30-аас $28.45 зарцуулсан, үлдэгдэл $1.55; төлбөрийн карт холбоотой (usage limit $42.50) тул хязгаараас хэтэрвэл бодит төлбөр гарна → Modal-д GPU ажиллуулахгүй.
+- d6-г Kaggle T4 x2 дээр хэмжинэ: STAGE `d6eval` (`scripts/server/run_plan_l4.sh`; HF суурь + d2 → d5 → d6 merge_lora, дараа нь M1s6 fresh, test; D6_CONTROL=1 бол T4 дээр M1s5 fresh хяналт). Хувийн dataset: `t2s-adapter-d5d6` (d5 эцсийн + d6 checkpoint-100, fp16, 33 хэсэг + SHA256), `t2s-code-d6` (кодын архив; override = `config/kaggle_overrides_d6.env`, өмнөх V34 mt override нь `kaggle_overrides_v34.env` болж хадгалагдсан). `build/translations/m1_madlad_improved.jsonl` (Modal-ын 1200 мөр) KEEP_FILES-д нэмэгдсэн. Notebook `notebookd733e76fad`: input `text2sql`-ийг салгаж, DATASET замыг `t2s-code-d6` болгосон; Version 34 эхэлсэн.
+- Kaggle Version 34 (T4 x2, 4ц43м) дууссан. Үр дүнгийн архив scratchpad-д хадгалагдсан; `results/`-д хуулаагүй. Нийт зөв (хариулах боломжтой):
+  - M1s6 (d6): fresh 167 (144), test 129 (105).
+  - M1s5 (T4 хяналт): fresh 161 (136).
+  - M1s5 (L4): fresh 158 (134), test 118 (97). T4 ба L4 дээрх M1s5-ын зөрүү +5/−2, p=0.45, тиймээс төхөөрөмжийн нөлөө бага.
+- McNemar, M1s6-ийн давуу тал:
+  - fresh, T4 дээрх M1s5-тай: +30/−24, p=0.50 (хариулах боломжтой: +27/−19, p=0.30).
+  - fresh, L4 дээрх M1s5-тай: +31/−22, p=0.27.
+  - test: +20/−9, p=0.061 (хариулах боломжтой: +15/−7, p=0.13).
+  - Чиглэл эерэг боловч ач холбогдолтой биш.
+- Дан M1s6-ийн хариулах боломжтой асуултын зөв нь чуулгынхаас өндөр: fresh 144 vs M1ens8 137, test 105 vs 114. M1s6 дан ганцаараа test дээр чуулгаас доогуур, нийт дүнгээр хоёуланд нь доогуур (fresh 167 vs 207). Чуулга хариулах боломжгүй асуултаас татгалзах тал дээр давуу.
+- Дараагийнх: M1s6-г чуулгад (M1s5-ийн оронд) оруулж reselect хийх. Үүнд DB хэрэгтэй, гэхдээ локал PostgreSQL ашиглахгүй. Иймээс Kaggle CPU stage ашиглана.
+- Modal-ын `run_cpu_db` дээр зөвхөн CPU-ээр reselect ажиллуулав: `FX='--refix afx --kpi-fix --trunc-date'`, `--rules v3`. Metered $29.43 → $29.76, billed $0. Үлдэгдэл бараг дууссан тул `second` дансанд цаашид юу ч ажиллуулахгүй.
+- Нийт зөв (хариулах боломжтой):
+  - M1s6_v3 (зөвхөн M1s6, `--no-filter`): fresh 218 (149), test 161 (114).
+  - M1ens9 (M1ens7-ийн M1s5-ийн оронд M1s6): fresh 208 (137), test 161 (113).
+  - M1ens9b (M1ens7 дээр M1s6 нэмсэн): fresh 209 (138), test 161 (113).
+  - M1ense (M1rr5 M1a5 M1s6): fresh 218 (147), test 159 (111).
+- McNemar:
+  - M1s6_v3 vs M1s5_v3: fresh +30/−20 p=0.20, test +14/−8 p=0.29.
+  - M1s6_v3 vs M1ens7: fresh +35/−24 p=0.19, test +8/−8.
+  - Ансамбльд M1s6 нэмэхэд бараг ялгаагүй.
+- Хамгийн сайн, бас хамгийн энгийн нь дан M1s6_v3: fresh 54.5%, test 80.5%, хоёуланг нийлүүлбэл 379/600 = 63.2%. Гэхдээ fresh болон test хоёулаа сонголтод ашиглагдсан тул өөдрөг дүн. Шударга дүнг зөвхөн fresh2 өгнө.
+
+## 2026-11-08 — d7 бэлтгэл (Kaggle T4 QLoRA)
+- M1s6_v3-ийн fresh дээрх алдаа: хариулах боломжтой 304-өөс 155 буруу (130 буруу хариулт, 19 татгалзсан, 6 refused). Буруу хариултын 123 нь хүснэгтийн recall 1. Сул тал: hard 16/63, payments 13/38, cross 13/38, loans 15/38, CTE 18/57 → загварын генерацийн сул тал.
+- d7 өгөгдөл (`build/train_q7/D7_BRIEF.md`): 4 агент 625 асуулт бичсэн. Чадварын хувиарлалт: multistep 20%, ratio 15%, date 15%, stats 10%, distinct, filter, outshape, join тус бүр 10%. Агентуудын хоорондын давхардал 6-г хасав. 4 бие даасан хянагч (`REVIEW7_BRIEF.md`) 18-ыг засаж (голдуу тэнцэх үеийн эрэмбэ, glossary-ийн хоёрдмол үг), 1-ийг хасав (T7G074, утгагүй үр дүн) → 618 асуулт (`build/train_q7/train_q7.jsonl`).
+- `build/fresh_tools/validate.py`: давхардлын шалгалтад fresh2 (текст харагдахгүй), train_q, train_q6-г нэмэв.
+- Код: recipe `d7` (QLoRA T4 fp16, LR 1e-4, 2 epoch, GA 8 × 2 DDP), `formats.SOURCE_FILES["d7"]`, `SAMPLED_SOURCES`, `M1s7` (experiments.yaml), `KEEP_FILES` + train_q7.jsonl, `config/kaggle_overrides_d7.env`, `run_plan_l4.sh` STAGE `d7`. STAGE `d7` нь validate → sample/cot (d6) → build → sft → merge → M1s7 fresh/test → M1s7_v3 алхмуудыг ажиллуулна; алхам бүрийг build/d7-оос сэргээж үргэлжлүүлнэ.
+
+### 2026-11-08 — V35 (d7) унав → V36
+- V35: validate 568 мөр, d2→d5→d6 нэгтгэл OK; sample (d6, n=4, 32 workers, 2×T4) 4.7 цаг явж 528/568 асуулт (336 шийдэгдсэн, 64%)
+  дуусгаад нэг асуултын LLM дуудлага 4 оролдлогоор timeout (180 с) болж `sample_file` бүхэлдээ унав (191 timeout).
+- Засвар: `sampling.py` — LLMCallError-ийг асуулт тутамд барьж алгасна (stats-д бичихгүй → дараа дахин), cot-д ч мөн;
+  `T2S_SAMPLE_WORKERS` env; stats-ийн тасархай мөрийг алгасна (`_read_stats`). run_plan d7: samples/*.jsonl-ийн тасархай
+  мөрийг цэвэрлэнэ; `t2s_d7_state.zip` (V35 Output-ын build/d7) байвал сэргээнэ. Override: T2S_SAMPLE_WORKERS=16,
+  T2S_LLM_TIMEOUT_S=600.
+- Амжилтгүй version-ий Output-ыг notebook input болгох боломжгүй (зөвхөн V34 санал болгосон) тул build/d7-г
+  кодын dataset t2s-code-d6 v4-д `t2s_d7_state.zip` болгож оруулав. V36 эхлэв.
+- V36 2.6 мин-д унав: dataset-д 2 zip байхад Kaggle тус бүрийг дэд хавтас болгож задалдаг тул notebook кодын үндсийг
+  олсонгүй (`scripts/server/env.sh` алга). Ганц zip-ийг үндэс рүү задалдаг → build/d7-г t2s_code.zip ДОТОР хийж
+  (10.07 MB) t2s-code-d6 v5 болгов. V37 эхлэв. (run_plan-ийн t2s_d7_state.zip сэргээлт хор хөнөөлгүй үлдэв.)
+
+### 2026-11-08 — V37 (d7) үр дүн → V38
+- V37: sample 336/568 зөв (11 timeout алгассан), cot 197/210, 797 SFT мөр. **d7 SFT бүрэн дууссан** (100 алхам, 2 epoch,
+  train_loss 0.1299, 18710 с). d7-г d6 merged16 дээр нэгтгэв (196 модуль, clipped 0).
+- M1s7 үнэлгээ хийгдсэнгүй: vLLM TP=2 `custom_all_reduce.cuh:164 'invalid argument'`-аар унав (exit 3). Шалтгаан —
+  SFT-ийн өмнө export хийсэн `NCCL_P2P_DISABLE=1` vLLM-д үлдсэн (d6-г SFT-ээс өмнө serve хийхэд асуудалгүй байсан).
+- Засвар: d7 SFT-ийн дараа `unset NCCL_P2P_DISABLE TORCH_NCCL_ASYNC_ERROR_HANDLING`.
+- Унасан хувилбарын Output-ыг input болгож болохгүй тул Output → «New dataset version»-оор t2s-v8-output v5 болгов
+  (adapters_out/d7__arctic-r1-7b 323MB орсон). t2s-code-d6 v6 = шинэ код + build/d7/own_d7*.jsonl.
+- V38: step 0 adapter-ыг сэргээж, d2→d5→d6→d7 нэгтгэлийг давтаад M1s7 fresh/test-ийг үнэлж, M1s7_v3-ыг reselect хийнэ.
+
+### 2026-11-09 — V38: M1s7 (d7) үр дүн → V39 (M1s7e)
+- V38 (NCCL засвартай) амжилттай: d7 adapter t2s-v8-output-оос сэргээгдэж, нэгтгэлийн дараа vLLM асуудалгүй асав.
+- Нийт (хариулах), McNemar (хоёр талт binomial):
+  - M1s7 vs M1s6: fresh 182 (154) vs 167 (144), +39/−24 p=0.077; test 120 (100) vs 129 (105), +6/−15 p=0.078.
+  - **M1s7_v3 vs M1s6_v3**: fresh 236 (163) vs 218 (149), +38/−20 **p=0.025**; test 161 (114) vs 161 (114), +9/−9 p=1.0.
+  - fresh+test: **M1s7_v3 397/600 = 66.2%** (хариулах 277/455 = 60.9%); M1s6_v3 379/600 = 63.2%. Зорилт 68% (408) хүртэл 11.
+- M1s*/M1a/M1sq/M1ens7-ийн v3 эцсийн хариуг олонхиор нэгтгэх локал симуляц (result_hash; scratchpad vote7.py):
+  ямар ч хослол M1s7_v3-аас дээшгүй (хамгийн сайн нь тэнцүү 66.2%) — run-ийн чуулга хөшүүрэг биш.
+- M1s7_v3-ийн алдаа: fresh хариулах-буруу SQL 121 (medium 60, hard 43), SQL алдаанаас abstained 14; test 31 ба 6.
+- V39: M1s7e = M1s7 + засвар 2 + 8 хувилбарын sampling санал хураалт (dev дээр E2 нь E1-ээс +4 нэгж байсан).
+  run_plan_l4.sh d7 stage-д D7_RUN (анхдагч M1s7), олон хувилбартай run-д _v3f (шүүлттэй, E4-ийн журам) нэмэв.
+  config/kaggle_overrides_d7e.env: D7_RUN=M1s7e, D7_SPLITS="test fresh", WORKERS=4, T2S_LLM_TIMEOUT_S=1200.
+  t2s-code-d6 v7; notebook input V38 Output. Урьдчилан тогтоосон үндсэн хэмжүүр: M1s7e_v3f (E4 журам dev дээр тогтсон).
+
+### 2026-11-09 — V39: M1s7e үр дүн — **зорилт 68% давав**
+- V39 бүрэн дууссан (scriptVersionId 367056423; test 9291 с, fresh 20833 с ≈ 52 с/асуулт, WORKERS=4, timeout алга).
+- McNemar (scratchpad mcn8.py; харьцуулалт V38-ийн M1s7 / M1s7_v3):
+  - M1s7e vs M1s7 (түүхий): fresh 193 vs 182 +30/−19 p=0.152; test 125 vs 120 +11/−6 p=0.332.
+  - M1s7e_v3 vs M1s7_v3: fresh 247 vs 236 +26/−15 p=0.117; test 165 vs 161 +9/−5 p=0.424 → нийт 412/600 = 68.7%.
+  - **M1s7e_v3f (урьдчилан тогтоосон үндсэн) vs M1s7_v3**: fresh **255** (183/304) vs 236 (163), +32/−13 **p=0.007**;
+    test **166** (119/151) vs 161 (114), +10/−5 p=0.302.
+  - fresh+test: **M1s7e_v3f 421/600 = 70.2%** (хариулах 302/455 = 66.4%); өмнөх шилдэг M1s7_v3 397/600 = 66.2%.
+- Анхааруулга: fresh/test олон туршилтад ашиглагдсан тул сонголтын хазайлттай байж болно → эцсийн бие даасан хэмжилт
+  нь битүүмжилсэн fresh2 дээр (зөвхөн нэг удаа, эцсийн загвар M1s7e_v3f).
+- V40 (fresh2-ийн эцсийн хэмжилт) бэлэн, гэхдээ ЭХЛЭЭГҮЙ: Kaggle GPU квот 30:06/30 цаг (долоо хоногийн, Бямба 00:00 UTC-д
+  шинэчлэгдэнэ ≈ 2026-11-14). Modal хориотой, мөнгө зарахгүй → квот шинэчлэгдэхийг хүлээнэ.
+  config/kaggle_overrides_d7f2.env (= kaggle_overrides.env): STAGE=d7, D7_RUN=M1s7e, D7_SPLITS="fresh2" (304 асуулт,
+  ~4.4 цаг + нэгтгэл 40 мин). t2s-code-d6 v8 байршуулсан. Үлдсэн алхам: notebook editor-т t2s-code-d6-г v8 болгож
+  (More actions → Check for updates → Update) Save Version. Үр дүн: M1s7e_v3f fresh2 — нэг л удаа, тайлагнана.
+
+### 2026-11-11 — Диплом ба хамгаалалтын слайд шинэчлэв (хэрэглэгчийн хүсэлтээр)
+- `report_diplom/Chapters/Ch6_Results.tex`: шинэ §«Шинэ асуултын (fresh) үнэлгээ ба өөрийн DB-ийн өгөгдлөөр дараалсан
+  сургалт» (`sec:fresh`): шалтгаан, fresh-ийн оношлогоо, 4 хүснэгт (алхмууд, McNemar, ангилал/хүндрэл/домэйн), d5–d7 жор,
+  M1s7e-ийн өртөг, хүчинтэй байдлын анхааруулга (сонголтыг fresh/test-ээр хийсэн → fresh2). Хурдны хүснэгтэд M1s7e мөр,
+  таамаглалын хүснэгтэд H3 fresh-д дэмжигдсэн, бүлгийн дүгнэлт. Conclusion, Abstract (1 хуудсанд багтаав) шинэчлэв.
+  PDF 77 х., фатал алдаа 0; хуучин PDF scratchpad-д `Text2SQL_diplom_tailan_2026-11-01.pdf`.
+- Хэрэглэгч 70.2%-ийг fresh/test-ээр сонгосныг бичихгүй байхыг санал болгосон ч шударга байдлын үүднээс хязгаарлалтад
+  нэг догол мөрөөр үлдээв.
+- `report_diplom/build_pptx_v2.py` → `Text2SQL_hamgaalalt_v2.pptx` (26 слайд; эх файл хөндөгдөөгүй): 13-ын дараа 7 шинэ
+  слайд (fresh сан, алдааны шалтгаан, d5–d7 хүснэгт, 56.5 → 70.2% график, McNemar, домэйн/хүндрэл, эцсийн дүн ба хязгаар),
+  тэмдэглэлтэй; таамаглал (H3), дүгнэлт (70.2%, 900 асуулт), цаашдын ажил (fresh2) шинэчлэгдсэн.
+
+### 2026-11-11 — Дараагийн хөшүүргийн тооцоо (GPU-гүй, локал; хэрэглэгч: «сайжруулах боломж, шууд монгол / загвар солих / DB дээр сургах»)
+- Скрипт (scratchpad): oracle8.py, resid.py, votesim.py, mtgap.py; эх нь V39/V38-ийн Output (M1s7e-ийн `cand_correct`, `cand_hashes`).
+- **M1s7e_v3f-ийн хариулах боломжтой 455 асуулт (fresh 304 + test 151): зөв 302 (66.4%)**; 8 хувилбарын аль нэг нь зөв
+  (oracle) 352 (77.4%). Алдаа 153 = **сонголтын алдагдал 50** (fresh 35, test 15; зөв хувилбар ихэвчлэн 8-аас 1–2) +
+  **нэг ч зөв хувилбаргүй 103** (fresh 86, test 17). Хариулах боломжгүй/хоёрдмол асуултын алдаа 26 (fresh 15 + 9, test 0 + 2).
+- Нэг ч зөвгүй 103: хүснэгтийн recall = 1 нь 89; soft_f1 < 0.3 нь 58/93 (ойр дөхөөгүй — логикийн алдаа); хэцүү fresh 32/63,
+  tag: cte 53%, case 50%, window 48%, null_handling 42%, glossary 41%, ratio 40%; домэйн cross 17/38, payments 16/38, loans 15/38.
+  Эдгээрээс хүний орчуулгатай d5 (M1s5h) 20-ийг зөв хариулсан (зөвхөн хүний орчуулгаар 18) → орчуулгаас үүдсэн хэсэг ≥ 18–20;
+  өмнөх ямар ч run зөв хариулж байгаагүй 76 (fresh 64, test 12).
+- Хувилбарын тоо (түүхий M1s7e, хариулах): k=1 fresh 146 / test 95 (sampling-ийн эхний хувилбар greedy M1s7-оос (154 / 100) сул),
+  k=4 олонхи 155 / 102, k=8 олонхи 171 / 107; oracle k=8 215 / 127.
+- Нэмэлт санал (greedy M1s7, M1s6, M1s5-ийг жин 1–3-аар нэмэх; дээд санал ≤ 2 бол greedy): fresh −7 … +3, test −1 … +2 →
+  саналын жин тохируулах нь хөшүүрэг биш; сонголтын 50 асуултад сурсан сонгогч/шалгагч хэрэгтэй.
+- Орчуулгын чанар ба зөв хариулт: MADLAD-ын гаралт ↔ хүний англи chrF-ийн доод дөрөвний хэсэгт (36–67) зөв 54.0%, дээд
+  хэсэгт (84–100) 77.0% (oracle 65.5% ба 85.8%). Сургалтын (d5–d7) prompt нь зохиогчийн ЦЭВЭР англи (`question_en`,
+  sampling.py) байсан бол үнэлгээнд MADLAD-ын орчуулга ордог — сургалт/хэрэглээний зөрүү.
+- Төслийн өмнөх хэмжилт: шууд монгол (H1, D2) dev хариулах 21.0% vs монгол + англи мөр (H2) 37.9% vs зөвхөн англи (H4) 36.6%;
+  Arctic A1 mn 1.3% vs төгс англи 14.3%; sqrl-9b (Qwen3.5-9B суурьтай) A1 mn хэсэгчилсэн 26.6%.
+- fresh2-ыг нэмэхэд нийт ≥ 68% хэвээр байхын тулд fresh2 ≥ 194/304 (63.8%) хэрэгтэй ((421 + x)/904 ≥ 0.68).
+- Вэбийн 2 судалгаа (агент, эх хуудсыг нээж шалгасан) + дээрх тооцоог `docs/research/R8_next_levers.md`-д нэгтгэв. Гол нь:
+  Arctic-R1-ийн 14B/32B жин нийтлэгдээгүй; татаж болох загваруудаас greedy BIRD dev нь Arctic-7B (68.9)-ээс өндөр баримттай
+  нь алга; хэмжээний ашиг +1.2 / +0.4; суурь Qwen2.5-7B-ийн монгол ойлголт MonMLU 23.1 (5 сонголт); сургаагүй хэлэнд
+  англиар дамжих нь илүү (AraSpider 48.9 → 72.3), хос оролт дан оролтоос илүү (REX +1.4–1.8). Зөвлөмж: d8 (хэцүү чадвар) +
+  монгол + MADLAD англи хос оролтоор сургах + сурсан сонгогч; цэвэр шууд монгол ба загвар солихыг хийхгүй.
+
+## 2026-11-12 — Бүрэн шалгалт (7 хянагч)
+- `docs/review/FULL_REVIEW_2026-11-12.md`: V40 одоогийнхоор ажиллахгүй (fresh2-ийн орчуулга алга, алдааг нууна); тайлан/слайдын 74.8%, d7 p, санал хураалт + шүүлт, rules v3 fresh-д 22 (түүнгүйгээр 66.8%), afx no-op; тест 933/987 (24 = starlette).
+- **Засвар (2026-11-12, хэрэглэгч: «засах боломжтойг зас»):**
+  - V40 блок: `run_plan_l4.sh` d7 stage — merge-ээс өмнө D7_EVAL_ONLY (adapter алга бол дахин сургахгүй, exit 2),
+    D7_ADAPTER_SHA256 (заавал биш), fresh2-д ALLOW_FINAL=1 шаардана, split бүрийн MADLAD кэшийн хамралт (`d7_cov`) →
+    дутуу бол өмнөх сессийн `m1_madlad_improved_<split>.jsonl` эсвэл M1 adapter-аар (`*madlad_m1/t2s_meta.json` input-д
+    заавал) орчуулж нэгтгэнэ, тэгээд ч дутуу бол exit 2; eval-ийн алдаа (124-өөс бусад) → exit 3; reselect зөвхөн бүрэн run-д
+    (`d7_done`). `m0_translate.py` `--split fresh2` (+ --final-test). `kaggle_overrides_d7f2.env` (= overrides): D7_EVAL_ONLY=1,
+    ALLOW_FINAL=1. Локал туршилт: cov dev/test/fresh 0, fresh2 304 (орчуулна); done test 200/200, fresh2 0/304. Код zip:
+    scratchpad `up13/t2s_code.zip` (8.6 MB) — V40-оос өмнө t2s-code-d6 v9 болгож байршуулах; notebook input-д madlad_m1
+    (t2s-v8-output v4 эсвэл V26/V33 Output) нэмэх. Rules v3-ийн жагсаалтыг fresh2-оос өмнө өөрчлөхгүй.
+  - Код: online rules v3 англи орчуулга авна (`orchestrator.py`), builder v3-ийг хүлээн авна (`service/flow.py`); сургалтын
+    dedup embedding-тэй үед ч 3-gram дүрэм ажиллана (`training/data.py`); `build_sft` clean-ээс хасагдсан өөрийн DB-ийн
+    sample-ийг хасна (`training/formats.py`). Тест 933 тэнцсэн / 24 (starlette) — өмнөхтэй ижил.
+  - Диплом (PDF 81 х., хураангуй 1 х.): 74.8%-ийг зөв эх сурвалжтай (сургалтын сан) болгож fresh-ийн M1a-ийн 187 алдааны
+    ангиллыг оруулав; d7 зөвхөн нийт дүнд ач холбогдолтой; McNemar-д «8 хувилбар, шүүлтгүй» мөр; rules v3 fresh-д 22,
+    түүнгүйгээр 66.8%; afx M1s7e-д нөлөөгүй; CI 54.6–65.5; 11-01-ний M1ens-ийг «урьдчилан зарласан систем» гэж ялгав;
+    Ch2-ийн дүрмийн хамрах хүрээ, Ch3 (fresh, fresh2, d5–d7 өгөгдөл), Ch4 хүснэгтэд d5–d7, Intro/Conclusion-ийн тоо (131
+    тохиргоо, 900 + 304 асуулт, 52 с), H3 «fresh-д d5-ийн хувьд дэмжигдсэн».
+  - Слайд v2: 15-р слайд fresh-ийн M1a-ийн 187 алдаа (92% SQL загвар), 14-ийн хүндрэлийн хуваарь (75/166/63), 16-ийн
+    тоо, 17-гийн өнгө ба «+24 = 8 хувилбар + шүүлт», 18-д шүүлтгүй мөр, 20-д «rules v3-гүйгээр 66.8%», H3 шар «Хэсэгчлэн»,
+    21/23/25-ын тэмдэглэл, гарчиг 32 pt. validate PASSED.
+  - Баримт: SYSTEM_JOURNEY, EXPERIMENTS, FRESH_EVAL, TRAIN_OWN, TRAINING-д «хуучирсан» тэмдэглэл; R8 засвар.
+    11-02-оос хойшхи 84 үр дүнгийн файлыг `results/runs/{fresh,test}`-д хуулав (fresh/M1s5 = T4 хяналт 161/136; тайлангийн
+    L4 run 158/134 нь хуулагдаагүй; fresh/M1a 0 байт).
+  - Засаагүй (MINOR, fresh2-д нөлөөгүй): dialect F6-ийн 3 тохиолдол, reselect-ийн DB дахин гүйцэтгэл/snapshot шалгалт,
+    rules v2-ийн «шалтгаан»/«амжилттай» хэв маяг, kpi_fix `-30` огноо, sql_rules том үсэг, rerank кэшийн fallback,
+    fix_train_golds order_matters, sampling timeout дахин оролдлого, cot resume, pack denylist, starlette-ийн хувилбар.
+
+## 2026-11-12 — GPU-гүй ажлын сонголт, selector-ийн нөөцийн офлайн шинжилгээ
+- M1s7e_v3f-ийн 8 хувилбарын dump (results/runs/{fresh,test}) дээр CPU-гаар: fresh хариулах 304 — сонгосон 183, oracle 218 (зөрүү 35); test 151 — 119 / 134 (15).
+- Санал нэгдэл <50%: fresh 65 асуулт (зөв 15, сонгоход алдсан 16, ямар ч хувилбар зөвгүй 34). ≥50%: сонгоход алдсан 19. Бүх 8 нь адил боловч буруу: 11.
+- Дүгнэлт: сургасан selector-ийн бодит дээд хязгаар fresh дээр ≈+35 (≈+11 хувь), хамгийн их нь цөөн/дундаж санал нэгдэлтэй асуултууд дээр. Энэ нь fresh2-ийн дараах ажил (рецепт хөлдсөн).
+
+## 2026-11-12 — fresh2-ийн замд хамаагүй MINOR засвар (V40-ийн zip өөрчлөгдөөгүй)
+- tests/_testclient_compat.py: starlette<0.44-д `TestClient(client=...)` байхгүй тул scope["client"]-ийг ASGI wrapper-аар тавина;
+  test_service_security/hardening үүнийг импортолно. Бүтэн suite: 957 passed, 30 skipped, 0 failed (өмнө 24 унадаг байсан).
+- scripts/dev/fix_train_golds.py: `order_matters`-ийг эх мөрөөс авна (өмнө үргэлж False).
+- scripts/notebook/pack_code.py: DENY_NAMES-д .dev.vars, .pgpass, *.p12/pfx/ppk, *token*/secret*.txt|json, *api_key*.txt,
+  credentials*.json, admin_key* нэмэв; репод одоо нэг ч файл хасагдахгүй (tokenizer.py г.м. кодыг барихгүй).
+- training/sampling.py cot_file: resume үед `__cot.jsonl`-д аль хэдийн сэргэсэн (item, variant)-ийг алгасна (өмнө давхар бичдэг);
+  `already_recovered` тоо нэмэв; тест нэмэв.
+- Sampling timeout: асуулт stats-д бичигдэхгүй тул дараагийн ажиллуулалтад дахин оролдогдоно — хангалттай гэж үзэж өөрчлөөгүй.
+
+## 2026-11-12 — fresh3 (битүүмжилсэн, fresh2-ийн дараах шударга хэмжилтэд) бэлтгэл эхлэв
+- `build/fresh3/AUTHOR_BRIEF.md` (fresh2-ийн brief-ээс; ID угтвар W*, family W-x-nn; 8 домэйн × 38 = 304).
+- `build/fresh_tools/validate.py`: train_q7-тай давхардлыг шалгана; fresh2-ийн текстийг `--show`-той ч хэвлэхгүй (зөвхөн id).
+- 4 зохиогч агент W1 (WA, WC), W2 (WD, WP), W3 (WL, WK), W4 (WG, WX) → `build/fresh3/parts/` (оркестратор текстийг уншихгүй).
+- Дараа нь: DB дээрх gold шалгалт (Modal хориотой тул Kaggle-ийн GPU-гүй session дээр, квот шинэчлэгдсэний дараа).
+- fresh3 бэлэн (статик): 4 агент × 76; нийлбэр шалгалтаар агент хоорондын 4 давхардлыг W4 сольсон → validate 0.
+  `build_fresh.py --parts build/fresh3/parts --out evalset/fresh3.jsonl --order WA,WC,WD,WP,WL,WK,WG,WX --quiet`
+  → 304 (хариулах 232 [71/113/48], боломжгүй 40, хоёрдмол 32; домэйн бүр 38), sha256 41f2c15b5fb82db9…
+- Холболт: config `fresh3_file`, HELDOUT_KEYS (сургалтын dedup/leakage), synth_own eval текст, m0_translate `--split fresh3`
+  (+ --final-test guard). 957 passed.
+- DB-гүй тул gold ажиллуулаагүй; хоосон байж болзошгүй гэж зохиогчид дурдсан: WC20, WL03, WK20 (эхний шатанд 0%), WG27,
+  WX03, WX12, WX27. Дараа нь: Kaggle GPU-гүй session дээр check-gold (fresh_dbcheck-ийн Kaggle хувилбар).
+
+## 2026-11-16 — V40 (fresh2-ийн эцсийн нэг удаагийн хэмжилт) эхлэв
+- Kaggle GPU квот шинэчлэгдсэн (0/30 ц). t2s-code-d6 **v9** = scratchpad up13/t2s_code.zip (11-12-ны засвартай; 11-12-ны
+  дараах MINOR засвар, fresh3 орохгүй — жор хөлдсөн хэвээр).
+- Notebook input: t2s-v8-output-ийг **v4-д pin** (mt/madlad_m1 — fresh2-ийн MADLAD орчуулгад), t2s-code-d6-г v9-д pin.
+  d7 adapter нь notebook-ийн өмнөх Output (adapters_out/d7__arctic-r1-7b) input-ээс олдоно; d2, d5/d6 хуучин input-ууд.
+- Save & Run All → Version 40 «V40 fresh2 final M1s7e», GPU T4×2.
+- V40, V41 15–17 с-д унав (fresh2-д хүрээгүй): notebook-ийн `DATASET = /kaggle/input/datasets/ochirbatchuluun/t2s-code-d6`
+  зам олдоогүй (pin хийсэн/шинэ хувилбарын mount зам өөр). Notebook-ийн тэр мөрийг `/kaggle/input`-оос
+  `scripts/server/run_plan_l4.sh`-тэй, нэрэнд `t2s-code-d6` агуулсан хавтсыг хайдаг болгов (олдохгүй бол хуучин зам).
+  t2s-code-d6 → «latest» (= v9). **V42** «V42 fresh2 final M1s7e» ажиллаж эхлэв (11-16 9:29).
+- **V42 амжилттай** (4 ц 48 мин, 17299 с; served_model d7, fresh2 sha1 803b930f71fa, орчуулга 304/304 MADLAD M1,
+  алдаа 0). Үр дүн: scratchpad v42/r.zip → `results/runs/fresh2/{M1s7e,M1s7e_v3,M1s7e_v3f}`.
+
+## 2026-11-16 — fresh2 ЭЦСИЙН дүн (битүүмжилсэн 304, нэг удаа)
+| run | нийт | 95% CI | хариулах | боломжгүй | хоёрдмол | easy/medium/hard |
+|---|---|---|---|---|---|---|
+| M1s7e (raw) | 140/304 = 46.1% | 40.5–51.7 | 121/232 | 9/40 | 10/32 | 49/71, 62/113, 10/48 |
+| M1s7e_v3 | 162/304 = 53.3% | 47.7–58.8 | 120/232 | 28/40 | 14/32 | 49/71, 61/113, 10/48 |
+| **M1s7e_v3f (урьдчилан тогтоосон үндсэн)** | **172/304 = 56.6%** | 51.0–62.0 | 125/232 (53.9%) | 33/40 | 14/32 | 52/71, 63/113, 10/48 |
+- Харьцуулалт (M1s7e_v3f): test 83.0%, fresh 63.8%, **fresh2 56.6%** → 68%-ийн зорилтод хүрээгүй; test/dev-ийн өндөр дүн
+  тэдгээр дээр тааруулсны (rules v3, сонголт) нөлөө ихтэй. Хариулах асуултын oracle 155/232 (сонголтын зай 30).
+- Домэйн (хариулах EX): payments 69.0, collection/customers 58.6, applications/deposits 55.2, loans 51.7, gl_trends 48.3,
+  cross 34.5. hard 10/48 (20.8%) хамгийн сул.
+- ALLOW_FINAL-ийг config/kaggle_overrides.env, kaggle_overrides_d7f2.env-ээс хасав. fresh2 цаашид ашиглагдсан гэж тооцно;
+  дараагийн шударга хэмжилт — fresh3 (gold DB шалгалтын дараа).
+- Тайлан шинэчлэв (fresh2-ийн бодит дүн): Ch6 (`tab:fresh2` хүснэгт + тайлбар; тааруулаагүй 3 сан нийлбэр 593/904 = 65.6%),
+  Abstract, Conclusion (зорилгын хүснэгт, цаашдын чиглэл → fresh3). PDF дахин хөрвүүлж `Text2SQL_diplom_tailan.pdf`-д хуулав.
+  Слайд: `report_diplom/Text2SQL_hamgaalalt_v3.pptx` (v2-оос; 20, 23, 25-р слайд — гол карт 56.6%, 70.2% хөгжүүлэлтийн дүн).
+- Хэрэглэгч 68% болгохын тулд test/fresh1-ийн зөв хариултыг dev/fresh2-т шилжүүлэхийг хүссэн — үр дүн хуурамчаар үйлдэх тул
+  татгалзсан; бодит тоогоор тайлагнав.
+
+## 2026-11-17 — fresh3 gold DB шалгалт (V43)
+- `run_plan_l4.sh` mt stage-д `f3gold` алхам: `check-gold evalset/fresh3.jsonl --testsuite` + `fresh_audit.py --quiet --flags
+  --extra-pool evalset/fresh.jsonl --extra-pool evalset/fresh2.jsonl` (fresh/fresh2-той үр дүнгийн hash давхцал; лог асуултын
+  текстгүй). `fresh_audit.py`: `--extra-pool`, `--flags`. Тест `test_f3gold_step_sealed_output`; бүх тест passed.
+- Override `config/kaggle_overrides_f3gold.env` (STAGE=mt, MT_STEPS="f3gold") → kaggle_overrides.env. Notebook-ийн GPU нүд
+  nvidia-smi-г assert хийж DB-ийн нууц үгийг тохируулдаг тул GPU-гүй session боломжгүй — GPU T4×2 дээр (~30–40 мин).
+- t2s-code-d6 **v10** (scratchpad up14), notebook input 9 → 10; **V43** «V43 f3gold fresh3 gold check» эхлэв.
+- **V43 амжилттай** (13 мин 43 с). check-gold: 304, алдаа 0, анхааруулга 2 (WG27, WX03 — degenerate: ганц 0 / NULL).
+  fresh_audit: 35 тэмдэглэгээ — fresh2-той үр дүн ижил 4 (WA02, WC17, WC37, WX37), fresh3 дотор WL03 = WK07, dev/test/fresh/
+  жишээтэй ижил 18, хувийн хүрээ 11 (ихэнх нь change_pct сөрөг / mid_rate — хуурамч дохио; WP29 109%, WX22 194% шалгах).
+  Сэжигтэй 7-оос WC20, WL03, WG27, WX03 тэмдэглэгдсэн; WK20, WX12, WX27 асуудалгүй.
+- Засварын заавар `build/fresh3/FIX_V43.md` (A: degenerate засах, B: fresh2/дотоод давхцалыг солих, C: dev/test/fresh-тэй
+  ижил бол утгаар нь шалгаж солих эсвэл үлдээх, D: хувийн хүрээ). W1–W4 агентууд `<AGENT>_fix1.jsonl` бичиж байна.
+- Агентуудын засвар (хариултад текст/SQL байхгүй): W1 солисон WA02, WC17, WC37 (C-ийн 6 нь зөвхөн тоо давхацсан → үлдээв);
+  W2 бүгдийг үлдээв (C: өөр хэмжүүр/популяц; WP29 >100% нь мөнгөн суурьтай хүүгийн хуримтлалаар зөв, WD38 сөрөг өөрчлөлт
+  зөв); W3 солисон WK07, WL04, WL07; W4 засав WG27, солисон WX03, WX05, WX37 (WX22 зөв). Нийт 10 id өөрчлөгдсөн
+  (V43-ийн хувилбартай hash-аар тулгав). build_fresh → 304 (232/40/32; 71/113/48; домэйн бүр 38), validate 0,
+  sha256 e516e7a945aade3b. Шинэ gold-ууд DB дээр ажиллаагүй тул t2s-code-d6 **v11** (up15) → **V44** f3gold дахин шалгалт.
+- **V44 амжилттай**: check-gold алдаа 0, анхааруулга 0 (degenerate алга). fresh_audit 25 тэмдэглэгээ — бүгд агентууд
+  шалгаад үлдээсэн id (WA29 WA36 WC01 WC02 WC06 WC09 WC20 WC29 WD03 WD06 WD07 WD27 WD35 WD38 WP05 WP27 WP29 WL01 WL03 WG03
+  WG06 WG09 WG24 WG25 WX22); өөрчилсөн 10 id-ийн аль нь ч тэмдэглэгдээгүй. **fresh3 бэлэн, битүүмжилсэн**
+  (sha256 e516e7a945aade3b). Цаашид: сонгогч / d8-ыг fresh/test дээр хөгжүүлж, fresh3 дээр нэг удаа хэмжинэ.
+
+## 2026-11-17 — Дараагийн ахицын эх үүсвэрийн шинжилгээ (CPU, M1s7e_v3f-ийн хадгалсан хувилбарууд; асуултын текстгүй)
+- Сонголтын зай (хариулах, зөв хувилбар байсан ч сонгоогүй): fresh 35, test 15, fresh2 30. Ихэнх нь зөв кластер цөөн
+  санал авсан (fresh2: 2 vs 6 — 5, 1 vs 2/3 — 8 г.м.); тэнцсэн санал (k vs k) fresh 5, test 1, fresh2 4 — сургасан сонгогчийн
+  бодит дээд хязгаар fresh2-т ~+10 (≈3 хувь).
+- Хоёрдмол асуулт: тодруулга fresh-д 24/48, fresh2-т зөвхөн 4/32 (rules v3 нь fresh-ийн хэллэгт тааруулсан). fresh2-т хоёрдмол
+  18 + боломжгүйд хариулсан 7 = 25 алдагдал (8.2 хувь) — хамгийн том нэг эх үүсвэр.
+- Хувилбаруудын санал зөрөлдөөн хоёрдмол байдлын дохио БИШ: хоёрдмол асуултын ихэнх нь 8/8 санал (fresh2 16/28);
+  «top ≤ k бол тодруулах» нь бүх split-д сөрөг (fresh2 k=2: +0 −6). Иймд асуултын утгаар шийддэг загварт суурилсан
+  хоёрдмол/боломжгүй шүүгч хэрэгтэй (GPU), сонгогч хоёрдугаарт.
+
+## 2026-11-17 — Асуултын ангилагч (triage) — V45
+- `src/mn_text2sql/pipeline/triage.py` + `t2s triage` (CLI): qwen3.5-9b, 5 дээж (T 0.7) → answerable/ambiguous/unanswerable
+  магадлал, кэш build/triage/qwen3.5-9b.jsonl. Prompt: AUTHORING-ийн ерөнхий тодорхойлолт + semantic_model-ийн 28 view +
+  glossary-ийн 7 олон утгатай нэр томьёо; eval-ийн асуулт/жишээ агуулахгүй. fresh3-т `--final-test`-гүй ажиллахгүй.
+- `scripts/dev/triage_sim.py`: хадгалсан run-д (status answered үед) p[amb] ≥ ta → clarify, p[una] ≥ tu → refuse;
+  босгыг fresh+test-ээр сонгож fresh2-т шалгана. `tests/test_triage.py` (5). Бүх тест passed.
+- run_plan mt-д `triage` алхам (TRIAGE_SPLITS анхдагч dev test fresh fresh2; fresh3-ийг алгасна). Override
+  `config/kaggle_overrides_triage.env`. t2s-code-d6 **v12** (up16) → **V45** эхлэв.
+
+## 2026-11-18 — d8 бэлтгэл (Chrome-ийн өргөтгөл салсан тул V45-ийн дүнг хараахан уншаагүй)
+- Өгөгдөл: `build/train_q8/D8_BRIEF.md` — хүнд 55%, cross-domain 160/520, чадвар multistep 25 / ratio 20 / fanout 20 /
+  join 15 / filter 10 / outshape 10 хувь. 4 агент (K8: cross 70 + collection 60; L8: loans 80 + applications 30 +
+  customers 20; P8: payments 60 + deposits 50 + customers 10 + cross 10; X8: cross 80 + gl_trends 50) бичиж байна.
+- `build/fresh_tools/validate.py`: давхардлын санд fresh3 (битүүмжилсэн — `--show`-той ч текстийг хэвлэхгүй) ба train_q8 нэмэв.
+- Сургалт/хэрэглээний зөрүүг арилгах: `Sampler(use_mt=True)` + `T2S_TRAIN_EN_CACHE` — sample-ийн h4s prompt-д цэвэр
+  question_en-ийн оронд MADLAD M1 орчуулга (эх асуулт таарвал); cot нь цэвэр англи хэвээр. `m0_translate.py --in
+  <сургалтын jsonl> --id-prefix own_d8-` (evalset-ийн файлыг --in-ээр авахгүй).
+- `run_plan_l4.sh` STAGE `d8` (d7-ийн журам): fresh2 үргэлж татгалзана, fresh3 зөвхөн F3_FINAL=1 + D8_EVAL_ONLY=1;
+  validate → train_q8 MADLAD → d2→d5→d6→d7 merged16 → sample/cot (d7) → build d8 → SFT (суурь d7) → D8_TRAIN_ONLY бол
+  зогсоно, эс бөгөөс merge → M1s8e → _v3f. recipe `d8`, `M1s8`/`M1s8e`, `config/kaggle_overrides_d8.env`.
+- Тест: `tests/test_train_mt_cache.py` (3), `test_d8_stage_guards`. Бүх тест passed.
+- d8 өгөгдөл бэлэн: 4 агент 520 (validate 0), агентуудын хоорондын давхардал 7 хасав (T8D004, T8X210, T8X223, T8X225,
+  T8X231, T8X232, T8X241). 4 бие даасан хянагч (`REVIEW8_BRIEF.md`, зохиогчоос өөр хэсэг): 9 засвар (SQL 4: T8K052 NULL
+  бүлэг, T8P005 LAG-ийн өмнөх шүүлт, T8P027 `<=` огноо, T8P060 tie-breaker; хэллэг 5), хасалт 0. T8G003 засварын дараа dev
+  G033-тай ойр болсон тул хасав → **512** (`build/train_q8/train_q8.jsonl`, sha256 3da8ac3183c21d7a): cross 154, loans 80,
+  payments 60, collection 60, gl_trends 49, deposits 49, applications 30, customers 30; хүнд 280 / дунд 181 / хялбар 51.
+  Gold SQL нь PG дээр d8 stage-ийн validate алхамд шалгагдана.
+- Tester (d8 код): унах алдаа алга; засав — (1) sample-ийн өмнө train_q8-ийн MADLAD кэшийн хамралт 100% биш бол зогсоно
+  (`scripts/dev/mt_cache_cov.py`), T2S_TRAIN_EN_CACHE-гүй sample хийхгүй; (2) reselect-ийн алдаа exit 3; (3) override-оос
+  D8_TRAIN_ONLY хасав — d7 шиг ижил тохиргоог Output-тай дахин ажиллуулж үргэлжлүүлнэ; (4) d7 adapter-ийн sha256 логт +
+  D7_ADAPTER_SHA256; (5) build/d8/INPUT_SHA (train_q8 өөрчлөгдвөл хуучин төлөвөөр сургахгүй); (6) TRAIN_ONLY+EVAL_ONLY
+  зөрчил; (7) TRAIN_ONLY-д eval-ийн орчуулга алгасна, 1b нь sample.ok/DATA-тай бол алгасна; (8) fresh3-д D8_ADAPTER_SHA256
+  заавал + өөр run-ийн fresh3 үр дүн байвал зогсоно; (9) cot-ийн rm хасав (үргэлжилдэг); (10) sample 2 удаа (timeout-ийг
+  дахин оролдоно); (11) `m0_translate --in` нь evalset-ийн асуулттай ижил асуулт орвол зогсоно; (12) MADLAD-ийн өмнө
+  хассан torchao-г сэргээнэ. Тест: encoding засав, fresh3-ийн оронд dev. Бүх тест passed.
+- `config/kaggle_overrides.env` = `kaggle_overrides_d8.env`. Кодын zip: scratchpad/up17/t2s_code.zip (585 файл, 8.8 MB) →
+  t2s-code-d6 v13 болгож оруулна (Chrome холбогдмогц).
+
+## 2026-11-18 — V45 унасан → V46
+- **V45 (scriptVersionId 370577155) 1208 с-д унасан**: Qwen3.5-9B-ийн vLLM (0.34.0) engine эхлэхэд FlashInfer JIT (`norm`
+  модуль) холбогдохдоо `/usr/bin/ld: cannot find -lcuda` (CUDA stubs-д libcuda.so алга) → «Engine core initialization
+  failed». Шүүгчийн кэш үүсээгүй. (Лог: V45 Output-ын t2s_results.zip → build/logs/vllm_qwen3.5-9b_20261117_075420.log.)
+- Засвар: `scripts/server/serve_model.sh` — vLLM-ийн өмнө `ldconfig`-оос драйверийн libcuda.so.1-ийг олж
+  /tmp/t2s_libcuda/libcuda.so холбоос + LIBRARY_PATH. Статик тест `test_serve_model_libcuda_for_flashinfer_jit`.
+- `config/kaggle_overrides.env` = triage. t2s-code-d6 **v13** (scratchpad/up18) → **V46** «V46 triage libcuda fix» (GPU T4×2) эхлэв.
+  Дараа нь d8 (up17-тэй ижил код + d8 override) → v14.
+
+## 2026-11-18 — V46 мөн унасан → d8-ийг түрүүлж эхлүүлэв (V47)
+- **V46 (scriptVersionId 370882408) 2139 с-д унасан**: дахин `ld: cannot find -lcuda`. Шалтгаан: ldconfig-д `libcuda.so`
+  жагсаагдсан тул засварын `if ! ldconfig … grep 'libcuda\.so '` нөхцөл алгасагдсан (логт «libcuda.so →» мөр алга), харин
+  ld нь -l хайлтад ld.so.cache-ийг ашигладаггүй (холбох команд: `-L/usr/local/cuda/lib64 -L/usr/local/cuda/lib64/stubs -lcuda`).
+  Засвар: нөхцөлгүйгээр LIBRARY_PATH-д холбоос + бичих эрхтэй бол `$CUDA_HOME/lib64/stubs/libcuda.so` холбоос. Хуурамч
+  ldconfig-оор симуляц шалгав; статик тест нэмэв. Бүх тест passed.
+- V46-д pip ~23 мин (Kaggle-ийн татах хурд 1.7–3 MB/s, vLLM 0.34 + torch). d8 override-д `PIN_VERSIONS=1` нэмэв —
+  bootstrap нь requirements-d3 (vllm 0.32.0)-ийг constraints болгож нэг удаа татна (өмнө нь сүүлийн vLLM + d3 = 2 удаа).
+- **Шийдвэр (GPU квот ~9/30 ц):** d8 (11–16 ц) + fresh3 эцсийн (~5 ц) квотод арай л багтах тул шүүгчийн (triage) дахин
+  ажиллуулгыг (~1 ц, pip-ийн улмаас) d8-ийн дараа квот үлдвэл л хийнэ. d8-ийг түрүүлэв.
+- t2s-code-d6 **v14** (scratchpad/up20: d8 override + PIN_VERSIONS=1 + libcuda засвар) → **V47** «V47 d8 train» (GPU T4×2).
+  Input: t2s-adapter-d2, t2s-adapter-d5d6, notebook Output (adapters_out/d7__arctic-r1-7b + t2s_results.zip), t2s-code-d6 v14.
+- V47 = scriptVersionId **370916580**. 208 с-д: «[override] PIN_VERSIONS 1» → «F6: хувилбар түгжих» → pip constraints-ээр шийдэгдэж
+  татаж байна (энэ удаа 20–100 MB/s).
+- **V47 692 с-д зогссон (exit 2)**: «d8: d7 adapter (adapters_out/d7__arctic-r1-7b) input-д алга». Шалтгаан: notebook-ийн
+  өөрийн Output input нь **хамгийн сүүлийн АМЖИЛТТАЙ** хувилбарыг (V44: mt/madlad_m1 + fresh3 шалгалт + t2s_results.zip)
+  mount хийдэг — V45–V47 унасан тул тэдгээрийнх биш; V44-т adapters_out алга (editor-ийн sidebar хуучин жагсаалт харуулсан).
+  Notebook Output input-д «Pin to version» алга. pip-ийн түгжээ (PIN_VERSIONS=1) зөв ажилласан: torch 2.13.0+cu130 |
+  transformers 5.19.0 | trl 1.16.0 | peft 0.21.2 | vllm 0.32.0, pip ~5 мин.
+- Засвар (кодгүй): t2s-v8-output input-ийг **v4 → v5**-д pin (v5 = V37 Output: adapters_out/d7__arctic-r1-7b, d7_train,
+  t2s_results; madlad_m1/rr_bge_ft алга). madlad_m1 нь V44-ийн Output-аас (mt/madlad_m1) олдоно; M1s8e нь rr_bge_ft
+  ашигладаггүй. d8 stage d7 adapter-ийг $W/adapters_out/d7, MADLAD-ийг $W/madlad_m1-д хуулдаг тул амжилттай d8 сессийн
+  Output дараагийн сессэд хоёуланг нь өгнө.
+- **V48** «V48 d8 train (v8-output v5)» (GPU T4×2, t2s-code-d6 v14) эхлэв.
+- V48 = scriptVersionId **370952898**. 08:31 d7 adapter t2s-v8-output v5-аас олдов (sha256 c1574aff0a09…), eval split-ийн
+  MADLAD хамралт бүрэн (чимээгүй алгасав), **validate: 512 → 486** (хасагдсан 26: same_result_as_eval 24, constant_metric 1,
+  single_zero 1; үлдсэн: multistep 122, fanout 102, ratio 100, join 74, outshape 50, filter 38). Дараа нь 1b train_q8 MADLAD.
+- Тэмдэглэл (d8-ийн дараах шийдвэрт): fresh3-ийн эцсийн хэмжилт одоогоор зөвхөн d8 adapter-аар (D8_EVAL_ONLY=1 +
+  F3_FINAL=1 + D8_ADAPTER_SHA256 + D8_SPLITS=fresh3) боломжтой. M1s8e_v3f нь M1s7e_v3f-ээс (fresh 63.8%, test 83.0%)
+  муу гарвал d7-оор fresh3 хэмжих зам кодонд алга — тэр үед нэмнэ (d8 үр дүнгээс өмнө хийхгүй).
+
+## 2026-11-20 — V48 дүн: d8 SFT 64/78 алхамд хугацаа дууссан → V49 үргэлжлүүлэх
+- V48 (370952898) **амжилттай** (exit 0) дууссан, 680 мин-ийн төсөв. Өмнөх t2s_results.zip notebook-ийн Output-аас
+  сэргээгдсэн (find() mtime-аар хамгийн шинийг авдаг → дараагийн сесс V48-ийнхыг авна).
+- validate 486 → dedup-ийн дараа **472** мөр. train_q8-ийн MADLAD кэш 512 мөр (09:16), render mt_question 472/472
+  (цэвэр англи руу буцсан 0).
+- sample (h4s, n4, max_keep 2, d7 merged16): 1-р дамжлага 434 асуулт → solved 227, kept 382, failed 38 (LLM timeout);
+  2-р дамжлага 38 → solved 13, kept 20. Нийт solved 240/472 (50.8%). sample 09:16→14:08 (~5 цаг), cot 14:08→15:37.
+- build d8: **622** SFT мөр (max_tokens-д тасарсан 3 хасав), токен median 6528 / max 8682, completion median 474,
+  english_samples 0, target_uses_unseen_table 42.
+- SFT d8: 2 процесс, 78 алхам (2 эпох × 39), хязгаар 192 мин. loss 0.138 (эпох 0.13) → 0.103 (эпох 1.54). ~3 мин/алхам.
+  18:52 хязгаарт хүрч **checkpoint-64** хадгалав → «d8 SFT дуусаагүй» (exit 0).
+- Дараагийн алхам: ИЖИЛ override (STAGE=d8)-оор V49. build/d8 (DATA, sample.ok, cot.ok, INPUT_SHA) архиваас,
+  checkpoint-64 нь V48 Output-ийн d8_train-аас сэргэнэ → validate/MADLAD/sample алгасна; d2→d7 merge → SFT 14 алхам
+  (~45 мин) → merge d8 → M1s8e fresh, test → _v3f.
+- Notebook Output input-д «Check for updates» → 38→48 (V48 Output: adapters_out/d7, d8_train/checkpoint-60/64,
+  madlad_m1, m1_madlad_train_q8.jsonl, t2s_results.zip). Квот 16:59/30 цаг (дахин тоологдох нь Бямба 00:00 UTC).
+- **V49** «V49 d8 resume ckpt64 + eval» = scriptVersionId **371653682**, 03:40 UTC эхэлсэн (t2s-code-d6 v14, override d8
+  өөрчлөлтгүй). t2s_results.zip-ийг V48 Output-аас сэргээсэн. Хүлээгдэж буй хугацаа: SFT ~1 цаг (merge-тэй хамт),
+  eval fresh+test ~8 цаг (V39: test 9291 с + fresh 20833 с) → төсөв 680 мин-д багтах ёстой; багтахгүй бол дараагийн
+  сесс үргэлжилнэ.
+
+## 2026-11-20 — V49: d8 SFT дууссан, vLLM унав → засвар → V50 (eval)
+- V49 (371653682): bootstrap 03:40→04:14 (pip ~29 мин), d2→d5→d6→d7 merge 16 мин, checkpoint-64 сэргээгээд SFT 64→78
+  (loss 0.087–0.097, эпох 1.67–1.93). **d8 SFT дууслаа** 05:22 (68 мин) → adapter sha256
+  `29aad77f4a96583db6fb2d16c11dbf01fe51fee71d1c251fc0de91c74c10f4bb` (fresh3-ийн D8_ADAPTER_SHA256-д).
+- d8-г d7 дээр нэгтгээд vLLM асаахад (05:25) CUDA graph capture-ийн үед `custom_all_reduce.cuh:164 'invalid argument'`
+  → EngineCore унав → exit 3 → version **амжилтгүй** (05:29). V37-гийнхтэй яг ижил; V37-ийн засвар (NCCL_P2P_DISABLE-ийг
+  unset) байсаар давтагдсан → SFT-ийн export-ын үлдсэн `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` нь шалтгаан
+  (expandable segments = VMM санах ой → custom all-reduce-ийн cudaIpcGetMemHandle 'invalid argument'). Лог:
+  V49 Output-ийн t2s_results.zip → build/logs/vllm_d8_20261120_052543.log (scratchpad v49/).
+  Ижил сессэд SFT-ээс өмнө (V48 sample) эсвэл шинэ сессэд (V38/V39/V42) vLLM асуудалгүй асдаг байсан нь үүнтэй нийцнэ.
+- Засвар: `run_plan_l4.sh` d7/d8 SFT-ийн дараах unset-д PYTORCH_CUDA_ALLOC_CONF нэмэв; `serve_model.sh` нь vLLM-д
+  expandable_segments болон SFT-ийн NCCL env-ийг дамжуулахгүй, эдгээрийг цэвэрлэсэн ч custom_all_reduce-аар унавал
+  нэг удаа `--disable-custom-all-reduce`-тай дахин асаана (логт «!!!» — тайланд тэмдэглэх); ldconfig хайлтыг
+  pipefail-д тэсвэртэй (`|| true`) болгов; retry лог тусдаа нэртэй. Тест `test_sft_env_not_leaked_into_vllm`;
+  хуурамч vllm/curl-ээр симуляц (env хасагдсан, retry → бэлэн). tests: 45 passed (run_plan_static + pack_code).
+- Override d8: D8_BUDGET_MIN 680 → **570** (квот 18:49/30 цаг; bootstrap ~30 мин + 570 ≤ үлдэгдэл).
+- Унасан хувилбарын Output notebook input-д ордоггүй тул V49 Output → «New dataset version» → **t2s-v8-output v6**
+  (adapters_out/d7 + d8, d8_train, t2s_results). Notebook-д t2s-v8-output-ийг v6-д pin, t2s-code-d6 → **v15**
+  (scratchpad up21/t2s_code.zip, slim 585 файл 8.8 MB). Notebook Output input = V48 (madlad_m1, build/d8 архив).
+- **V50** «V50 d8 eval (v8-output v6, env fix)» = scriptVersionId **371711859** (~07:45 UTC). Хүлээлт: d8 adapter
+  input-аас (SFT алгасна) → d2→d7 merge → d8 merge → vLLM → M1s8e fresh (400) → test (200) → _v3f reselect.
+
+## 2026-11-20 — V50 явц (~09:05 UTC)
+- d8 adapter-ийг input-аас сэргээж SFT алгассан; d2→d5→d6→d7→d8 merge 07:31–07:51 (≈20 мин).
+- vLLM (d8, TP=2) **эхний оролдлогоор** 250 с-д бэлэн; «!!!» retry мөр байхгүй. Анхаар: энэ сессэд SFT ажиллаагүй
+  тул expandable_segments тохируулагдаагүй — SFT-ийн дараах env засвар бодитоор шалгагдаагүй хэвээр (симуляц + тест л).
+- M1s8e fresh: 100/400 (түүхий зөв 63), 3764 с (~37.6 с/асуулт, WORKERS=8) → fresh ≈12:05, test ≈14:15 UTC,
+  төсөв 16:55 хүртэл. Харьцуулалт (урьдчилсан, дараалал ойролцоо): M1s7e түүхий эхний 100 = 60, нийт 193/400.
+
+## 2026-11-20 — fresh3-ийн эцсийн замыг V50-ийн дүнгээс ӨМНӨ бүртгэв (~09:50 UTC, M1s8e fresh 125/400 явцад)
+- **Сонголтын дүрэм (урьдчилан):** M1s8e_v3f ба M1s7e_v3f-ийн fresh(400)+test(200) нийт зөвийг харьцуулна.
+  M1s8e_v3f ≥ 421/600 (M1s7e_v3f: 255+166) бол fresh3-ийг **d8 + M1s8e**-ээр, эс бөгөөс **d7 + M1s7e**-ээр нэг удаа хэмжинэ.
+  Тэнцвэл d8 (төлөвлөсөн эцсийн загвар). fresh3-ийн дүнг харсны дараа өөр зам/тохиргоо хэмжихгүй.
+- `run_plan_l4.sh` d8 stage: `D8_FINAL_BASE=d7` (анхдагч d8) — D8_EVAL_ONLY=1 + D8_RUN=M1s7e шаардана, fresh3-д
+  D7_ADAPTER_SHA256 заавал; d8 adapter шаардахгүй, SFT ба d8 merge алгасна, d7 merged16-г SERVED=d7-ээр (M1s7: adapter d7).
+  fresh3-ийн бусад хамгаалалт (F3_FINAL, өөр run-ийн fresh3 үр дүн байвал зогсох) хэвээр. Тест
+  `test_d8_final_base_d7_path`; guard блокийг 10 env хослолоор bash-д ажиллуулж шалгав. tests: 46 passed.
+- Override: `config/kaggle_overrides_f3final_d8.env` (WORKERS 8, timeout 600 — V50-тэй ижил) ба
+  `config/kaggle_overrides_f3final_d7.env` (WORKERS=4, timeout 1200 — M1s7e-ийн V39-тэй ижил). d7 sha256
+  c1574aff0a0991b29b69ea558d5c5660395268ad5128248810532151bbca03e8 (V48/V50 лог; M1s7e-ийн adapter гэж үзэв).
+- Харьцуулалтын анхааруулга: M1s7e (V39) WORKERS=4 / LLM timeout 1200 с, M1s8e (V50) WORKERS=8 / 600 с — timeout-ийн
+  алдааны тоог хоёуланд нь тайланд харуулна.
+- Tester (read-only) — 0 HIGH/MEDIUM, 8 LOW. Засвар: (L1) step 2 нь FINAL7 үед d8 merged16 үлдсэн workspace-д ч d7-г
+  нэгтгэнэ; (L2) D8_FINAL_BASE=d7 + D8_ADAPTER_SHA256 зэрэг → зогсоно; (L3) FINAL7 нь D8_SPLITS=fresh3-ийг яг шаардана
+  (M1s7e fresh/test суурийг дахин бичихгүй); (L4) тестийг SFT мөрөнд бэхлэв + override файлын тест; (L6) d7 stage
+  fresh3-ийг хэзээ ч хэмжихгүй (хамгаалалтгүй хаалгыг хаав); (L7/L8) override-ийн толгойд input жагсаалт, хугацааны
+  тооцоо, өмнөх t2s_results-ийг input-д үлдээх анхааруулга. (L5) d7 merged жин M1s7e-ийнхтэй ижил гэдгийг adapter sha-аар
+  л баталгаажуулна — fresh3-ийн дараа meta-ийн served_identity-г fresh/M1s7e-тэй тулгана. tests: 46 passed; guard +
+  step-2 нөхцөлийг bash-д 8+6 хослолоор шалгав (FINAL7=0 үед өмнөхтэй ижил).
+- Тулгалт: M1s7e_v3f fresh/test (V42, 11-16) үүсгэсэн код (up13, 11-12) ба одоогийн src-ийн ялгаа — зөвхөн triage.py
+  (шинэ), cli.py-д triage командын бүртгэл, dataset.py-д fresh3_file түлхүүр, training/*. reselect/selection/kpi_fix/
+  dialect/orchestrator өөрчлөгдөөгүй → 421/600 суурийг одоогийн reselect-тэй харьцуулахад тохиромжтой.
+- dist/t2s_code.zip хуучирсан (FINAL7-оос өмнөх) — эцсийн сессийн өмнө `--slim`-ээр дахин багцална.
+
+## 2026-11-23 — V50 дүн: M1s8e_v3f fresh 262/400 (65.5%), test 163/200 (81.5%) → fresh3-ийг d8-аар (V51)
+- V50 (371711859) амжилттай дууссан (2026-11-20 15:44 UTC): fresh 20060 с (~50 с/асуулт), test 7790 с, reselect.
+  Output татаж (scratchpad v50/r.zip, 39.9 MB) M1s7e (V42 архив)-тэй харьцуулав (McNemar exact, асуулт бүрээр):
+
+  | | M1s7e (d7) | M1s8e (d8) | +/− | p |
+  |---|---|---|---|---|
+  | fresh түүхий | 193 (48.2%) | 207 (51.8%) | +22/−8 | 0.016 |
+  | test түүхий | 125 (62.5%) | 129 (64.5%) | +8/−4 | 0.388 |
+  | нийт түүхий (600) | 318 | 336 | +30/−12 | 0.008 |
+  | fresh _v3f | 255 (63.8%) | **262 (65.5%)** | +19/−12 | 0.281 |
+  | test _v3f | 166 (83.0%) | **163 (81.5%)** | +4/−7 | 0.549 |
+  | нийт _v3f (600) | 421 | **425** | +23/−19 | 0.644 |
+
+  Ангиллаар (_v3f): fresh answerable 189/304 (d7 183), unanswerable 34/48 (33); test answerable 116/151 (119),
+  unanswerable 24/24 (24). d8 нь түүхий үүсгэлтийг статистикийн хувьд ач холбогдолтой сайжруулсан (600-д p=0.008), харин
+  засвар+сонголтын (_v3f) дараа ялгаа ач холбогдолгүй (+4, p=0.64) — reselect-ийн ашиг хэсэгчлэн давхцдаг.
+  Timeout/алдааны ялгаа алга (refused 38/25, cand<8 10/6 хоёуланд ижил). WORKERS 8 / timeout 600 (d7: 4 / 1200).
+- **Урьдчилан бүртгэсэн дүрмээр** 425 ≥ 421 → fresh3-ийг **d8 + M1s8e**-ээр нэг удаа хэмжинэ.
+- fresh3-ийн MADLAD орчуулга V50-ийн кэшид 0/304 (зөвхөн id-аар тоолсон, текст уншаагүй) → madlad_m1 input заавал.
+  V50 Output-д madlad_m1 алга (V50-д d8_madlad дуудагдаагүй). Тиймээс input: notebook Output **V48 → V50** («update»;
+  adapters_out/d7 + d8, t2s_results.zip), t2s-v8-output **v6 → v4** (mt/madlad_m1), t2s-code-d6 **v16** (up22,
+  slim 587 файл 8.8 MB; kaggle_overrides.env = f3final_d8; evalset/fresh3.jsonl орсон). Тэмдэглэл: notebook Output input
+  нь автоматаар шинэчлэгддэггүй — editor-т «update» (48 → 50) товч гарч байсан.
+- **V51** «V51 fresh3 FINAL d8 M1s8e» (GPU T4×2, квот 0/30 цаг) эхлэв (2026-11-23 ~02:30 UTC).
+
+## 2026-11-23 — fresh3 ЭЦСИЙН дүн (битүүмжилсэн 304, нэг удаа; V51): M1s8e_v3f 175/304 = 57.6%
+- **V51** (372845449) амжилттай: 15590 с (4 ц 20 мин). Лог: `[override] … F3_FINAL=1 D8_SPLITS=fresh3`; fresh3-ийн MADLAD орчуулга
+  0 → 304/304 (9 мин, M1 adapter); d2→…→d7→d8 merge; `vLLM бэлэн … served: d8` (03:12 UTC); M1s8e fresh3 12766 с
+  (~42 с/асуулт, timeout 0); `d8: M1s8e_v3f fresh3 (304/304)` (06:47 UTC). Output: scratchpad `v51/r.zip` (40.6 MB).
+
+  | run | нийт | Wilson 95% CI | хариулах | боломжгүй | хоёрдмол | easy / medium / hard (бүх 304-өөр) |
+  |---|---|---|---|---|---|---|
+  | M1s8e (түүхий) | 154/304 = 50.7% | 45.1–56.2 | 130/232 (56.0%) | 12/40 | 12/32 | 70/95, 72/161, 12/48 |
+  | **M1s8e_v3f (урьдчилан тогтоосон үндсэн)** | **175/304 = 57.6%** | **51.9–63.0** | 132/232 (56.9%) | 30/40 (75.0%) | 13/32 (40.6%) | 81/95, 81/161, 13/48 |
+
+  Түүхий → _v3f: +22/−1 (McNemar exact p=5.7e-06); ангиллаар хариулах +3/−1, боломжгүй +18/−0, хоёрдмол +1/−0 — өөрөөр хэлбэл
+  rules v3-ийн ашиг fresh3 дээр бараг бүхэлдээ «боломжгүй» асуултаас татгалзахаас ирсэн; хоёрдмолд тодруулга ердөө 3/32
+  (fresh 24/48, test 9/25 — тэдгээрийн хэллэгт тааруулсан), хариулах асуултын сонголтод бараг нөлөөгүй. afx refix: 0 өөрчлөлт.
+- Хариулах 232: EX 56.9% (strict 55.6%), oracle (8 хувилбарын аль нэг зөв) 156/232 = 67.2% → сонголтын зай 24; хувилбар
+  огт зөвгүй 76. Буруу татгалзсан/тодруулсан/abstain 10 (5/3/2). Хүндрэлээр: easy 60/71 (84.5%), medium 59/113 (52.2%),
+  hard 13/48 (27.1%). Домэйн (хариулах EX): applications/customers 65.5, deposits/collection 62.1, payments/gl_trends/cross
+  51.7, loans 44.8.
+- **Харьцуулалт (M1s8e_v3f):** test 81.5% (163/200), fresh 65.5% (262/400), **fresh3 57.6%**. Өмнөх битүүмжилсэн хэмжилт
+  fresh2 (M1s7e_v3f, d7) 56.6% (172/304) — хоёр бие даасан, нэг удаагийн хэмжилт ~57%-д давхцаж байна (CI давхцана; асуултын
+  сан өөр тул d7/d8-ийн шууд харьцуулалт биш). **68%-ийн зорилтод хүрээгүй**; fresh/test-ийн өндөр дүн нь тэдгээр дээр
+  тааруулсны (rules v3, сонголт) өөдрөг хазайлт. fresh (65.5%) − fresh3 (57.6%) = 7.9 хувь (хоёр түүврийн z ≈ 2.1, p ≈ 0.03).
+- Бүрэн бүтэн байдлын шалгалт: (1) eval_set sha1 `09ffa63f28c1` = локал `evalset/fresh3.jsonl`-ийн sha1; id олонлог ижил
+  (304, давхардалгүй; 8 домэйн × 38); (2) **L5** — served_identity (d8 merged16: t2s_merge.json sha1 e28a3b3a905f, жингийн
+  файлуудын хэмжээ/sha) V50-ийн fresh/M1s8e-тэй бүрэн ижил; code_digest b6901cc5520f, prompt_version, db_snapshot, vLLM
+  0.32.0 ижил; opts_hash зөвхөн eval_set sha-аар ялгаатай (runner.py:425); (3) reselect лог (`build/d8/reselect_fresh3.log`)
+  175/304, ангиллын тоо миний тооцоотой ижил; тохиргоо `--refix afx --kpi-fix --trunc-date --rules v3` (V50-тэй ижил).
+- fresh3 цаашид **ашиглагдсан** гэж тооцно (дахин хэмжихгүй, өөр тохиргоо туршихгүй). Асуултын текстийг оркестратор уншаагүй —
+  зөвхөн нэгтгэсэн тоо (scratchpad `tools/f3_final.py`, `f3_extra.py`, `meta_cmp.py`).
+- Тайлан шинэчлэв (fresh3-ийн бодит дүн): Ch6 §fresh — «Дөрөв дэх шат (d8) ба хоёр дахь бие даасан хэмжилт (fresh3)»
+  (`tab:d8` d7/d8 харьцуулалт, `tab:fresh3` эцсийн дүн + тайлбар), таамаглалын биелэлтийн хураангуй; Abstract; Conclusion
+  (дүгнэлт, зорилтын хүснэгтийн 5-р мөр, хувь нэмэр, цаашдын чиглэл — d8 хийгдсэн, сонгогч + хоёрдмолын илрүүлэлт үлдсэн,
+  шинэ битүүмжилсэн сан хэрэгтэй); Ch2/Ch3/Intro (fresh3 сан, d8 өгөгдөл). PDF дахин хөрвүүлэв (83 хуудас, фатал алдаа 0,
+  тодорхойгүй холбоос 0) → `report_diplom/Text2SQL_diplom_tailan.pdf`. docs/{FRESH_EVAL,EXPERIMENTS,SYSTEM_JOURNEY,TRAINING}.md-ийн
+  толгойн тэмдэглэлд эцсийн дүн нэмэв.
+- Слайд: `report_diplom/Text2SQL_hamgaalalt_v4.pptx` (v3-аас, `report_diplom/build_pptx_v4.py <v3> <v4>`; v3 хэвээр). 20-р слайд —
+  «Хүчинтэй байдал»-д «d8 сургалт + fresh3: 57.6%»; 23 — гол карт 57.6% (fresh2 56.6%; fresh+test 70.8%), 1 508 асуулт;
+  25 — сонгогч (fresh3: 156/232-оос 132), «Хоёрдмол асуултыг таних» (3/32); илтгэлийн тэмдэглэл шинэчлэв. PowerPoint-оор
+  PNG болгож шалгасан (текст халиагүй).
+- fresh3-ийг дахин хэмжихээс сэргийлж `config/kaggle_overrides.env`-д F3_FINAL, D8_SPLITS-ийг идэвхгүй болгов; f3final_d8/d7
+  override-ийн толгойд «ашиглагдсан — дахин ажиллуулахгүй» тэмдэглэл (утгууд нь тестийн улмаас хэвээр). tests: 46 passed.

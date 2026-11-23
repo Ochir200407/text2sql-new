@@ -59,7 +59,7 @@ NODES: list[dict] = [
      "on": {"rule_refuse": True, "rule_clarify": True},
      "fields": {"rule_refuse": {"kind": "bool"}, "rule_clarify": {"kind": "bool"},
                 # v2 (2026-11-02): AUTHORING-ийн 5 ангилал — үйл үгийн хэлбэр + англи орчуулга (selection.rule_decision_v2)
-                "rules_version": {"kind": "enum", "options": ["v1", "v2"]},
+                "rules_version": {"kind": "enum", "options": ["v1", "v2", "v3"]},
                 "abstain_on_error": {"kind": "bool"}, "abstain_threshold": {"kind": "float?"},
                 "low_conf_action": {"kind": "enum", "options": ["abstain", "clarify"]}}},
     {"type": "translate", "title": "Орчуулга (mn→en)", "rank": 3, "flag": "translate", "color": "teal",
@@ -76,7 +76,7 @@ NODES: list[dict] = [
                 "glossary_en": {"kind": "bool"}, "glossary_file": {"kind": "str?"}, "glossary_k": {"kind": "int"},
                 "knowledge_select": {"kind": "bool"}, "select_pool": {"kind": "int"}, "glossary_select_cache": {"kind": "str?"}, "select_parse": {"kind": "enum", "options": ["legacy", "strict"]}, "describe": {"kind": "bool"},
                 "knowledge_notes": {"kind": "bool"}, "pivot": {"kind": "bool"}, "index_dir": {"kind": "str?"},
-                "fk_bridge": {"kind": "bool"}, "table_hints": {"kind": "bool"}, "implied_preds": {"kind": "bool"},
+                "fk_bridge": {"kind": "bool"}, "table_hints": {"kind": "bool"}, "implied_preds": {"kind": "bool"}, "sql_rules": {"kind": "bool"},
                 "fewshot_rerank": {"kind": "str?"},
                 # M1vf (F1/F3/F5/L6): анхдагч = хуучин зан төлөв
                 "value_match": {"kind": "enum", "options": ["legacy", "strict"]},

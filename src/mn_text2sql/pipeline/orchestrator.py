@@ -385,6 +385,10 @@ class Pipeline:
             from ..knowledge.table_hints import implied_predicates
             q_en = (self.translations.get(f"{item_id}:{variant}") if o.translate else None) or question
             lines.extend(implied_predicates(ret.linked_tables if ret is not None else None, q_en, tables))
+        if o.sql_rules:
+            from ..knowledge.sql_rules import sql_rules
+            q_en = (self.translations.get(f"{item_id}:{variant}") if o.translate else None) or ""
+            lines.extend(sql_rules(self.cfg["project"]["as_of_date"], question, q_en))
         examples = []
         if ret is not None and o.fewshot_k > 0:
             for e in ret.examples:
@@ -1050,7 +1054,7 @@ class Pipeline:
             report("rules", "Дүрмээр шүүж байна")
             from .selection import CLARIFY_MN, REFUSE_MN, rule_decision_for
             # v2: кэштэй англи орчуулга (байвал) — загварт өгөх асуулттай ижил эх
-            q_en = (self.translations.get(f"{item_id}:{variant}") if (o.translate and o.rules_version == "v2")
+            q_en = (self.translations.get(f"{item_id}:{variant}") if (o.translate and o.rules_version in ("v2", "v3"))
                     else None)
             rd = rule_decision_for(o.rules_version, question, q_en, o.rule_refuse, o.rule_clarify)
             if rd is not None:

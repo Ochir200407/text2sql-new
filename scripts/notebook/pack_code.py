@@ -27,7 +27,9 @@ SKIP_PATHS = {"data/train", "data/bird", "report/out"}
 SKIP_SUFFIX = {".pyc", ".log", ".pdf", ".aux", ".bbl", ".blg", ".docx", ".zip", ".pptx"}
 # Нууц байж болох файл (нэрээр, том жижиг үсэг ялгахгүй): .env* ба *.env (config/kaggle_overrides*.env-ээс бусад), түлхүүр,
 # Kaggle/сүлжээний итгэмжлэл. KEEP_FILES/KEEP_CACHES-аас ч өмнө шалгана.
-DENY_NAMES = (".env*", "*.env", "*.pem", "*.key", "kaggle.json", ".netrc", "id_*")
+DENY_NAMES = (".env*", "*.env", "*.pem", "*.key", "kaggle.json", ".netrc", "id_*", ".dev.vars", ".pgpass", "*.p12", "*.pfx",
+              "*.ppk", "*token*.txt", "*token*.json", "*secret*.txt", "*secret*.json", "*api_key*.txt", "*apikey*.txt",
+              "credentials*.json", "admin_key*")
 ALLOW_ENV = ("config/kaggle_overrides*.env",)
 # build/ дотроос notebook-д хэрэгтэй жижиг кэш (A4 орчуулга, F7 intent, F8 router) — GPU-д дахин бодохгүй
 SLIM_PATHS = {"data/thesis/ecom.sqlite", "data/mt/v1", "data/mt/v1_drafts", "data/mt/v1_review", "data/mt/v2_drafts"}
@@ -38,7 +40,13 @@ KEEP_FILES = {"build/synth_own/candidates.jsonl",
               # 2026-11-01: M1ensE2 (run_plan `ense2`) — dev-ийн E2 нь Kaggle-ийн архивт алга (Vast A100-д ажилласан)
               "results/runs/dev/E2/arctic-r1-7b__mn__s1__h_H4.jsonl",
               "results/runs/dev/E2/arctic-r1-7b__mn__s1__h_H4.meta.json",
-              "results/runs/dev/E2/arctic-r1-7b__mn__s1__h_H4.summary.json"}   # V28: exec шүүлтийн оролт (docs/SYNTH_OWN.md)
+              "results/runs/dev/E2/arctic-r1-7b__mn__s1__h_H4.summary.json",
+              # 2026-11-07 d6eval: Modal-ын 1200 мөртэй (dev+fresh+test) кэш — өмнөх Output-ын хуучин хувилбар дарахгүй
+              "build/translations/m1_madlad_improved.jsonl",
+              # 2026-11-08 STAGE=d7: шинэ сургалтын асуулт (D7_BRIEF.md), PG дээр шүүгдэнэ
+              "build/train_q7/train_q7.jsonl",
+              # 2026-11-18 STAGE=d8: D8_BRIEF.md-ийн асуулт
+              "build/train_q8/train_q8.jsonl"}   # V28: exec шүүлтийн оролт (docs/SYNTH_OWN.md)
 
 
 def denied(rel: Path) -> bool:

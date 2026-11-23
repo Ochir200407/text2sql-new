@@ -25,6 +25,9 @@ APP = "t2s"
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cmd", help="дурын bash команд (repo-ийн үндсэнд, env.sh-тэй)")
+    ap.add_argument("--fn", default="run_gpu", choices=["run_gpu", "run_a100", "run_cpu_db"],
+                    help="--cmd-ийг ажиллуулах функц (L4 | A100 | GPU-гүй PG; 2026-11-03)")
+    ap.add_argument("--no-testsuite", action="store_true", help="run_gpu/run_cpu_db: test-suite DB үүсгэхгүй")
     ap.add_argument("--stage", help="run_plan_l4.sh-ийн STAGE (caches|A|B|F|E|G|thesis|test)")
     ap.add_argument("--train", action="store_true", help="train_a100.sh-ийг A100 дээр")
     ap.add_argument("--eval-adapters", action="store_true", help="eval_adapters.sh-ийг L4 дээр")
@@ -65,7 +68,13 @@ def main() -> None:
             raise SystemExit("--eval-adapters: --model ба --best-a заавал")
         fn, cmd, kw = "run_gpu", f"bash scripts/server/eval_adapters.sh {a.model}", {}
     elif a.cmd:
-        fn, cmd, kw = "run_gpu", a.cmd, {}
+        fn, cmd = a.fn, a.cmd
+        kw = {"testsuite": False} if (a.no_testsuite or a.fn == "run_a100") else {}
+        if a.fn == "run_cpu_db":
+            call = modal.Function.from_name(APP, fn).spawn(cmd, **kw)
+            print(f"spawn: {fn} → {call.object_id}")
+            print(f"төлөв: python scripts/modal/launch.py --status {call.object_id}")
+            return
     elif a.stage:
         fn, cmd, kw = "run_gpu", "bash scripts/server/run_plan_l4.sh", {}
     else:

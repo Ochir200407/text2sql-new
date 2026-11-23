@@ -35,8 +35,11 @@ def test_keep_caches_only_jsonl_and_keep_files_disjoint():
     assert not pc.keep(Path("build/translations/m1.meta.json"))
     assert not pc.keep(Path("build/synth_own/candidates_raw.jsonl"))       # KEEP_FILES-д байхгүй build/ файл
     # build/ эсвэл (2026-11-01) архивт байхгүй dev-ийн E2 (M1ensE2-ийн суурь); KEEP_CACHES-тай давхцахгүй
-    assert all((f.startswith("build/") or f.startswith("results/runs/dev/E2/")) and not f.startswith(pc.KEEP_CACHES)
-               for f in pc.KEEP_FILES)
+    # 2026-11-07: m1_madlad_improved.jsonl — санаатай үл хамаарал (Modal-ын 1200 мөрийг өмнөх Output-ын хуучин хувилбар
+    # дарахгүйн тулд restore_keep_files дахин задална)
+    allowed = {"build/translations/m1_madlad_improved.jsonl"}
+    assert all((f.startswith("build/") or f.startswith("results/runs/dev/E2/"))
+               and (f in allowed or not f.startswith(pc.KEEP_CACHES)) for f in pc.KEEP_FILES)
 
 
 def test_main_out_zip_ships_env_sh_not_secrets(tmp_path, monkeypatch):

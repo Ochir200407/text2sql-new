@@ -172,3 +172,97 @@ def test_fresh_steps_guarded_and_resumable():
     assert blk.count("--kpi-fix") == 2 and "--rules v2 --lint" in blk
     gold = s.split('if [[ "$STEPS" == *" fgold "* ]]; then', 1)[1].split('if [[ "$STEPS" == *" fens "* ]]', 1)[0]
     assert "check-gold evalset/fresh.jsonl" in gold
+
+
+def test_fresh_prune_uses_question_id():
+    """2026-11-03: f_prune runner-ийн бичлэгийг `id`-аар хайж БҮХ мөрийг хасч байсан (бичлэгт id = question_id) —
+    Modal-ийн 2 дахь сесст M1a 400 мөр устсан. question_id-аар (эсвэл id) тааруулах ёстой."""
+    import re
+    from pathlib import Path
+    src = (Path(__file__).resolve().parents[1] / "scripts/server/run_plan_l4.sh").read_text(encoding="utf-8")
+    block = src[src.index("f_prune() {"):src.index("f_full() {")]
+    assert re.search(r'r\.get\("question_id"\)', block), "f_prune нь question_id-аар тааруулах ёстой"
+
+
+def test_f3gold_step_sealed_output():
+    # 2026-11-17: fresh3 (битүүмжилсэн) gold-ийн DB шалгалт — асуултын текстгүй гаралт (--quiet --flags), fresh/fresh2-той hash давхцал
+    assert "f3gold" in _known_steps()
+    s = RUN_PLAN.read_text(encoding="utf-8")
+    blk = s.split('if [[ "$STEPS" == *" f3gold "* ]]; then', 1)[1].split('if [[ "$STEPS" == *" fens "* ]]', 1)[0]
+    assert "check-gold evalset/fresh3.jsonl --testsuite" in blk
+    assert "--quiet --flags" in blk and "--extra-pool evalset/fresh2.jsonl" in blk
+    assert "question" not in blk
+
+
+def test_d8_stage_guards():
+    # 2026-11-18: d8 — fresh2 (ашиглагдсан) хэзээ ч, fresh3 (битүүмжилсэн) зөвхөн F3_FINAL=1 + D8_EVAL_ONLY=1; sample нь
+    # MADLAD кэштэй (T2S_TRAIN_EN_CACHE), суурь d7 merged16, override нь сургалтын сесс (D8_TRAIN_ONLY=1)
+    s = RUN_PLAN.read_text(encoding="utf-8")
+    blk = s.split("\n  d8)", 1)[1].split('\n  *) echo "үл мэдэгдэх STAGE', 1)[0]
+    assert 'fresh2) log "d8: fresh2 ашиглагдсан' in blk
+    assert '[ "${F3_FINAL:-0}" = 1 ] && [ "${D8_EVAL_ONLY:-0}" = 1 ]' in blk
+    assert 'export T2S_TRAIN_EN_CACHE="$TRC"' in blk and "--in build/train_q8/train_q8.jsonl --id-prefix own_d8-" in blk
+    assert '--recipe d8 --model "$MODEL" --output-dir "$AD" --data-file "$DATA" --base "$D7M"' in blk
+    assert blk.index("1b) Сургалтын асуултын MADLAD") < blk.index('MODEL_PATH="$D7M" SERVED="$MODEL"')
+    # tester 2026-11-18: guard-ууд pip/GPU-ээс өмнө; sample-ийн өмнө MADLAD хамралтыг шалгана; vLLM зогссоны дараа SFT;
+    # reselect-ийн алдаа нуугдахгүй; cot үргэлжилдэг (rm-гүй); fresh3-д adapter-ийн hash заавал
+    assert blk.index('fresh2) log "d8: fresh2') < blk.index("pip install -q -r requirements-d3.txt")
+    assert blk.index("scripts/dev/mt_cache_cov.py") < blk.index("t2s_train sample")
+    assert blk.index('bash "$S/serve_model.sh" stop || true') < blk.index("torch.distributed.run")
+    assert "RES_FAIL=1" in blk and "own_d8_clean__cot.jsonl" not in blk
+    assert 'D8_ADAPTER_SHA256:-}" ] || { log "d8: fresh3' in blk and "INPUT_SHA" in blk
+    env = _env(ROOT / "config" / "kaggle_overrides_d8.env")
+    assert env["STAGE"] == "d8" and "F3_FINAL" not in env and "D8_SPLITS" not in env and "D8_EVAL_ONLY" not in env
+
+
+def test_serve_model_libcuda_for_flashinfer_jit():
+    # 2026-11-18 (V45): vLLM 0.34 + Qwen3.5 → FlashInfer JIT «ld: cannot find -lcuda» — LIBRARY_PATH-д libcuda.so холбоос
+    s = (ROOT / "scripts" / "server" / "serve_model.sh").read_text(encoding="utf-8")
+    fix, launch = s.index('export LIBRARY_PATH="/tmp/t2s_libcuda'), s.index('nohup vllm serve')
+    assert fix < launch and r"libcuda\.so\.1" in s
+    # V46: ldconfig-д libcuda.so байсан ч ld олоогүй — нөхцөлгүй тохируулах ёстой
+    assert "grep -q 'libcuda" not in s and 'lib64/stubs"' in s
+
+
+def test_sft_env_not_leaked_into_vllm():
+    # 2026-11-20 (V37, V49): SFT-ийн дараа ижил сессэд vLLM TP=2 «custom_all_reduce.cuh:164 'invalid argument'»-аар унав —
+    # expandable_segments (ба NCCL env) vLLM-д үлдсэн. d7/d8 SFT-ийн дараа unset, serve_model.sh ч vLLM-д дамжуулахгүй.
+    s = RUN_PLAN.read_text(encoding="utf-8")
+    unsets = [x for x in s.splitlines() if x.strip().startswith("unset T2S_TRAIN_DEADLINE NCCL_P2P_DISABLE")]
+    assert len(unsets) == 2 and all("PYTORCH_CUDA_ALLOC_CONF" in x for x in unsets)
+    sv = (ROOT / "scripts" / "server" / "serve_model.sh").read_text(encoding="utf-8")
+    guard, launch = sv.index("*expandable_segments*"), sv.index("nohup vllm serve")
+    assert guard < launch and "unset PYTORCH_CUDA_ALLOC_CONF" in sv and "unset NCCL_P2P_DISABLE" in sv
+    # env-ийг цэвэрлэсэн ч custom all-reduce унавал нэг удаа --disable-custom-all-reduce-тай дахин асаана
+    assert 'launch_vllm --disable-custom-all-reduce' in sv and 'CAR_RETRY=1' in sv
+
+
+def test_d8_final_base_d7_path():
+    # 2026-11-20: d8 нь fresh/test дээр сул бол fresh3-ийг d7 merged16 + M1s7e-ээр (ижил битүүмж) — анхдагч нь d8 хэвээр
+    s = RUN_PLAN.read_text(encoding="utf-8")
+    blk = s.split("\n  d8)", 1)[1].split('\n  *) echo "үл мэдэгдэх STAGE', 1)[0]
+    assert 'case "${D8_FINAL_BASE:-d8}" in' in blk
+    assert '[ "${D8_EVAL_ONLY:-0}" = 1 ] && [ "$R8" = M1s7e ]' in blk
+    assert 'D7_ADAPTER_SHA256:-}" ] || { log "d8: fresh3' in blk
+    # FINAL7 үед d8 adapter шаардахгүй, SFT ба d8 merge алгасна, d7-г SERVED=d7-ээр (M1s7 adapter: d7)
+    assert 'if [ "${D8_EVAL_ONLY:-0}" = 1 ] && [ "$FINAL7" != 1 ] && [ ! -f "$OUTA/t2s_meta.json" ]; then' in blk
+    assert 'if [ "$FINAL7" != 1 ] && [ ! -f "$OUTA/t2s_meta.json" ]; then\n      mkdir -p "$TD"' in blk   # SFT
+    assert 'if [ "$FINAL7" != 1 ] && [ ! -f "$D8M/t2s_merge.json" ]; then' in blk
+    assert 'if [ ! -f "$D7M/t2s_merge.json" ] && { [ "$FINAL7" = 1 ] || [ ! -f "$D8M/t2s_merge.json" ]; }; then' in blk
+    assert '&& [ "${D8_SPLITS:-}" = fresh3 ]' in blk and 'D8_FINAL_BASE=d7 ба D8_ADAPTER_SHA256 зэрэг' in blk
+    assert 'MODEL_PATH="$D7M" SERVED=d7 bash "$S/serve_model.sh"' in blk
+    assert blk.index('case "${D8_FINAL_BASE:-d8}" in') < blk.index("0) Битүүмж: fresh2")
+    assert blk.index('MODEL_PATH="$D7M" SERVED=d7') < blk.index('for SPL in ${D8_SPLITS:-fresh test}; do\n      REM=')
+    # d7 stage нь fresh3-ийг хэзээ ч хэмжихгүй (хамгаалалтгүй хаалга)
+    d7 = s.split("\n  d7)", 1)[1].split("\n  d8)", 1)[0]
+    assert 'case " ${D7_SPLITS:-fresh test} " in *" fresh3 "*)' in d7
+    # эцсийн override-ууд: нэг удаагийн fresh3, adapter-ийн sha256 (64 hex)
+    hx = re.compile(r"^[0-9a-f]{64}$")
+    e7 = _env(ROOT / "config" / "kaggle_overrides_f3final_d7.env")
+    assert (e7["STAGE"], e7["D8_FINAL_BASE"], e7["D8_RUN"], e7["D8_EVAL_ONLY"], e7["F3_FINAL"], e7["D8_SPLITS"]) == \
+        ("d8", "d7", "M1s7e", "1", "1", "fresh3")
+    assert hx.match(e7["D7_ADAPTER_SHA256"]) and "D8_ADAPTER_SHA256" not in e7
+    e8 = _env(ROOT / "config" / "kaggle_overrides_f3final_d8.env")
+    assert (e8["STAGE"], e8["D8_RUN"], e8["D8_EVAL_ONLY"], e8["F3_FINAL"], e8["D8_SPLITS"]) == \
+        ("d8", "M1s8e", "1", "1", "fresh3")
+    assert hx.match(e8["D8_ADAPTER_SHA256"]) and e8.get("D8_FINAL_BASE", "d8") == "d8"

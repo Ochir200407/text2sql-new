@@ -312,7 +312,7 @@ def _negated_label(tree: exp.Expression, q: str, model) -> int:
                 continue
             last = cyr_key(label).split()[-1]
             stem = re.sub(r"(сан|сэн|сон|сөн|ан|эн|он|өн)$", "", last)
-            if len(stem) >= 2 and re.search(rf"{stem}(аагүй|ээгүй|оогүй|өөгүй)", q) and cyr_key(label) not in q:
+            if len(stem) >= 2 and re.search(rf"{re.escape(stem)}(аагүй|ээгүй|оогүй|өөгүй)", q) and cyr_key(label) not in q:
                 eq.replace(exp.NEQ(this=col.copy(), expression=lit.copy()))
                 k += 1
                 break

@@ -49,6 +49,7 @@ def main(argv: list[str] | None = None) -> int:
                                                                    "--no-embed-тэй ижил)")
     p = sub.add_parser("dedup")
     p.add_argument("--no-embed", action="store_true")
+    p.add_argument("--only", help="зөвхөн энэ эх файл (жишээ: own_d6.jsonl -> own_d6_clean.jsonl); бусад файлыг дахин бичихгүй")
     p = sub.add_parser("sample")
     p.add_argument("--model", required=True)
     p.add_argument("--source", required=True, help="bird_mn.jsonl | own_synth_clean.jsonl | human.jsonl")
@@ -59,6 +60,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--tool", action="store_true", help="F10: search_values tool-той (sqrl, --prompt rag)")
     p.add_argument("--pivot", action="store_true")
     p.add_argument("--limit", type=int)
+    p.add_argument("--n", type=int, help="асуулт бүрийн гаргалтын тоо (анхдагч: training.yaml sampling.n)")
     p.add_argument("--base-url")
     p.add_argument("--index-dir", help="rag/h4s-ийн жишээний сан (анхдагч: run-ийн; H4s = build/index_plus). "
                                        "dev/test агуулсан индекс (include_dev) татгалзана")
@@ -133,7 +135,10 @@ def main(argv: list[str] | None = None) -> int:
         from .data import dedup_against_eval, human_items, read_items, train_dir, write_items
         d = train_dir(tcfg)
         report = {}
-        for src, dst in (("bird_mn.jsonl", "bird_mn.jsonl"), ("own_synth.jsonl", "own_synth_clean.jsonl")):
+        pairs = (("bird_mn.jsonl", "bird_mn.jsonl"), ("own_synth.jsonl", "own_synth_clean.jsonl"))
+        if args.only:
+            pairs = ((args.only, args.only.replace(".jsonl", "_clean.jsonl")),)
+        for src, dst in pairs:
             items = read_items(d / src)
             if not items:
                 continue
@@ -141,17 +146,20 @@ def main(argv: list[str] | None = None) -> int:
                                                use_embeddings=not args.no_embed)
             write_items(kept, d / dst)
             report[src] = {"in": len(items), "kept": len(kept), "dropped": len(dropped), "examples": dropped[:10]}
-        hum = human_items(cfg)
-        hum_kept, hum_drop = dedup_against_eval(cfg, hum, float(tcfg["data"]["dedup_threshold"]),
-                                                use_embeddings=not args.no_embed)
-        write_items(hum_kept, d / "human.jsonl")
-        report["human.jsonl"] = {"in": len(hum), "kept": len(hum_kept), "dropped": len(hum_drop),
-                                 "examples": hum_drop[:10]}
-        (d / "dedup_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        if not args.only:
+            hum = human_items(cfg)
+            hum_kept, hum_drop = dedup_against_eval(cfg, hum, float(tcfg["data"]["dedup_threshold"]),
+                                                    use_embeddings=not args.no_embed)
+            write_items(hum_kept, d / "human.jsonl")
+            report["human.jsonl"] = {"in": len(hum), "kept": len(hum_kept), "dropped": len(hum_drop),
+                                     "examples": hum_drop[:10]}
+        (d / ("dedup_report_" + args.only.replace(".jsonl", ".json") if args.only else "dedup_report.json")).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
         _print(report)
     elif args.cmd == "sample":
         from .sampling import sample_file
         variants = [v for v in args.variants.split(",")] if args.variants else None
+        if args.n:
+            tcfg["sampling"]["n"] = args.n
         _print(sample_file(cfg, tcfg, args.model, args.source, args.prompt, variants, args.base_url, args.limit,
                            args.pivot, args.tool, max_keep=args.max_keep, max_keep_all=args.max_keep_all,
                            index_dir=args.index_dir))

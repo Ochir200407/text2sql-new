@@ -91,7 +91,7 @@ def _sh(cmd: str, check: bool = True) -> int:
     return r.returncode
 
 
-def _link_persistent() -> None:
+def _link_persistent(clean_pids: bool = True) -> None:
     for rel in PERSIST:
         src, dst = Path(VOL) / rel, Path(ROOT) / rel
         src.mkdir(parents=True, exist_ok=True)
@@ -101,6 +101,8 @@ def _link_persistent() -> None:
             shutil.rmtree(dst)
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.symlink_to(src)
+    if not clean_pids:   # GPU-гүй контейнер: зэрэг ажиллаж буй GPU ажлын vLLM PID файлыг (volume-д) устгахгүй
+        return
     for pid in (Path(ROOT) / "build").glob("vllm_*.pid"):      # өмнөх контейнерийн PID — өөр процессыг алахгүй
         pid.unlink()
 
@@ -194,6 +196,22 @@ def run_cpu(cmd: str) -> None:
     work.commit()
 
 
+@app.function(volumes=VOLUMES, timeout=3 * 3600, cpu=4, memory=16384)
+def run_cpu_db(cmd: str, testsuite: bool = True) -> None:
+    """GPU-гүй: PostgreSQL + DB (seed 42) (+ test-suite DB) → команд (gold-ийн шалгалт; 2026-11-03)."""
+    os.chdir(ROOT)
+    _link_persistent(clean_pids=False)
+    _start_postgres()
+    _sh("t2s db-build")
+    _sh("t2s db-validate > build/db_validate.json")
+    if testsuite:
+        _sh("t2s testsuite-build > build/testsuite_build.json")
+    try:
+        _sh(cmd)
+    finally:
+        work.commit()
+
+
 # ----------------------------------------------------------------------------- локал командууд
 def _env(**kw) -> dict:
     keys = {"stage": "STAGE", "models": "MODELS", "best_a": "BEST_A", "best_sft": "BEST_SFT",
@@ -230,6 +248,20 @@ def main(action: str = "smoke", stage: str = "", model: str = "", models: str = 
                                                           testsuite=False)
     elif action == "report":
         run_cpu.remote("t2s report && tail -n 60 results/REPORT.md")
+    elif action == "fens":   # 2026-11-03: fresh 400 — эцсийн систем (5 гишүүн + чуулга) L4 дээр, Kaggle V33-аас үргэлжилнэ
+        # Оролт volume-д: adapters/mt/ = Kaggle V33-ийн Output mt/ (madlad_m1, rr_bge_ft, results/fresh, кэш);
+        # /vol/inputs/d2 = t2s_adapter_d2.zip.part* (+ SHA256.txt). Нарийвчлал Kaggle T4-тэй ижил fp16 (TP 1).
+        fenv = {"STAGE": "mt", "MT_STEPS": "fgold fens", "ALLOW_TEST": "1", "BEST_A": "A7",
+                "ADAPTER_SRC": f"{VOL}/inputs/d2", "TRAIN_SRC": f"{VOL}/inputs/none",
+                "T2S_VLLM_ARGS": "--dtype half --tensor-parallel-size 1 --max-model-len 32768 "
+                                 "--gpu-memory-utilization 0.90 --enable-prefix-caching"}
+        fenv.update(env)
+        run_gpu.with_options(gpu=gpu or GPU_EVAL).remote("mkdir -p /vol/inputs/none && bash scripts/server/run_plan_l4.sh",
+                                                          fenv, testsuite=False, index=True)
+    elif action == "cpu-db":   # GPU-гүй, DB-тэй команд: --cmd "t2s check-gold evalset/fresh.jsonl --testsuite"
+        if not cmd:
+            raise SystemExit("--cmd '<bash команд>' заавал")
+        run_cpu_db.remote(cmd)
     elif action == "shell":
         if not cmd:
             raise SystemExit("--cmd '<bash команд>' заавал")

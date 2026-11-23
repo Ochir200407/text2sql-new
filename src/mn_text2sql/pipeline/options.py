@@ -59,6 +59,7 @@ class RunOptions:
     gen_style: str = "default"  # чуулгын 2-р үүсгэгч: "cte" | "decompose" — CTE/дэд алхмын заавар (llm/prompts.py GEN_STYLE_HINTS)
     table_hints: bool = False  # M1th: төстэй хүснэгтийн хосыг ялгах ≤5 англи мөр evidence-д (knowledge/table_hints.py)
     implied_preds: bool = False  # M1ip (T1): хүснэгтийн далд нөхцөл (POSTED, is_active_portfolio ...) ≤4 англи мөр evidence-д
+    sql_rules: bool = False   # M1sq (2026-11-06): DISTINCT, fan-out, харьцангуй огноо, агшин зуурын хүснэгтийн ерөнхий дүрэм evidence-д (knowledge/sql_rules.py)
     pick_diff: bool = False   # T2: pick-ийн хос харьцуулалтыг зөвхөн ялгаатай нөхцөлөөр асуух (офлайн: reselect --pick --pick-diff)
     fewshot_rerank: str | None = None  # M1fs (R5 З1): "table_jaccard" = жишээний pool 20-ийг SQL-ийн хүснэгт ↔ linked[:3]-ийн Jaccard-аар дахин эрэмбэлэх (retrieval/fewshot_rerank.py)
     rescue_truncated: bool = False  # R7 #5: max_tokens-д тасарсан SQL-гүй гаралтыг «</think><answer>```sql»-ээр нэг удаа үргэлжлүүлэх (budget forcing)
@@ -133,7 +134,7 @@ _LATE_DEFAULTS = {"intent_refuse_only": False, "abstain_on_error": False, "postp
                   "select_pool": 12, "glossary_select_cache": None, "pick_pairs": False,
                   "fk_bridge": False, "abstain_v2": False, "gen_style": "default",
                   "table_hints": False, "adaptive_stop": None, "repair_workers": 1,
-                  "implied_preds": False, "pick_diff": False, "rescue_truncated": False,
+                  "implied_preds": False, "sql_rules": False, "pick_diff": False, "rescue_truncated": False,
                   "fewshot_rerank": None,
                   "translate_check": "off",
                   "value_match": "legacy", "mask_mode": "legacy", "enum_codes": "first9", "translit_vocab": "pool",
@@ -160,7 +161,7 @@ ENUM_OPTIONS: dict[str, tuple] = {
     "translit_vocab": ("pool", "no_eval"),
     "fewshot_rerank": (None, "table_jaccard"),
     "intent_rules": ("legacy", "v2"),
-    "rules_version": ("v1", "v2"),
+    "rules_version": ("v1", "v2", "v3"),
 }
 
 _VAR = re.compile(r"\$\{(\w+)\}")

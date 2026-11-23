@@ -11,7 +11,7 @@ import pytest
 
 pytest.importorskip("fastapi")
 from fastapi import FastAPI  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
+from tests._testclient_compat import TestClient  # noqa: E402
 
 from mn_text2sql.security.sql_guard import SqlGuard  # noqa: E402
 from mn_text2sql.service import auth  # noqa: E402

@@ -88,6 +88,8 @@ eval:
   dev_file: "evalset/dev.jsonl"
   test_file: "evalset/test.jsonl"
   fresh_file: "evalset/fresh.jsonl"   # 2026-11-02: шинэ, хараагүй 400 асуулт (ерөнхийлөлтийн шалгалт; test шиг нэг удаа)
+  fresh3_file: "evalset/fresh3.jsonl"   # 2026-11-12: битүүмжилсэн 3 дахь сан (fresh2-ийн дараах сайжруулалтын хэмжилт)
+  fresh2_file: "evalset/fresh2.jsonl"   # 2026-11-03: битүүмжилсэн 2 дахь шинэ сан (сургалтын дараах эцсийн хэмжилт)
   results_dir: "results"
   penalty_c: [1, 5, 10]          # TrustSQL найдвартай байдлын оноо: буруу хариулт −c
   float_tolerance: 0.01          # мөнгөн дүнгийн харьцуулалтын абсолют хүлцэл

@@ -31,7 +31,8 @@ from .data import load_item_index, train_dir
 
 log = logging.getLogger(__name__)
 
-SOURCE_FILES = {"rejection": ["bird_mn"], "cot": ["bird_mn"], "synth": ["own_synth_clean"], "human": ["human"]}
+SOURCE_FILES = {"rejection": ["bird_mn"], "cot": ["bird_mn"], "synth": ["own_synth_clean"], "human": ["human"], "d6": ["own_d6_clean"],
+                "d7": ["own_d7_clean"], "d8": ["own_d8_clean"]}
 # select_bird_samples: ойролцоо урт (prompts.est_tokens) нь max_length-ийн энэ хувиас давсан BIRD мөрийг сонгохгүй
 # (build-д хасагдах магадлалтай тул хязгаарыг дэмий зарахгүй)
 BIRD_EST_SHARE = 0.85
@@ -283,7 +284,9 @@ def build_sft(cfg: Config, tcfg: dict, recipe: str, model_name: str, seed: int =
     if prompt_mode in ("rag", "h4s") and not tool and smode != prompt_mode:
         # plain гаргалтыг жорын prompt-оор дахин угсарна (D2/D3); жорын prompt-оор түүвэрлэсэн бол хадгалсан нь яг тэр
         renderer = Renderer(cfg, model_name, prompt_mode, tool, pivot, index_dir=spec.get("index_dir"))
-    item_index = load_item_index(tcfg) if renderer is not None or eval_share > 0 else {}
+    # 2026-11-12 (FULL_REVIEW C4): өөрийн DB-ийн sample-ийг clean файлтай тулгана (dedup-аар хасагдсан асуултын sample үлдэхгүй)
+    own_check = any(s.get("engine") not in (None, "sqlite") for s in samples)
+    item_index = load_item_index(tcfg) if renderer is not None or eval_share > 0 or own_check else {}
     rng = random.Random(seed)
     en_share = spec.get("english_share")
     if en_share is not None:
@@ -300,6 +303,9 @@ def build_sft(cfg: Config, tcfg: dict, recipe: str, model_name: str, seed: int =
     missing = 0
     for s in samples:
         new_msgs = None
+        if renderer is None and own_check and s.get("engine") not in (None, "sqlite") and s["item_id"] not in item_index:
+            missing += 1
+            continue
         if renderer is not None and not (bird_stored and s.get("engine") == "sqlite"):
             it = item_index.get(s["item_id"])
             if it is None:
