@@ -13,6 +13,7 @@ pptx-ийн 11-р слайдад чуулгын багана ба «+ Чуулг
 тохирох хэсгийг адил засав (11-р слайд, дүгнэлт).
 """
 import copy
+import os
 import re
 import zipfile
 from pathlib import Path
@@ -28,7 +29,9 @@ from pptx.util import Inches, Pt
 
 TPL = "tpl.pptx"
 OUT = "Text2SQL_hamgaalalt.pptx"
-STUDIO = str(Path(__file__).resolve().parent / "Figures" / "studio.jpg")
+# Репогийн хавтас: scratch-д хуулж ажиллуулбал T2S_REPO-г зааж өгнө
+REPO = Path(os.environ.get("T2S_REPO") or Path(__file__).resolve().parents[1])
+STUDIO = str(REPO / "report_diplom" / "Figures" / "studio.jpg")
 FOOTER = "LLM-д суурилсан Text-to-SQL агент"
 FONT = "Arial"
 B = 20        # хамгийн жижиг (үндсэн текст)
@@ -608,7 +611,7 @@ for sl in [title_slide, thanks] + [prs.slides.get(int(e.get("id"))) for e in new
                         el.append(el.makeelement(qn("a:latin"), {"typeface": FONT}))
 
 # Илтгэгчийн тэмдэглэл: docs/TALK_NOTES.md-ийн «**N. Гарчиг (хугацаа).** текст» мөрүүд (N = слайдын дугаар, «18–19» = хоёуланд)
-NOTES = Path(__file__).resolve().parents[1] / "docs" / "TALK_NOTES.md"   # STUDIO-тэй адил (scratch-д хуулж ажиллуулдаг)
+NOTES = REPO / "docs" / "TALK_NOTES.md"
 if NOTES.exists():
     notes = {}
     for m in re.finditer(r"^\*\*(\d+)(?:–(\d+))?\.\s*(.+?)\*\*\s*(.+)$", NOTES.read_text(encoding="utf-8"), flags=re.M):

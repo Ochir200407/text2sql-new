@@ -50,6 +50,7 @@
 | [TEST_ERROR_ANALYSIS.md](TEST_ERROR_ANALYSIS.md) | Test-ийн алдааны шинжилгээ (M1ens) | 11-02 |
 | [RESULTS_FRESH.md](RESULTS_FRESH.md) | fresh 400 дээрх анхны дүн (45.8%) | 11-04 |
 | [FRESH_ERROR_ANALYSIS.md](FRESH_ERROR_ANALYSIS.md) | fresh дээр яагаад унасан — алдааны ангилал | 11-03 |
+| [D8_ERROR_ANALYSIS.md](D8_ERROR_ANALYSIS.md) | d8: зөв хувилбар огт үүсээгүй 100 асуултын шалтгаан (орчуулга 36, сургалтаар засагдах 61) ба цаашдын хөшүүрэг | 11-24 |
 | [RESULTS_ADJUDICATED.md](RESULTS_ADJUDICATED.md) | Тестийн буруу хариултын дахин шүүлт | 11-06 |
 | [TRAIN_FAIL_ANALYSIS.md](TRAIN_FAIL_ANALYSIS.md) | Sampling-д нэг ч зөв хувилбаргүй сургалтын асуултын шинжилгээ | 11-06 |
 | [SQL_QUALITY_AND_GAP.md](SQL_QUALITY_AND_GAP.md) | SQL-ийн чанарын харьцуулалт, 70%-ийн тооцоо | 10-29 |

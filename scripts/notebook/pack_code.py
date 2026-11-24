@@ -65,7 +65,7 @@ def keep(rel: Path, slim: bool = False) -> bool:
     if rel.as_posix().startswith(KEEP_CACHES):
         return rel.suffix == ".jsonl"
     parts = rel.parts
-    if any(p in SKIP_DIRS for p in parts):
+    if any(p in SKIP_DIRS for p in parts) or any(p.startswith(".") for p in parts[:-1]):   # далд хавтас бүгд
         return False
     if len(parts) > 2 and parts[0].startswith("report") and parts[1] == "out":   # report*/out/ (LaTeX-ийн гаралт)
         return False
