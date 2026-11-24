@@ -12,8 +12,8 @@
 | [RESULTS_FINAL.md](RESULTS_FINAL.md) | Эцсийн тоонуудын нэгтгэл: үнэлгээний сангууд, бие даасан дүн (fresh2 56.6%, fresh3 57.6%), хөгжүүлэлтийн дүн, сургасан загварууд, юу ажилласан/ажиллаагүй | одоогийн |
 | [SYSTEM_JOURNEY.md](SYSTEM_JOURNEY.md) | Системийн хөгжлийн түүх алхам алхмаар: суурь 2.3% → эцсийн систем | одоогийн |
 | [WORKLOG.md](WORKLOG.md) | Он цагийн дараалсан ажлын бүртгэл (бүх шийдвэр, Kaggle-ийн хувилбар, тоо) | одоогийн |
-| `../report_diplom/Text2SQL_diplom_tailan.pdf` | Дипломын тайлан (83 хуудас) | одоогийн |
-| `../report_diplom/Text2SQL_hamgaalalt_v4.pptx` | Хамгаалалтын слайд (26 слайд) | одоогийн |
+| `../report_diplom/Text2SQL_diplom_tailan.pdf` | Дипломын тайлан (84 хуудас) | одоогийн |
+| `../report_diplom/Text2SQL_hamgaalalt_v4.pptx` | Хамгаалалтын слайд (26 слайд; `build_pptx_v4.py`-оор v3-аас угсардаг) | одоогийн |
 
 ## 2. Хамгаалалтын бэлтгэл
 
