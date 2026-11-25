@@ -51,6 +51,7 @@
 | [RESULTS_FRESH.md](RESULTS_FRESH.md) | fresh 400 дээрх анхны дүн (45.8%) | 11-04 |
 | [FRESH_ERROR_ANALYSIS.md](FRESH_ERROR_ANALYSIS.md) | fresh дээр яагаад унасан — алдааны ангилал | 11-03 |
 | [D8_ERROR_ANALYSIS.md](D8_ERROR_ANALYSIS.md) | d8: зөв хувилбар огт үүсээгүй 100 асуултын шалтгаан (орчуулга 36, сургалтаар засагдах 61) ба цаашдын хөшүүрэг | 11-24 |
+| [MT_M2_PLAN.md](MT_M2_PLAN.md) | Орчуулагч M2: M1-ийн алдааны шалгалт (900 асуулт, 7.7% утга солигдсон), MT v3 өгөгдөл, урьдчилан бүртгэсэн шийдвэрийн дүрэм | 11-24 |
 | [RESULTS_ADJUDICATED.md](RESULTS_ADJUDICATED.md) | Тестийн буруу хариултын дахин шүүлт | 11-06 |
 | [TRAIN_FAIL_ANALYSIS.md](TRAIN_FAIL_ANALYSIS.md) | Sampling-д нэг ч зөв хувилбаргүй сургалтын асуултын шинжилгээ | 11-06 |
 | [SQL_QUALITY_AND_GAP.md](SQL_QUALITY_AND_GAP.md) | SQL-ийн чанарын харьцуулалт, 70%-ийн тооцоо | 10-29 |
@@ -87,7 +88,7 @@
 |---|---|
 | [guide/GUIDE.md](guide/GUIDE.md) | Бүтээх заавар (төслийн үндсэн шаардлага) |
 | [guide/EXPERIMENT_PLAN.md](guide/EXPERIMENT_PLAN.md) | Туршилтын төлөвлөгөө (A1–F10) |
-| [mt_authoring/](mt_authoring/) | Орчуулагчийн сургалтын өгөгдөл (санхүүгийн хэллэгийн хос) бичих ба хянах заавар |
+| [mt_authoring/](mt_authoring/) | Орчуулагчийн сургалтын өгөгдөл (санхүүгийн хэллэгийн хос) бичих ба хянах заавар; v3 (M2) — `BRIEF_V3.md`, `BRIEF_V3_REVIEW.md` |
 
 ## Мөрдөх дүрэм
 

@@ -27,7 +27,7 @@ from ..llm.client import make_llm
 log = logging.getLogger(__name__)
 
 LABELS = ("answerable", "ambiguous", "unanswerable")
-SEALED_SPLITS = ("fresh3",)   # эцсийн нэг удаагийн хэмжилтээс өмнө ангилагчийг ажиллуулахгүй (final=True шаардана)
+SEALED_SPLITS = ("fresh3", "fresh4")   # эцсийн нэг удаагийн хэмжилтээс өмнө ангилагчийг ажиллуулахгүй (final=True шаардана)
 
 _SYSTEM = """You triage questions that employees of a Mongolian non-bank financial institution ask a Text-to-SQL
 assistant over a read-only PostgreSQL database. The database "today" is 2026-06-30. Decide ONE label:

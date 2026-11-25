@@ -6,6 +6,7 @@
 
 Ажиллуулах:  PYTHONPATH=src python scripts/mt/merge_drafts.py [--no-review]
 v2:          PYTHONPATH=src python scripts/mt/merge_drafts.py --drafts data/mt/v1_drafts data/mt/v2_drafts --out data/mt/v2
+v3:          PYTHONPATH=src python scripts/mt/merge_drafts.py --drafts data/mt/v1_drafts data/mt/v2_drafts data/mt/v3_drafts \n               --out data/mt/v3   (v3-ийн хяналт data/mt/v1_review/v3_<бүлэг>.jsonl; docs/MT_M2_PLAN.md)
              (v2_drafts: санхүүгийн хэллэгийн асуулт phr_<бүлэг>.jsonl; хэллэгийн толь phr_<бүлэг>_expr.jsonl → <out>/phrases.jsonl,
              render_sft.py нь pairs.jsonl-ийн хавтсанд phrases.jsonl байвал автоматаар уншина; val-д орсон хэллэгийн толийг хасна)
 """
@@ -73,6 +74,8 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=5)
     ap.add_argument("--drafts", nargs="+", default=[str(DRAFTS)])
     ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--review", nargs="+", default=[str(REVIEW)],
+                    help="хяналтын хавтсууд (v3: data/mt/v1_review data/mt/v3_review)")
     args = ap.parse_args()
     out_dir = Path(args.out) if Path(args.out).is_absolute() else ROOT / args.out
     rng = random.Random(args.seed)
@@ -83,8 +86,11 @@ def main() -> None:
     stats: Counter = Counter()
 
     review: dict[str, dict] = {}
-    if not args.no_review and REVIEW.exists():
-        for f in REVIEW.glob("*.jsonl"):
+    for rd in ([] if args.no_review else args.review):
+        rd = Path(rd) if Path(rd).is_absolute() else ROOT / rd
+        if not rd.exists():
+            continue
+        for f in rd.glob("*.jsonl"):
             for r in read_jsonl(f):
                 review[r["id"]] = r
 

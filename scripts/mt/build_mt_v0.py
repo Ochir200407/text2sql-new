@@ -38,7 +38,9 @@ from mn_text2sql.text.normalize import STYLE_UOV, STYLE_VUW, cyr_key, translit  
 OUT = ROOT / "data" / "mt" / "v0"
 EXAMPLE_FILES = ["knowledge/examples.jsonl", "knowledge/examples_plus.jsonl", "knowledge/examples_plus2.jsonl",
                  "knowledge/thesis/examples.jsonl"]
-EVAL_FILES = ["evalset/dev.jsonl", "evalset/test.jsonl", "data/thesis/dev.jsonl", "data/thesis/test.jsonl"]
+# 2026-11-24: fresh, fresh2, fresh3-ийг ч давхцлын шалгалтад оруулав (MT v3). Зөвхөн id/тоо тайлагнана, текст хэвлэхгүй.
+EVAL_FILES = ["evalset/dev.jsonl", "evalset/test.jsonl", "evalset/fresh.jsonl", "evalset/fresh2.jsonl",
+              "evalset/fresh3.jsonl", "data/thesis/dev.jsonl", "data/thesis/test.jsonl"]
 SEED = 20261023
 CYR_RE = re.compile(r"[а-яёөү]", re.I)
 

@@ -23,7 +23,7 @@ def rd(p: Path) -> list[dict]:
 def main(domains: list[str]) -> int:
     bad = 0
     for dom in domains:
-        drafts = {d["id"]: d for d in rd(ROOT / f"data/mt/{'v2' if dom.startswith(('phr_', 'd5_')) else 'v1'}_drafts/{dom}.jsonl")}
+        drafts = {d["id"]: d for d in rd(ROOT / f"data/mt/{'v3' if dom.startswith('v3_') else 'v2' if dom.startswith(('phr_', 'd5_')) else 'v1'}_drafts/{dom}.jsonl")}
         errs: list[str] = []
         blind_p = ROOT / f"data/mt/v1_review/_blind/{dom}_re_en.jsonl"
         if not blind_p.exists():

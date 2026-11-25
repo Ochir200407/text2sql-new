@@ -87,7 +87,7 @@ if [ -f config/kaggle_overrides.env ]; then
     echo "[override] $(grep -v '^#' config/kaggle_overrides.env | grep . | tr '\n' ' ')"
   fi
 fi
-STAGE="${STAGE:?STAGE=caches|A|B|adapters|e2test|istage|t2|agent|train_d3|mt|t2s_inv|F|E|G|thesis|test заана (дарааллыг скриптийн толгойноос үз)}"
+STAGE="${STAGE:?STAGE=caches|A|B|adapters|e2test|istage|t2|agent|train_d3|mt|mt2|t2s_inv|F|E|G|thesis|test заана (дарааллыг скриптийн толгойноос үз)}"
 MODELS="${MODELS:-arctic-r1-7b sqrl-9b}"
 need() { [ -n "${!1:-}" ] || { echo "STAGE=$STAGE: $1=<ID> заавал (жишээ: $1=$2) — өмнөх үе шатын REPORT.md-ээс сонгоно"; exit 2; }; }
 VARS=""
@@ -1981,6 +1981,89 @@ PY
     done
     [ "$EVAL_FAIL" = 0 ] || { log "d7: eval алдаатай дууссан — дээрх лог"; exit 3; }
     ;;
+  mt2)  # 2026-11-24: орчуулагч M2 (docs/MT_M2_PLAN.md): MADLAD-400-3B QLoRA, M1-ийн жор (r 32, LR 3e-4, 2 эпох, max 256),
+        # өгөгдөл MT v3 (MT_DATA, анхдагч data/mt/v3). MT2_STEPS (анхдагч "train cache"):
+        #   train — scripts/mt/train_mt.py → $W/madlad_m2; val = MT v2-ийн val (M1-ийн chrF++ 74.8-тай харьцуулна)
+        #   cache — M2-оор dev, test, fresh-ийн кирилл асуулт → build/translations/m2_madlad_improved_<split>.jsonl ба нэгтгэсэн
+        #           m2_madlad_improved.jsonl ($W-д хуулна). fresh2/fresh3/fresh4-д хүрэхгүй.
+        #   gold  — (CPU, загваргүй) битүүмжилсэн fresh4-ийн gold-ийг DB дээр: check-gold --testsuite + fresh_audit (f3gold-той
+        #           ижил; лог/гаралтад асуултын текст хэвлэхгүй — зөвхөн id ба алдаа).
+        # Тасарвал энэ version-ий Output-ыг input болгоод ижил тохиргоогоор дахин ажиллуулна (checkpoint, кэшээс үргэлжилнэ).
+    W="${MT_WORK:-/kaggle/working}/mt"; [ -d /kaggle/working ] || W="$T2S_ROOT/adapters/mt"
+    MTD="${MT_DATA:-data/mt/v3}"; MA="$W/madlad_m2"; SRC="${TRAIN_SRC:-/kaggle/input}"
+    STEPS=" ${MT2_STEPS:-train cache} "
+    for X in $STEPS; do case "$X" in train|cache|gold) ;; *) log "mt2: үл мэдэгдэх алхам $X"; exit 2 ;; esac; done
+    mkdir -p "$W" build/translations
+    # V52 (2026-11-24): түгжээгүй transformers-ийн шинэ хувилбарт PeftModelForSeq2SeqLM.__init__ унасан
+    # ('_prepare_encoder_decoder_kwargs_for_generation' алга) — d8 stage-ийн MADLAD орчуулгатай ижил түгжээ (requirements-d3)
+    if [ "${MT2_PINS:-1}" = 1 ]; then pip install -q -r requirements-d3.txt; pip uninstall -y -q torchaudio || true; fi
+    log "mt2 хувилбар: $(python -c "import torch, transformers, peft; print('torch', torch.__version__, '| transformers', transformers.__version__, '| peft', peft.__version__)" 2>&1 | tail -1)"
+    python -c "import bitsandbytes, sentencepiece" 2>/dev/null || pip install -q bitsandbytes sentencepiece
+    pip uninstall -y -q torchao 2>/dev/null || true   # mt stage-тэй ижил: peft-ийн MADLAD ачаалалд саад болдог
+    T0=$(date +%s); mins() { echo "$(( ($(date +%s) - T0) / 60 )) мин"; }
+    if [ ! -f "$MA/t2s_meta.json" ]; then   # өмнөх сессийн гаралт: дууссан adapter эсвэл сүүлийн бүрэн checkpoint
+      P="$(find "$SRC" -path "*mt/madlad_m2/t2s_meta.json" 2>/dev/null | head -1 || true)"
+      if [ -n "$P" ]; then
+        mkdir -p "$MA"; cp -r "$(dirname "$P")"/. "$MA/"; log "mt2: M2 adapter өмнөх сессээс"
+      else
+        CK="$(find "$SRC" -path "*mt/madlad_m2/checkpoint-*/trainer_state.json" 2>/dev/null | sort -V | tail -1 || true)"
+        if [ -n "$CK" ]; then
+          mkdir -p "$MA"; cp -r "$(dirname "$CK")" "$MA/"
+          cp "$(dirname "$(dirname "$CK")")"/records.jsonl "$MA/" 2>/dev/null || true
+          log "mt2: checkpoint сэргээв ($(basename "$(dirname "$CK")"))"
+        fi
+      fi
+    fi
+    for F in $(find "$SRC" -path "*mt/m2_madlad_improved_*.jsonl" 2>/dev/null || true); do
+      [ -f "build/translations/$(basename "$F")" ] || cp "$F" build/translations/
+    done
+    if [[ "$STEPS" == *" gold "* ]]; then
+      if [ -f evalset/fresh4.jsonl ]; then
+        log "=== mt2 gold: evalset/fresh4.jsonl ($(wc -l < evalset/fresh4.jsonl) мөр) ($(mins))"
+        python -m mn_text2sql check-gold evalset/fresh4.jsonl --testsuite > "$W/fresh4_checkgold_ts.json" 2> "$W/fresh4_checkgold.err" \
+          || log "mt2 gold: алдаатай gold байна — $W/fresh4_checkgold_ts.json"
+        python - "$W/fresh4_checkgold_ts.json" <<'PY' || log "mt2 gold: check-gold-ийн гаралт уншигдсангүй ($(tail -1 "$W/fresh4_checkgold.err" 2>/dev/null))"
+import json, sys
+r = json.load(open(sys.argv[1], encoding="utf-8"))
+print("f4gold stats", r.get("stats"))
+for k in ("errors", "warnings"):
+    for e in r.get(k, []):
+        print(f"  {k[0].upper()} {e.get('id')} | {str(e.get('error') or e.get('warning'))[:200]}")
+PY
+        python -X utf8 scripts/dev/fresh_audit.py --items evalset/fresh4.jsonl --out "$W/fresh4_audit.json" --quiet --flags \
+          --extra-pool evalset/fresh.jsonl --extra-pool evalset/fresh2.jsonl --extra-pool evalset/fresh3.jsonl \
+          2> "$W/fresh4_audit.err" || log "mt2 gold: fresh_audit алдаа ($(tail -1 "$W/fresh4_audit.err" 2>/dev/null))"
+      else
+        log "mt2 gold: evalset/fresh4.jsonl алга — алгасав"
+      fi
+    fi
+    if [[ "$STEPS" == *" train "* ]] && [ ! -f "$MA/t2s_meta.json" ]; then
+      [ -f "$MTD/sft/sft_madlad.jsonl" ] || { log "mt2: $MTD/sft/sft_madlad.jsonl алга"; exit 2; }
+      log "=== M2 MADLAD QLoRA ($MTD, $(wc -l < "$MTD/sft/sft_madlad.jsonl") мөр)"
+      if [ -n "${MT_TRAIN_MIN:-}" ]; then export T2S_TRAIN_DEADLINE=$(( $(date +%s) + MT_TRAIN_MIN * 60 )); fi
+      python scripts/mt/train_mt.py --backend seq2seq --batch 4 --grad-acc 8 --epochs 2 --model google/madlad400-3b-mt \
+        --data "$MTD/sft/sft_madlad.jsonl" --pairs data/mt/v2/pairs.jsonl --out "$MA" \
+        || log "mt2: сургалт дуусаагүй/алдаатай — checkpoint байвал дараагийн сесст үргэлжилнэ"
+      unset T2S_TRAIN_DEADLINE
+      log "M2 ($(mins)): $(cat "$MA/val_report.json" 2>/dev/null | tr -d '\n')"
+    fi
+    if [[ "$STEPS" == *" cache "* ]]; then
+      [ -f "$MA/t2s_meta.json" ] || { log "mt2: дууссан M2 adapter алга — cache алгасав ($(mins))"; exit 0; }
+      for SPL in dev test fresh; do
+        TAG="m2_madlad_improved_$SPL"
+        if [ -s "build/translations/$TAG.jsonl" ]; then log "mt2: $TAG бий — алгасав"; continue; fi
+        FT=""; [ "$SPL" = dev ] || FT="--final-test"
+        log "=== M2 орчуулга: $SPL ($(mins))"
+        python scripts/mt/m0_translate.py --backend hf_seq2seq --model google/madlad400-3b-mt --adapter "$MA" \
+          --hints lexicon --translit improved --split "$SPL" $FT --variants mn --tag "$TAG" --batch 8 \
+          && cp "build/translations/$TAG.jsonl" "$W/" || log "mt2: $SPL орчуулга алдаатай"
+      done
+      cat build/translations/m2_madlad_improved_dev.jsonl build/translations/m2_madlad_improved_test.jsonl \
+        build/translations/m2_madlad_improved_fresh.jsonl 2>/dev/null > build/translations/m2_madlad_improved.jsonl || true
+      cp build/translations/m2_madlad_improved.jsonl "$W/"
+      log "mt2: m2_madlad_improved.jsonl $(wc -l < build/translations/m2_madlad_improved.jsonl) мөр ($(mins))"
+    fi
+    ;;
   d8)   # 2026-11-18: d8 — d7-оос үргэлжлүүлэх QLoRA (Kaggle 2×T4), d7 stage-ийн журмаар. Input: кодын dataset
         # (build/train_q8/train_q8.jsonl KEEP_FILES-д), t2s-adapter-d2, t2s-adapter-d5d6, d7 adapter (adapters_out/d7__*),
         # MADLAD M1 adapter (madlad_m1). Шинэ зүйл: sample-ийн h4s prompt-д цэвэр question_en-ийн оронд сургалтын асуултын
@@ -2011,6 +2094,14 @@ PY
     left_min() { echo $(( (T_END - $(date +%s)) / 60 )); }
     log "### d8: $(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>/dev/null | tr '\n' ';') budget ${D8_BUDGET_MIN:-680} мин"
     R8="${D8_RUN:-M1s8e}"
+    # D8_MT (2026-11-24): үнэлгээний орчуулга — m1 (анхдагч, madlad_m1 + m1_madlad_improved) эсвэл m2 (madlad_m2 +
+    # m2_madlad_improved; зөвхөн D8_EVAL_ONLY=1, D8_RUN-ий translation_cache нь m2_madlad_improved байх ёстой — M2s8e)
+    MTV="${D8_MT:-m1}"; MTC="build/translations/${MTV}_madlad_improved.jsonl"
+    case "$MTV" in
+      m1) ;;
+      m2) [ "${D8_EVAL_ONLY:-0}" = 1 ] || { log "d8: D8_MT=m2 нь D8_EVAL_ONLY=1 шаардана"; exit 2; } ;;
+      *) log "d8: үл мэдэгдэх D8_MT=$MTV"; exit 2 ;;
+    esac
     if [ "${D8_TRAIN_ONLY:-0}" = 1 ] && [ "${D8_EVAL_ONLY:-0}" = 1 ]; then
       log "d8: D8_TRAIN_ONLY=1 ба D8_EVAL_ONLY=1 зэрэг — зөрчилтэй, зогсоно"; exit 2
     fi
@@ -2043,8 +2134,34 @@ PY
                   [ "$(basename "$OTHER")" = "$R8" ] || [ "$(basename "$OTHER")" = "${R8}_v3f" ] \
                     || { log "d8: fresh3 өмнө нь хэмжигдсэн ($(basename "$OTHER")) — дахин хэмжихгүй"; exit 2; }
                 done ;;
+        fresh4) # 2026-11-24: орчуулагч M1/M2-ийн харьцуулалт (docs/MT_M2_PLAN.md D3) — M1s8e ба M2s8e тус бүр нэг удаа
+                { [ "${F4_FINAL:-0}" = 1 ] && [ "${D8_EVAL_ONLY:-0}" = 1 ] && [ -n "${D8_ADAPTER_SHA256:-}" ]; } \
+                  || { log "d8: fresh4 битүүмжилсэн — F4_FINAL=1, D8_EVAL_ONLY=1, D8_ADAPTER_SHA256 шаардлагатай"; exit 2; }
+                case "$R8" in M1s8e|M2s8e) ;; *) log "d8: fresh4-т зөвхөн M1s8e/M2s8e (урьдчилан бүртгэсэн)"; exit 2 ;; esac
+                [ "$FINAL7" != 1 ] || { log "d8: fresh4-т D8_FINAL_BASE=d7 хэрэглэхгүй"; exit 2; }
+                for OTHER in results/runs/fresh4/*/; do
+                  [ -d "$OTHER" ] || continue
+                  case "$(basename "$OTHER")" in M1s8e|M1s8e_v3f|M2s8e|M2s8e_v3f) ;;
+                    *) log "d8: fresh4 дээр өөр тохиргоо ($(basename "$OTHER")) — зогсоно"; exit 2 ;; esac
+                done ;;
       esac
     done
+    # D8_PRE_GOLD=1 (2026-11-25): эхэнд нь (CPU) битүүмжилсэн fresh4-ийн gold-ийг DB дээр шалгана — mt2-ийн gold алхамтай ижил;
+    # лог/гаралтад асуултын текст хэвлэхгүй (id ба алдаа л). Үнэлгээнд нөлөөхгүй.
+    if [ "${D8_PRE_GOLD:-0}" = 1 ] && [ -f evalset/fresh4.jsonl ]; then
+      mkdir -p "$W/gold"
+      log "=== d8 pre-gold: evalset/fresh4.jsonl ($(wc -l < evalset/fresh4.jsonl) мөр)"
+      python -m mn_text2sql check-gold evalset/fresh4.jsonl --testsuite > "$W/gold/fresh4_checkgold_ts.json" 2> "$W/gold/fresh4_checkgold.err"         || log "d8 pre-gold: алдаатай gold байна"
+      python - "$W/gold/fresh4_checkgold_ts.json" <<'PY' || log "d8 pre-gold: гаралт уншигдсангүй"
+import json, sys
+r = json.load(open(sys.argv[1], encoding="utf-8"))
+print("f4gold stats", r.get("stats"))
+for k in ("errors", "warnings"):
+    for e in r.get(k, []):
+        print(f"  {k[0].upper()} {e.get('id')} | {str(e.get('error') or e.get('warning'))[:200]}")
+PY
+      python -X utf8 scripts/dev/fresh_audit.py --items evalset/fresh4.jsonl --out "$W/gold/fresh4_audit.json" --quiet --flags         --extra-pool evalset/fresh.jsonl --extra-pool evalset/fresh2.jsonl --extra-pool evalset/fresh3.jsonl         2> "$W/gold/fresh4_audit.err" || log "d8 pre-gold: fresh_audit алдаа"
+    fi
     if [ "${D8_PINS:-1}" = 1 ]; then
       pip install -q -r requirements-d3.txt; pip uninstall -y -q torchaudio || true
     fi
@@ -2070,12 +2187,16 @@ PY
       [ "$(sha256sum "$OUTA/adapter_model.safetensors" 2>/dev/null | cut -d' ' -f1)" = "$D8_ADAPTER_SHA256" ] \
         || { log "d8: adapter-ийн SHA256 таарсангүй (хүлээсэн $D8_ADAPTER_SHA256)"; exit 2; }
     fi
-    [ -f build/translations/m1_madlad_improved.jsonl ] || { log "m1_madlad_improved.jsonl кэш алга"; exit 2; }
-    d8_madlad() {   # MADLAD M1 adapter-ийг $W/madlad_m1-д бэлдэнэ
-      MA="$W/madlad_m1"
+    if [ "$MTV" = m1 ]; then
+      [ -f "$MTC" ] || { log "m1_madlad_improved.jsonl кэш алга"; exit 2; }
+    else
+      [ -f "$MTC" ] || : > "$MTC"   # m2: split бүрийн кэшээс (mt2 stage-ийн Output) доор нэгтгэнэ
+    fi
+    d8_madlad() {   # MADLAD adapter-ийг ($MTV) $W/madlad_$MTV-д бэлдэнэ
+      MA="$W/madlad_$MTV"
       if [ ! -f "$MA/t2s_meta.json" ]; then
-        P="$(find "$SRC" -path "*madlad_m1/t2s_meta.json" 2>/dev/null | head -1 || true)"
-        [ -n "$P" ] || { log "d8: MADLAD M1 adapter (madlad_m1/t2s_meta.json) input-д алга — зогсоно"; exit 2; }
+        P="$(find "$SRC" -path "*madlad_$MTV/t2s_meta.json" 2>/dev/null | head -1 || true)"
+        [ -n "$P" ] || { log "d8: MADLAD adapter (madlad_$MTV/t2s_meta.json) input-д алга — зогсоно"; exit 2; }
         mkdir -p "$MA"; cp -r "$(dirname "$P")"/. "$MA/"
       fi
       python -c "import bitsandbytes, sentencepiece" 2>/dev/null || pip install -q bitsandbytes sentencepiece
@@ -2090,10 +2211,10 @@ PY
     }
     # 0b) Үнэлгээний split бүрийн MADLAD орчуулгын хамралт (d7 stage-тэй ижил; асуултын текст хэвлэхгүй)
     d8_cov() {
-      python - "$1" <<'PY'
+      python - "$1" "$MTC" <<'PY'
 import json, sys
 cache = {}
-for x in open("build/translations/m1_madlad_improved.jsonl", encoding="utf-8"):
+for x in open(sys.argv[2], encoding="utf-8"):
     if x.strip():
         r = json.loads(x); cache[f'{r["id"]}:{r["variant"]}'] = r
 miss = 0
@@ -2105,7 +2226,7 @@ print(miss)
 PY
     }
     d8_merge() {
-      python - "build/translations/m1_madlad_improved.jsonl" "$1" <<'PY'
+      python - "$MTC" "$1" <<'PY'
 import json, sys
 main, extra = sys.argv[1], sys.argv[2]
 new = {}
@@ -2124,11 +2245,11 @@ PY
     for SPL in $EVAL_SPLITS; do
       M="$(d8_cov "$SPL")" || { log "d8: $SPL орчуулгын хамралтыг шалгаж чадсангүй"; exit 2; }
       [ "$M" = 0 ] && continue
-      TAG="m1_madlad_improved_$SPL"
+      TAG="${MTV}_madlad_improved_$SPL"
       PC="$(find "$SRC" "$W" -name "$TAG.jsonl" 2>/dev/null | head -1 || true)"
       if [ -n "$PC" ]; then d8_merge "$PC"; M="$(d8_cov "$SPL")"; fi
       if [ "$M" != 0 ]; then
-        log "d8: $SPL — MADLAD орчуулга $M асуултад дутуу → M1 adapter-аар орчуулна ($(mins))"
+        log "d8: $SPL — MADLAD орчуулга $M асуултад дутуу → $MTV adapter-аар орчуулна ($(mins))"
         d8_madlad
         python scripts/mt/m0_translate.py --backend hf_seq2seq --model google/madlad400-3b-mt --adapter "$MA" \
           --hints lexicon --translit improved --split "$SPL" --final-test --variants mn --tag "$TAG" --batch 8 \
@@ -2138,8 +2259,8 @@ PY
         M="$(d8_cov "$SPL")"
       fi
       [ "$M" = 0 ] || { log "d8: $SPL орчуулга $M асуултад дутуу хэвээр — зогсоно"; exit 2; }
-      cp build/translations/m1_madlad_improved.jsonl "$W/"
-      log "d8: $SPL орчуулгын хамралт бүрэн ($(mins))"
+      cp "$MTC" "$W/"
+      log "d8: $SPL орчуулгын хамралт бүрэн ($MTV, $(mins))"
     done
     d8_tao_back
     # 1) validate (PG) → own_d8_clean.jsonl

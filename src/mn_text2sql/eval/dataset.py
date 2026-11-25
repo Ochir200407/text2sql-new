@@ -123,7 +123,7 @@ def write_items(items: list[dict], path: str | Path) -> None:
             fh.write(json.dumps(d, ensure_ascii=False) + "\n")
 
 
-HELDOUT_KEYS = ("dev_file", "test_file", "fresh_file", "fresh2_file", "fresh3_file")
+HELDOUT_KEYS = ("dev_file", "test_file", "fresh_file", "fresh2_file", "fresh3_file", "fresh4_file")
 
 
 def heldout_files(cfg) -> list[Path]:

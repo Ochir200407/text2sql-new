@@ -1946,3 +1946,70 @@ Kaggle: notebook `notebookd733e76fad` (Version 6 = scriptVersionId 359166785, Ve
   баримтын холбоосыг хасав. Тайлангийн «Хиймэл оюуны хэрэгслийн ашиглалт» хэсэг хэвээр.
 - main-ийн 5 commit-ийн мессеж ба дээрх файлуудыг `git filter-branch`-аар дахин бичив (сүүлийн commit-ийн мод өөрчлөгдөөгүй);
   өмнөх түүх локал bundle-д хадгалагдсан. Тест бүгд passed.
+
+## 2026-11-24 — Орчуулагч M2: M1-ийн алдааны шалгалт ба v3 өгөгдөл (эзэмшигчийн шийдвэр: «эхлээд 1»)
+- M1-ийн кэшээр (dev 300, test 200, fresh 400; кирилл) 4 агент утгын алдааг шалгав: 141/900 (15.7%), SQL-ийг өөрчлөх 69 (7.7%;
+  fresh 39, test 16, dev 14). Үзэгдэл (major): TERM 12, OT 10 (6 нь орчуулалгүй буцаасан), QUAL 8, ROLE 6, SHAPE 6, OMIT 6,
+  RANK 5, AGG 4, QTY 4, TIME 4, NEG 4. d8-ийн орчуулгатай холбоотой 36 алдааны 23-ыг давхар илрүүлсэн. `build/mt_scan_m1/`.
+- Шинэ хосын заавар `docs/mt_authoring/BRIEF_V3.md` (4 бүлэг, ≥ 300 мөр, ≥ 50% минимал хос) → 4 зохиогч агент
+  `data/mt/v3_drafts/`-д бичиж байна. `build_mt_v0.py` EVAL_FILES-д fresh, fresh2, fresh3 нэмэв (давхцлын шалгалт, зөвхөн id).
+- Төлөвлөгөө ба урьдчилан бүртгэсэн дүрэм (D1 орчуулга, D2 fresh+test ≥ 425, D3 fresh4 дээр M1/M2 хоёуланг нэг удаа):
+  `docs/MT_M2_PLAN.md`.
+- MT v3 ноорог: a (term, literal) 337, b (status, negation, time) 328, c (shape, quantity, rank, aggregate) 320,
+  d (relation, intent) 316 мөр — шалгагч алдаа 0; хос 575 (мөрийн 89–96%). Бие даасан 4 хянагч (сохор орчуулга → харьцуулалт):
+  ok 1 290, fix 11, bad 0 (a-д эрсдэлийн ангиллыг DB-ийн NORMAL/WATCH/SUBSTANDARD/DOUBTFUL/LOSS, төлбөрийн буцаалтыг REVERSED-тэй
+  нийцүүлэв). make_blind/check_review нь `v3_*`-ийг танина; хяналт `data/mt/v1_review/v3_*.jsonl`.
+- `merge_drafts.py --drafts v1 v2 v3 --out data/mt/v3`: 4 116 хос (train 3 715, val 401; eval-тэй давхцсан 12, ойролцоо 3
+  хасагдсан); v2-ийн val 287-гийн нэг нь ч train-д ороогүй. `render_sft.py` → `data/mt/v3/sft/sft_madlad.jsonl` 12 456 мөр.
+- Kaggle: `run_plan_l4.sh`-д `STAGE=mt2` (gold → train → cache; `config/kaggle_overrides_mt2.env`), d8-д `D8_MT=m2` ба fresh4-ийн
+  битүүмж (F4_FINAL=1, зөвхөн M1s8e/M2s8e), `experiments.yaml`-д `M2s8e` (M1s8e-ээс зөвхөн translation_cache ялгаатай).
+  `fresh4_file` config-д; HELDOUT_KEYS, m0_translate, triage SEALED_SPLITS-д fresh4. Тест бүгд passed.
+- fresh4: `build/fresh4/AUTHOR_BRIEF.md` (fresh3-ийн журам; id VA…VX; data/ ба орчуулагчийн өгөгдлийг уншихгүй); валидатор MT v2/v3-ийн
+  монгол өгүүлбэртэй давхцлыг шалгадаг болсон. 4 зохиогч агент (V1–V4) бичиж байна; оркестратор текстийг уншихгүй.
+- fresh4 бичигдэв: V1–V4 тус бүр 76 (домэйн хоёроор), валидатор 0 асуудал (агент хоорондын 1 давхардал VX13-ыг солиулав);
+  304 = хариулах 232 (72/112/48), боломжгүй 40, хоёрдмол 32. `evalset/fresh4.jsonl` sha256 10b597a656f50107. Текстийг
+  уншаагүй (зөвхөн тоо). Gold-ийн DB шалгалт Kaggle mt2-ийн `gold` алхамд. `docs/FRESH_EVAL.md`-д fresh4 хэсэг.
+- Кодын багц: scratchpad `up23/t2s_code.zip` (600 файл, 8.9 MB; override = mt2; data/mt/v3, evalset/fresh4 багтсан; SLIM-д
+  v2/sft, v3 sft_qwen, v3_drafts хасагдсан). Kaggle-д оруулахад Chrome-ийн өргөтгөл холбогдоогүй — хүлээгдэж байна.
+- Kaggle: t2s-code-d6 шинэ хувилбар (scratchpad up23, «mt2: MT v3 (M2) + fresh4»); notebook-ийн code input-ийг шинэчлэв (бусад
+  input хэвээр: t2s-v8-output, adapter-ууд). GPU квот 4:19/30 ц. **V52** «V52 mt2 M2 train + fresh4 gold» (GPU T4×2) эхлэв:
+  gold (fresh4) → train (M2) → cache (dev, test, fresh).
+
+## 2026-11-24 — V52: fresh4 gold шалгагдсан, M2-ийн сургалт унасан → засвар
+- V52 GPU-г ~1 ц хүлээгээд 17 мин ажиллав. **gold:** fresh4 304, error 11 = 3 id (VG03 хоосон үр дүн; VP29 GROUP BY алдаа
+  бүх DB-д; VK01 test-suite nbfi_ts4-т тэгээр хуваах); аудит 44 тэмдэглэгээ (sealed/fresh4 доторх үр дүнгийн давхцал 13,
+  dev/test/few-shot-той давхцал 20 орчим, хувийн хүрээ 16 — ихэнх нь өсөлтийн хувь). → `build/fresh4/FIX_V52.md` (A–D
+  ангилал, fresh3-ийн FIX_V43-ийн журам); зохиогчид (V1–V4) зөвхөн id ба тоо тайлагнаж засаж байна.
+- **train:** `get_peft_model(..., SEQ_2_SEQ_LM)` → `AttributeError: 'T5ForConditionalGeneration' object has no attribute
+  '_prepare_encoder_decoder_kwargs_for_generation'` — override-д PIN_VERSIONS байгаагүй тул хамгийн сүүлийн transformers
+  суусан (peft-тэй таарахгүй). Засвар: `kaggle_overrides_mt2.env`-д PIN_VERSIONS=1, mt2 stage-д requirements-d3-ийн түгжээ
+  (MT2_PINS=1; d8-ийн MADLAD орчуулга ижил түгжээтэй ажилласан) ба хувилбарын лог.
+- fresh4-ийн засвар (FIX_V52): V1 3 сольсон / 6 үлдээсэн; V2 3 сольсон, 2 зассан (VP28, VP29), 5 үлдээсэн; V3 4 сольсон, 3 зассан
+  (VK01, VK30, VK32), 4 үлдээсэн; V4 6 сольсон, 10 үлдээсэн. Бүх 4 агентын хэсгийг хамт: асуудал 0. Угсрагчийн алдаа засав
+  (`*_fix1`-ийг тухайн агентын бүх хэсгийн дараа; валидаторын үзсэн хувилбартай 304/304 ижил) → `evalset/fresh4.jsonl`
+  sha256 30c0437cb447e1ae.
+- t2s-code-d6 шинэ хувилбар (scratchpad up24: PIN_VERSIONS=1, MT2_PINS, засварласан fresh4) → **V53** «V53 mt2 M2 train (pinned)
+  + fresh4 gold v2» эхлэв.
+
+## 2026-11-25 — V53: M2 сургагдав, fresh4 gold цэвэр
+- **V53** (6 ц 36 мин; transformers 5.19.0, peft 0.21.2): gold — fresh4 304, **алдаа 0, анхааруулга 0**; аудит 27 (бүгд
+  зохиогчид шалгаад үлдээсэн, нэг шинэ: VK32 interp0-ийн үр дүн fresh3 WC09 ба few-shot LX06-тай ижил → дахин засуулна).
+  train — M2 359 мин, MT v2-ийн val (n 287): chrF++ кирилл 77.1, латин 73.5. cache — dev 300, test 200, fresh 400 (900 мөр).
+- Кэшийг татав (scratchpad v53dl; `build/translations/m2_madlad_improved.jsonl`): «…»-аас гадуур кирилл үлдсэн орчуулга M1 6 → M2 0;
+  576/900 нь M1-ээс ялгаатай. **D1-ийн эхний нөхцөл:** ижил `baseline_dev.py`-аар dev 300-ийн chrF++ (кирилл) M1 74.8 → **M2 75.3**
+  (M1-ийн 74.8 нь dev дээрх тоо; MT_M2_PLAN-ийн «v2-ийн val» гэсэн алдаатай бичлэгийг M2-ийн тоо гарсны дараа засав, босго хэвээр); curated нэр томьёо 69.0% → 68.2%.
+- D1-ийн хоёр дахь нөхцөл: ялгаатай 576-г сохор A/B-оор (T1/T2 санамсаргүй, mapping нууц) 4 агент шалгаж байна (`tools/mt_ab.py`).
+- `config/kaggle_overrides_m2e2e.env` (D2: STAGE=d8, D8_MT=m2, D8_RUN=M2s8e, fresh+test) бэлэн — D1 биелбэл ажиллуулна.
+- **D1 биелсэн.** Сохор A/B (576 ялгаатай орчуулга, 4 агент; ижил 324-т M1-ийн шалгалтын тэмдгийг хоёуланд): major алдаа
+  900-аас M1 **62** → M2 **40**; зөвхөн M1-д 42, зөвхөн M2-т 20, **McNemar exact p = 0.0071**. Ялгаатай 576 дотор: M1
+  major 54 / minor 75, M2 major 32 / minor 54. Зөрөлдөөн: хариулах 32 vs 15, боломжгүй 9 vs 4, хоёрдмол 1 vs 1. M2-т үлдсэн
+  нийтлэг алдаа: «сарын хуулгаар» → quarter, «ажлаас гараагүй», «нэг мөрөнд», бичих хүсэлт → Show (зарим). Анхааруулга: v3-ийн
+  үзэгдлийг эдгээр сангаас гаргасан тул өөдрөг.
+- fresh4: VK32 interp0 (= fresh3 WC09) засагдав (V3_fix2) → `evalset/fresh4.jsonl` sha256 09443c943f175885; gold-ийн DB шалгалтыг
+  V54-ийн эхэнд (`D8_PRE_GOLD=1`, run_plan d8-д нэмэв).
+- **V54** «V54 d8 M2s8e fresh+test (D2) + f4 pre-gold» эхлэв (up25; override = `kaggle_overrides_m2e2e.env`).
+- **V54 унасан (12 мин):** pre-gold — fresh4 304, алдаа 0; дараа нь «d7 adapter (adapters_out/d7__arctic-r1-7b) input-д алга».
+  Шалтгаан: notebook-ийн өөрийн Output input хамгийн сүүлийн амжилттай хувилбар (V53: зөвхөн mt/) болсон, t2s-v8-output нь v4
+  (madlad_m1) дээр байсан → d7/d8 adapter аль ч input-д байгаагүй. Засвар (кодгүй): t2s-v8-output-ийг **v6**-д pin
+  (adapters_out/d7 + d8, d8_train, t2s_results). M2-ийн кэш (900 мөр) кодын багцад байгаа тул madlad adapter хэрэггүй.
+- **V55** «V55 d8 M2s8e fresh+test (v8-output v6)» эхлэв (код up25 хэвээр).

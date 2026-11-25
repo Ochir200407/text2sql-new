@@ -32,7 +32,9 @@ DENY_NAMES = (".env*", "*.env", "*.pem", "*.key", "kaggle.json", ".netrc", "id_*
               "credentials*.json", "admin_key*")
 ALLOW_ENV = ("config/kaggle_overrides*.env",)
 # build/ дотроос notebook-д хэрэгтэй жижиг кэш (A4 орчуулга, F7 intent, F8 router) — GPU-д дахин бодохгүй
-SLIM_PATHS = {"data/thesis/ecom.sqlite", "data/mt/v1", "data/mt/v1_drafts", "data/mt/v1_review", "data/mt/v2_drafts"}
+SLIM_PATHS = {"data/thesis/ecom.sqlite", "data/mt/v1", "data/mt/v1_drafts", "data/mt/v1_review", "data/mt/v2_drafts",
+              # 2026-11-24 (M2): Kaggle-д хэрэггүй — v2-ийн SFT (M1 сургагдсан), Qwen-ий формат, v3-ийн ноорог
+              "data/mt/v2/sft", "data/mt/v3/sft/sft_qwen.jsonl", "data/mt/v3_drafts"}
 KEEP_CACHES = ("build/translations/", "build/intents/", "build/routes/")
 # build/-ээс илгээх оролт. Notebook нь өмнөх t2s_results.zip-ийг кодын дээр задалдаг тул run_plan_l4.sh эхэндээ эдгээрийг
 # кодын zip-ээс дахин задална (restore_keep_files; KEEP_CACHES-ийг биш — Kaggle дээр нэмэгддэг).

@@ -17,7 +17,7 @@ def main(domains: list[str]) -> None:
     out = ROOT / "data/mt/v1_review/_blind"
     out.mkdir(parents=True, exist_ok=True)
     for dom in domains:
-        rows = [json.loads(x) for x in (ROOT / f"data/mt/{'v2' if dom.startswith(('phr_', 'd5_')) else 'v1'}_drafts/{dom}.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+        rows = [json.loads(x) for x in (ROOT / f"data/mt/{'v3' if dom.startswith('v3_') else 'v2' if dom.startswith(('phr_', 'd5_')) else 'v1'}_drafts/{dom}.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
         with open(out / f"{dom}_mn.jsonl", "w", encoding="utf-8", newline="\n") as fh:
             for r in rows:
                 fh.write(json.dumps({"id": r["id"], "mn": r["mn"]}, ensure_ascii=False) + "\n")

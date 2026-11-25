@@ -166,7 +166,7 @@ def main() -> None:
     ap.add_argument("--model", default="")
     ap.add_argument("--base-url", default="http://127.0.0.1:8000/v1")
     ap.add_argument("--tag", required=True)
-    ap.add_argument("--split", default="dev", choices=["dev", "test", "fresh", "fresh2", "fresh3"])
+    ap.add_argument("--split", default="dev", choices=["dev", "test", "fresh", "fresh2", "fresh3", "fresh4"])
     ap.add_argument("--final-test", action="store_true", help="test-д нэг удаа хүрэх зөвшөөрөл")
     ap.add_argument("--in", dest="in_file", default="",
                     help="d8 (2026-11-18): evalset-ийн оронд сургалтын JSONL (жишээ build/train_q8/train_q8.jsonl); --split-ийг үл тооно")
@@ -188,7 +188,7 @@ def main() -> None:
     ap.add_argument("--prompt", default="pipeline", choices=["pipeline", "sft"],
                     help="hf_causal: pipeline = translate_messages (zero-shot), sft = render_sft-ийн формат (fine-tune хийсэн загвар)")
     args = ap.parse_args()
-    if not args.in_file and args.split in ("test", "fresh", "fresh2", "fresh3") and not args.final_test:   # fresh (2026-11-02), fresh2 (11-12) — нэг удаа
+    if not args.in_file and args.split in ("test", "fresh", "fresh2", "fresh3", "fresh4") and not args.final_test:   # fresh (2026-11-02), fresh2 (11-12) — нэг удаа
         sys.exit("test/fresh/fresh2-д зөвхөн эцэст нэг удаа: --final-test өг (WORKLOG: test нь давтаж хэмжигдэхгүй)")
 
     if args.in_file:

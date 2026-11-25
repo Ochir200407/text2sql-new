@@ -1947,7 +1947,7 @@ def load_eval_texts(paths: list[str] | None = None) -> tuple[list[tuple[str, str
     """dev+test-ийн асуулт (бүх хувилбар) ба gold SQL (alt, interpretations) — зөвхөн автомат шүүлтэд."""
     from ..eval.dataset import load_items
     paths = paths or ["evalset/dev.jsonl", "evalset/test.jsonl", "evalset/fresh.jsonl", "evalset/fresh2.jsonl",
-                      "evalset/fresh3.jsonl"]
+                      "evalset/fresh3.jsonl", "evalset/fresh4.jsonl"]
     items = load_items([p for p in paths if resolve_path(p).exists()])
     qs, sqls = [], []
     for it in items:
