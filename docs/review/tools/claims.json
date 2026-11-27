@@ -795,5 +795,27 @@
   "ledger": [
    "build error"
   ]
+ },
+ {
+  "id": "T13a1",
+  "task": "T13a",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "код нь бэлэн.",
+  "new": "код нь бичигдсэн боловч GPU дээр ажиллуулаагүй.",
+  "ledger": [
+   "09 F6",
+   "09 F7"
+  ]
+ },
+ {
+  "id": "T13a2",
+  "task": "T13a",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "зорилтод\nхүрээгүй. Fresh2-ийн",
+  "new": "72/304 = 23.7\\% авна",
+  "ledger": [
+   "09 F6",
+   "09 F7"
+  ]
  }
 ]
