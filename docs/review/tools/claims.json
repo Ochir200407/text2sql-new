@@ -4,7 +4,7 @@
   "task": "T03",
   "file": "report_diplom/Chapters/Ch6_Results.tex",
   "old": "хамгийн сайн ганц тохиргоо нь M1a (50.5\\%) хэвээр",
-  "new": null,
+  "new": "dev-ээр сонгосон ганц тохиргоо нь M1a (50.5\\%) хэвээр",
   "ledger": [
    "D-27"
   ]
@@ -14,7 +14,7 @@
   "task": "T03",
   "file": "report_diplom/Chapters/Ch6_Results.tex",
   "old": "11-01-ний байдлаар M1a нь хамгийн сайн ганц",
-  "new": null,
+  "new": "11-01-ний байдлаар M1a нь dev-ээр сонгосон ганц",
   "ledger": [
    "E-62"
   ]
@@ -24,7 +24,7 @@
   "task": "T03",
   "file": "report_diplom/Chapters/Conclusion.tex",
   "old": "аль нь ч дангаараа M1a-аас илүү гараагүй",
-  "new": null,
+  "new": "аль нь ч дангаараа M1a-аас статистикийн хувьд илүү гараагүй",
   "ledger": [
    "A-60"
   ]
@@ -34,7 +34,7 @@
   "task": "T03",
   "file": "report_diplom/Chapters/Conclusion.tex",
   "old": "хамгийн сайн ганц тохиргоо нь M1a (50.5\\%)",
-  "new": null,
+  "new": "dev-ээр сонгосон ганц тохиргоо нь M1a (50.5\\%)",
   "ledger": [
    "A-60"
   ]
@@ -44,7 +44,7 @@
   "task": "T03",
   "file": "report_diplom/Chapters/Conclusion.tex",
   "old": "хамгийн сайн ганц тохиргоо M1a 50.5\\%",
-  "new": null,
+  "new": "dev-ээр сонгосон ганц тохиргоо M1a 50.5\\%",
   "ledger": [
    "A-80"
   ]
@@ -54,7 +54,7 @@
   "task": "T03",
   "file": "report_diplom/Chapters/Conclusion.tex",
   "old": "хамгийн сайн ганц тохиргоо M1a-д 50.5\\%",
-  "new": null,
+  "new": "dev-ээр сонгосон ганц тохиргоо M1a-д 50.5\\%",
   "ledger": [
    "A-84"
   ]
@@ -64,7 +64,7 @@
   "task": "T03",
   "file": "report_diplom/Chapters/Ch4_Model.tex",
   "old": "& 30 (10.0\\%) & 26 &",
-  "new": null,
+  "new": "& 29 (9.7\\%) & 24 &",
   "ledger": [
    "B-82"
   ]
@@ -74,7 +74,7 @@
   "task": "T03",
   "file": "report_diplom/Chapters/Ch6_Results.tex",
   "old": "E2 (8 хувилбар + засвар) & ~175 & dev 300 ≈ 14.6 цаг",
-  "new": null,
+  "new": "E2 (8 хувилбар + засвар) & ~183 & test 200 ≈ 10.2 цаг",
   "ledger": [
    "D-41"
   ]
@@ -84,7 +84,7 @@
   "task": "T03",
   "file": "report_diplom/Chapters/Ch6_Results.tex",
   "old": "M1a (нэг үүсгэлт, MADLAD) & ~38 & dev 300 ≈ 3.2 цаг",
-  "new": null,
+  "new": "M1a (нэг үүсгэлт, MADLAD) & ~27 & dev 300 ≈ 2.2 цаг",
   "ledger": [
    "D-43"
   ]
