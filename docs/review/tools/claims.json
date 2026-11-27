@@ -827,5 +827,25 @@
   "ledger": [
    "09 F1"
   ]
+ },
+ {
+  "id": "T17a1",
+  "task": "T17a",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "тэмдэглэв.\n\nTest дээр dev-ээр сонгосон",
+  "new": "\\label{tab:main-results}",
+  "ledger": [
+   "02 P1-6"
+  ]
+ },
+ {
+  "id": "T17a2",
+  "task": "T17a",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "Wilson-ы аргаар тооцов.\n",
+  "new": "Тохиргооны нэрийн дүрэм: \\tsql{M1s8e\\_v3f}",
+  "ledger": [
+   "02 P1-6"
+  ]
  }
 ]
