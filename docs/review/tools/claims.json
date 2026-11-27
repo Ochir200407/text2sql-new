@@ -96,7 +96,7 @@
   "task": "T09",
   "file": "report_diplom/Chapters/Ch4_Model.tex",
   "old": "Нийт 131 нэрлэсэн тохиргоо",
-  "new": null,
+  "new": "130 гаруй нэрлэсэн тохиргоо бий",
   "ledger": [
    "B-76"
   ]
@@ -106,7 +106,7 @@
   "task": "T09",
   "file": "report_diplom/Chapters/Ch5_System.tex",
   "old": "131 нэрлэсэн тохиргоо",
-  "new": null,
+  "new": "130 гаруй нэрлэсэн тохиргоо",
   "ledger": [
    "E-93"
   ]
@@ -116,7 +116,7 @@
   "task": "T09",
   "file": "report_diplom/Chapters/Conclusion.tex",
   "old": "131 нэрлэсэн тохиргоо",
-  "new": null,
+  "new": "130 гаруй нэрлэсэн тохиргоо",
   "ledger": [
    "A-77"
   ]
@@ -126,7 +126,7 @@
   "task": "T09",
   "file": "report_diplom/Appendices/AppendixB.tex",
   "old": "experiments.yaml (118 тохиргоо)",
-  "new": null,
+  "new": "experiments.yaml (130 гаруй тохиргоо)",
   "ledger": [
    "E-100"
   ]
@@ -542,6 +542,56 @@
   "new": "M1s2 нь ижил prompt-той D2 adapter (d5-ийн хяналт).",
   "ledger": [
    "01 P1-2"
+  ]
+ },
+ {
+  "id": "T09a",
+  "task": "T09",
+  "file": "report_diplom/Appendices/AppendixC.tex",
+  "old": "үнэлгээ хүлээгдэж байна",
+  "new": "QLoRA (112/116 алхам); үнэлэгдээгүй",
+  "ledger": [
+   "01 P1-3..5"
+  ]
+ },
+ {
+  "id": "T09b",
+  "task": "T09",
+  "file": "report_diplom/Appendices/AppendixC.tex",
+  "old": "planner) --- код бэлэн \\\\\nWEB &",
+  "new": "Эцсийн: M1s7e\\_v3f (fresh2), M1s8e\\_v3f (fresh3)",
+  "ledger": [
+   "01 P1-3..5"
+  ]
+ },
+ {
+  "id": "T09c",
+  "task": "T09",
+  "file": "report_diplom/Appendices/AppendixD.tex",
+  "old": "(commit \\tsql{eef96a4})",
+  "new": "run-ийн мета файлаас",
+  "ledger": [
+   "01 P1-3..5"
+  ]
+ },
+ {
+  "id": "T09d",
+  "task": "T09",
+  "file": "report_diplom/Appendices/AppendixD.tex",
+  "old": "(Version 16) \\\\\n\\bottomrule",
+  "new": "11-23 & d8 сонгогдов (425 $\\geq$ 421)",
+  "ledger": [
+   "01 P1-3..5"
+  ]
+ },
+ {
+  "id": "T09e",
+  "task": "T09",
+  "file": "report_diplom/Appendices/AppendixA.tex",
+  "old": "T-2/T-4\nSTAGE=web",
+  "new": "STAGE=d8        bash scripts/server/run_plan_l4.sh",
+  "ledger": [
+   "01 P1-3..5"
   ]
  }
 ]

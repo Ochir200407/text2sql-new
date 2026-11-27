@@ -43,5 +43,8 @@ STAGE=istage    bash scripts/server/run_plan_l4.sh   # I3, I3t dev/test
 STAGE=train_d3  bash scripts/server/run_plan_l4.sh   # D3 QLoRA (checkpoint-оос үргэлжилнэ)
 STAGE=mt        bash scripts/server/run_plan_l4.sh   # MT M0 bake-off + MADLAD QLoRA
 STAGE=t2s_inv   bash scripts/server/run_plan_l4.sh   # S1-S4 өгөгдөл, сургалт, T-2/T-4
+STAGE=d6eval    bash scripts/server/run_plan_l4.sh   # d2→d5→d6 нэгтгэл, M1s6 fresh/test
+STAGE=d7        bash scripts/server/run_plan_l4.sh   # d7 QLoRA, M1s7/M1s7e (+ _v3, _v3f), fresh2
+STAGE=d8        bash scripts/server/run_plan_l4.sh   # d8 QLoRA, M1s8e (+ _v3f), fresh3
 STAGE=web       bash scripts/server/run_plan_l4.sh   # Studio + загвар + tunnel
 \end{lstlisting}

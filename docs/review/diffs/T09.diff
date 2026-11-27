@@ -1,0 +1,103 @@
+--- a/report_diplom/Chapters/Ch4_Model.tex
++++ b/report_diplom/Chapters/Ch4_Model.tex
+@@ -67,3 +67,5 @@
+ нэмэлт сургалт; H --- орчуулгын горим ба дүрмийн засвар; E --- засвар (E1), санал хураалт (E2), тодруулга (E3c), шүүлт ба
+-дүрэм (E4); I --- жишээний сангийн хэмжээ (160 → 579) ба орчуулгын засвар. Нийт 131 нэрлэсэн тохиргоо бий (Хавсралт~\ref{app:configs}).
++дүрэм (E4); I --- жишээний сангийн хэмжээ (160 → 579) ба орчуулгын засвар; M --- сургасан орчуулагч (M1a), чуулга (M1ens), өөрийн DB-ийн
++adapter-тай M1s5--M1s8e (§\ref{sec:fresh}). \tsql{config/experiments.yaml}-д 130 гаруй нэрлэсэн тохиргоо бий; GPU-гүй дахин сонголтын
++нэрс (\_v3, \_v3f, чуулга) тусдаа (Хавсралт~\ref{app:configs}).
+ 
+--- a/report_diplom/Chapters/Ch5_System.tex
++++ b/report_diplom/Chapters/Ch5_System.tex
+@@ -193,3 +193,3 @@
+ \midrule
+-Алхам бүр асааж унтрах & Тохиргооны нэг талбар = нэг алхам; 131 нэрлэсэн тохиргоо \\
++Алхам бүр асааж унтрах & Тохиргооны нэг талбар = нэг алхам; 130 гаруй нэрлэсэн тохиргоо \\
+ Тогтмол мэдлэг жинд, өөрчлөгдөх мэдлэг RAG-д & SQL чадвар ба хэл --- сургалт; схем, нэр томьёо, утга --- хайлт \\
+@@ -206,3 +206,3 @@
+ байршуулж, notebook орчныг суулгаад \tsql{run\_plan\_l4.sh}-ийн үе шатыг (\tsql{STAGE=e2test | istage | train\_d3 | mt |
+-web}) гүйцэтгэнэ. Тохиргоог \tsql{config/kaggle\_overrides.env} файлаар өгч, өмнөх сессийн гаралтыг дараагийн сессийн
++t2s\_inv | d6eval | d7 | d8 | web}) гүйцэтгэнэ. Тохиргоог \tsql{config/kaggle\_overrides.env} файлаар өгч, өмнөх сессийн гаралтыг дараагийн сессийн
+ оролт болгоно.
+--- a/report_diplom/Chapters/Conclusion.tex
++++ b/report_diplom/Chapters/Conclusion.tex
+@@ -69,3 +69,3 @@
+ 1 & Мэдлэгийн сан (RAG) бүрдүүлэх & 28 view, 425 багана, 45 нэр томьёо, 20 KPI, 635 жишээ (үнэлсэн I, M run-д 579, үүнээс 224 нь dev-ийн асуулт; §\ref{sec:db}) \\
+-2 & Prompt ба pipeline боловсруулах & 7 алхамтай дамжлага, 131 нэрлэсэн тохиргоо (Бүлэг~\ref{ch:method}, \ref{ch:system}) \\
++2 & Prompt ба pipeline боловсруулах & 7 алхамтай дамжлага, 130 гаруй нэрлэсэн тохиргоо (Бүлэг~\ref{ch:method}, \ref{ch:system}) \\
+ 3 & Монгол хэл ба өөрийн DB-д тохируулан сургах & C1--C3, D2 (A100), D3 (T4); орчуулагчийн M1 сургалт (chrF++ 53.5 → 74.8; Qwen3.5-9B 58.0); өөрийн DB-ийн өгөгдлөөр d5 → d6 → d7; H3 fresh-д дэмжигдсэн (d5 $p = 0.013$, d7 $p = 0.025$) \\
+--- a/report_diplom/Appendices/AppendixB.tex
++++ b/report_diplom/Appendices/AppendixB.tex
+@@ -14,6 +14,6 @@
+     service/             (*@FastAPI, Text2SQL Studio (static/builder.html), flow.py@*)
+-  config/                (*@experiments.yaml (118 тохиргоо), models.yaml@*)
++  config/                (*@experiments.yaml (130 гаруй тохиргоо), models.yaml, training.yaml@*)
+                          (*@flows.yaml (Studio-д анх хадгалахад үүснэ)@*)
+   knowledge/             (*@semantic\_model, glossary, metrics, examples*.jsonl@*)
+-  evalset/               (*@dev.jsonl (300), test.jsonl (200), AUTHORING.md@*)
++  evalset/               (*@dev.jsonl (300), test.jsonl (200), fresh.jsonl (400), fresh2/fresh3.jsonl (304, битүүмжилсэн), AUTHORING.md@*)
+   evalset_shift/         (*@T-2 (нэр сольсон схем), T-4 (тодорхойлолт)@*)
+--- a/report_diplom/Appendices/AppendixC.tex
++++ b/report_diplom/Appendices/AppendixC.tex
+@@ -8,3 +8,3 @@
+ \begin{longtable}{p{1.8cm}p{12.2cm}}
+-\caption{Ажиллуулсан болон бэлэн тохиргоонууд (\tsql{config/experiments.yaml})}\label{tab:all-experiments}\\
++\caption{Ажиллуулсан болон бэлэн тохиргоонууд (\tsql{config/experiments.yaml} ба GPU-гүй дахин сонголтын нэрс)}\label{tab:all-experiments}\\
+ \toprule
+@@ -28,3 +28,3 @@
+ D2 & B5-ийн RAG prompt-оор сургасан adapter + RAG; «D2 tr» = + орчуулга \\
+-D3 & Богино (schema linking) prompt, QLoRA (112/116 алхам, үнэлгээ хүлээгдэж байна) \\
++D3 (d3 adapter) & Богино (schema linking) prompt, QLoRA (112/116 алхам); үнэлэгдээгүй \\
+ H1 & D2 + postproc (код ↔ нэр, огноо, ROUND), хувийн мэдээлэл/бичих хүсэлтээс татгалзах, алдаатай SQL-ээс татгалзах \\
+@@ -44,2 +44,19 @@
+ K1--K3 & I3t2 + agentic давталт (tool, critic, planner) --- код бэлэн \\
++E5h\_w3 & E2-ийн хувилбар + H4-ийн SQL (жин 3) + E4-ийн шүүлт, дүрэм (GPU-гүй; §\ref{sec:sql-quality}) \\
++M0a & I3 + MADLAD-400-3B zero-shot орчуулга (M0) \\
++M1a & I3 + нэмж сургасан MADLAD орчуулга (M1); бүтэн схем, D2 adapter, нэг үүсгэлт \\
++M1m / M1g8 / M1ks / M1rr & M1a + DB-ийн утгын тэмдэглэгээ / нэр томьёо 8 / нэр томьёог Arctic сонгох хуваарилагч / сургасан нэр томьёоны reranker \\
++M1r & M1a + E4-ийн дүрэм (GPU-гүй) \\
++M1ens / M1ensr & M1a, M1ks, M1g8, M1m, M1rr-ийн SQL-ийг үр дүнгээр санал хураах чуулга (урьдчилан бүртгэсэн гол систем) / + dev-ийн дүрэм \\
++M1ip, M1fs, M1vf, M1rt & V27, зөвхөн dev: далд нөхцөлийн сануулга / хүснэгт мэдэх few-shot / утгын хайлтын засвар / тасарсан гаралтыг аврах \\
++M1lx, M1afx & V28, dev: орчуулагчийн нэр томьёоны зөвлөмж v2 / dev-ийн алдаанаас гаргасан 4 засвар (in-sample) \\
++M1ensx / M1ensx2 / M1ensE2 & M1ens + V27-ийн гишүүд / + V27, V28-ийн гишүүд / + E2-ийн 8 хувилбар ба I3t (жин 2; урьдчилан бүртгэсэн) --- GPU-гүй \\
++M1ensfxv2lk & 5 гишүүний чуулга + afx, rules v2, lint, kpi\_fix; fresh-ийн урьдчилан бүртгэсэн эхний хэмжүүр \\
++M1ensv2 / M1ensv3 / M1ens7 & Кодын шинэ хувилбараар дахин угсарсан чуулга / + rules v3 / M1a бүлгийн 5 гишүүн + d5 (M1s5) \\
++M1s2 & Schema linking-тэй богино prompt ($\leq$6 хүснэгт), I3-ийн 579 жишээ, MADLAD M1 орчуулга, D2 adapter --- d5-ийн хяналт \\
++M1s5 / M1s6 / M1s7 / M1s8 & M1s2-той ижил prompt, d5 / d6 / d7 / d8 adapter (нэг үүсгэлт) \\
++M1s7e / M1s8e & M1s7 / M1s8 + алдааны мессежээр засах ($\leq$2) + 8 хувилбарын санал хураалт \\
++«\_v3», «\_v3f» & GPU-гүй дахин сонголт: afx, kpi\_fix, trunc\_date, rules v3; «\_v3f» --- нэмээд E4-ийн хувилбарын шүүлт. Эцсийн: M1s7e\_v3f (fresh2), M1s8e\_v3f (fresh3) \\
++S1--S4; T-2, T-4 & Схем, тодорхойлолт өөрчлөгдөхөд тогтвортой байх сургалтын prompt; нэр сольсон схем / өөрчилсөн тодорхойлолтын үнэлгээ --- бэлэн \\
++M1cte, M1th, M1fk & CTE-ээр задлах генератор / хүснэгт ялгах сануулга / FK-гүүр schema linking --- бэлтгэсэн, үнэлээгүй \\
+ WEB & Вэбийн тохиргоо: schema linking, богино prompt \\
+--- a/report_diplom/Appendices/AppendixA.tex
++++ b/report_diplom/Appendices/AppendixA.tex
+@@ -45,2 +45,5 @@
+ STAGE=t2s_inv   bash scripts/server/run_plan_l4.sh   # S1-S4 өгөгдөл, сургалт, T-2/T-4
++STAGE=d6eval    bash scripts/server/run_plan_l4.sh   # d2→d5→d6 нэгтгэл, M1s6 fresh/test
++STAGE=d7        bash scripts/server/run_plan_l4.sh   # d7 QLoRA, M1s7/M1s7e (+ _v3, _v3f), fresh2
++STAGE=d8        bash scripts/server/run_plan_l4.sh   # d8 QLoRA, M1s8e (+ _v3f), fresh3
+ STAGE=web       bash scripts/server/run_plan_l4.sh   # Studio + загвар + tunnel
+--- a/report_diplom/Appendices/AppendixD.tex
++++ b/report_diplom/Appendices/AppendixD.tex
+@@ -7,4 +7,4 @@
+ 
+-Төсөл 2026-10-27-нд git-д бүртгэгдсэн (commit \tsql{eef96a4}) тул түүнээс өмнөх ажлын түүхийг \tsql{docs/WORKLOG.md}-ээс
+-нэгтгэв (2026 он, Улаанбаатарын цаг).
++Төсөл 2026-10-27-нд git-д бүртгэгдсэн. Ажлын түүхийг \tsql{docs/WORKLOG.md} ба run-ийн мета файлаас
++(\tsql{results/runs/*/*/*.meta.json}) нэгтгэв (2026 он, Улаанбаатарын цаг).
+ 
+@@ -29,2 +29,14 @@
+ 10-26 & Танилцуулга ба энэ тайлан; Kaggle дээр MADLAD-400-3B-ийн QLoRA сургалт (Version 16) \\
++10-27 & Git-ийн анхны commit; M1a dev 53.3\% (хариулах 56.7\%), test 50.5\% \\
++10-28 & Сургасан reranker (M1rr), dev-ийн чуулга M1ens (хариулах 61.2\%) \\
++10-29 & Test-ээс өмнө M1ens-ийн бүрэлдэхүүнийг тогтоов (M1rr + M1ks, M1a, M1g8, M1m) \\
++10-31 & Хөлдөөсөн кодоор гишүүдийн test run (Kaggle V26) \\
++11-01 & Урьдчилан бүртгэсэн M1ens test 55.0\% (хариулах 59.6\%); V27--V28 dev туршилт; M1ensE2 test (батлагдаагүй) \\
++11-02 & fresh 400 бэлэн; M1ensfxv2lk-ийг fresh-ээс өмнө гол хэмжүүр гэж бүртгэв \\
++11-04 & fresh-ийн эхний дүн 45.8\%; fresh2 (304) битүүмжлэгдэв \\
++11-06--07 & Rules v3; d5 сургалт (Modal A100) ба үнэлгээ; d6 сургалт (116/130 алхамд зогссон, checkpoint-100) \\
++11-08--09 & d7 QLoRA (Kaggle T4); M1s7e\_v3f fresh+test 70.2\% (хөгжүүлэлтийн) \\
++11-12--17 & fresh3-ийн бэлтгэл ба gold шалгалт; 11-16 fresh2 дээр нэг удаагийн хэмжилт 56.6\% \\
++11-18--20 & d8 сургалт; fresh3-ийн шийдвэрийн дүрмийг d8-ийн дүнгээс өмнө бүртгэв \\
++11-23 & d8 сонгогдов (425 $\geq$ 421); fresh3 дээр нэг удаагийн хэмжилт 57.6\%; тайланг эцэслэв \\
+ \bottomrule
