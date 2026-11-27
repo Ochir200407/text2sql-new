@@ -248,7 +248,7 @@
   "task": "T11",
   "file": "report_diplom/Chapters/Ch5_System.tex",
   "old": "509 тест (pytest)",
-  "new": null,
+  "new": "1\\,000 гаруй тест (pytest, 70 файл)",
   "ledger": [
    "E-75"
   ]
@@ -676,6 +676,42 @@
    "03 P1-1",
    "03 P1-2",
    "A-39"
+  ]
+ },
+ {
+  "id": "T11a",
+  "task": "T11",
+  "file": "report_diplom/Appendices/AppendixA.tex",
+  "old": "pip install -e .\n",
+  "new": "pip install -e \".[dev,service,embed]\"",
+  "ledger": [
+   "05 P1-1",
+   "05 P1-2",
+   "07 P2-4"
+  ]
+ },
+ {
+  "id": "T11b",
+  "task": "T11",
+  "file": "report_diplom/Appendices/AppendixA.tex",
+  "old": "8 хуулбар дээр ч\n\\end{lstlisting}",
+  "new": "python -m pytest -q        # 1 000 гаруй тест",
+  "ledger": [
+   "05 P1-1",
+   "05 P1-2",
+   "07 P2-4"
+  ]
+ },
+ {
+  "id": "T11c",
+  "task": "T11",
+  "file": "report_diplom/Appendices/AppendixA.tex",
+  "old": "загваргүй демо\n",
+  "new": "загваргүй демо (дээрх T2S_ADMIN_DSN-тэй DB)",
+  "ledger": [
+   "05 P1-1",
+   "05 P1-2",
+   "07 P2-4"
   ]
  }
 ]

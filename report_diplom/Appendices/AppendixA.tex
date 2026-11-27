@@ -7,13 +7,14 @@
 
 \textbf{Орчин бэлтгэх ба өгөгдлийн сан.}
 \begin{lstlisting}[language=bash, basicstyle=\ttfamily\scriptsize]
-pip install -e .
+pip install -e ".[dev,service,embed]"   # тест, Studio, BGE-M3; GPU: requirements-gpu.txt
 export T2S_ADMIN_DSN=postgresql://postgres@localhost:55432/postgres
 t2s db-build            # схем + синтетик өгөгдөл (648 205 мөр), t2s view
 t2s testsuite-build     # 8 test-suite хуулбар
 t2s knowledge-check     # мэдлэгийн сан <-> DB-ийн нийцэл
-t2s index-build         # BM25 + BGE-M3 индекс
+t2s index-build         # BM25 + BGE-M3 индекс ([embed]-гүй бол зөвхөн BM25)
 t2s check-gold --testsuite  # dev + test gold SQL, 8 хуулбар дээр ч
+python -m pytest -q        # 1 000 гаруй тест; DB-гүй үед 27 нь алгасагдана
 \end{lstlisting}
 
 \textbf{Үнэлгээ.}
@@ -33,7 +34,7 @@ t2s report && t2s report-latex
 t2s translate --split dev --t2            # орчуулгын кэш (T2)
 t2s security-test                         # 28 SQL халдлага, 56 prompt injection, RLS
 t2s serve                                 # FastAPI (shadow / pilot / live)
-t2s flow-ui --demo --port 8090            # Text2SQL Studio, загваргүй демо
+t2s flow-ui --demo --port 8090            # Text2SQL Studio, загваргүй демо (дээрх T2S_ADMIN_DSN-тэй DB)
 \end{lstlisting}
 
 \textbf{Kaggle үе шат} (\tsql{config/kaggle\_overrides.env}-ээр сонгоно):

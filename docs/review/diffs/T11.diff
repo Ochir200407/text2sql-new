@@ -1,0 +1,28 @@
+--- a/report_diplom/Chapters/Ch5_System.tex
++++ b/report_diplom/Chapters/Ch5_System.tex
+@@ -18,3 +18,5 @@
+ Хавсралт~\ref{app:commands}; файлын бүтэц Хавсралт~\ref{app:files}).
+-Нэгжийн ба интеграцийн 509 тест (pytest) бий; PostgreSQL-гүй орчинд 482 нь давдаг, үлдсэн 27 нь PostgreSQL шаарддаг.
++Нэгжийн ба интеграцийн 1\,000 гаруй тест (pytest, 70 файл) бий; PostgreSQL-гүй орчинд нэг ч тест унадаггүй (2026-11-27-нд
++1\,001 тестээс 965 давж, 36 алгасагдсан; алгасагдсаны 27 нь PostgreSQL, 9 нь сонголттой багц, үйлдлийн систем эсвэл
++git-д ороогүй гаралт шаарддаг).
+ 
+--- a/report_diplom/Appendices/AppendixA.tex
++++ b/report_diplom/Appendices/AppendixA.tex
+@@ -9,3 +9,3 @@
+ \begin{lstlisting}[language=bash, basicstyle=\ttfamily\scriptsize]
+-pip install -e .
++pip install -e ".[dev,service,embed]"   # тест, Studio, BGE-M3; GPU: requirements-gpu.txt
+ export T2S_ADMIN_DSN=postgresql://postgres@localhost:55432/postgres
+@@ -14,4 +14,5 @@
+ t2s knowledge-check     # мэдлэгийн сан <-> DB-ийн нийцэл
+-t2s index-build         # BM25 + BGE-M3 индекс
++t2s index-build         # BM25 + BGE-M3 индекс ([embed]-гүй бол зөвхөн BM25)
+ t2s check-gold --testsuite  # dev + test gold SQL, 8 хуулбар дээр ч
++python -m pytest -q        # 1 000 гаруй тест; DB-гүй үед 27 нь алгасагдана
+ \end{lstlisting}
+@@ -35,3 +36,3 @@
+ t2s serve                                 # FastAPI (shadow / pilot / live)
+-t2s flow-ui --demo --port 8090            # Text2SQL Studio, загваргүй демо
++t2s flow-ui --demo --port 8090            # Text2SQL Studio, загваргүй демо (дээрх T2S_ADMIN_DSN-тэй DB)
+ \end{lstlisting}
