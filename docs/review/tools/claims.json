@@ -847,5 +847,38 @@
   "ledger": [
    "02 P1-6"
   ]
+ },
+ {
+  "id": "T17b1",
+  "task": "T17b",
+  "file": "report_diplom/FrontBackMatter/Abbreviations.tex",
+  "old": "\\textbf{TS-EX}",
+  "new": "\\textbf{NF4} & 4-bit",
+  "ledger": [
+   "01 §2.6",
+   "01 §2.12"
+  ]
+ },
+ {
+  "id": "T17b2",
+  "task": "T17b",
+  "file": "report_diplom/FrontBackMatter/Abbreviations.tex",
+  "old": "\\textbf{RQ}",
+  "new": "\\textbf{p50, p95}",
+  "ledger": [
+   "01 §2.6",
+   "01 §2.12"
+  ]
+ },
+ {
+  "id": "T17b3",
+  "task": "T17b",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "сайжруулах нь хамгийн том нөөц",
+  "new": "fresh-ийн алдааны дийлэнх нь SQL үүсгэлт ба сонголтоос гарсан",
+  "ledger": [
+   "01 §2.6",
+   "01 §2.12"
+  ]
  }
 ]
