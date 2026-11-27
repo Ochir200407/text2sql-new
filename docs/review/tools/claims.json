@@ -453,5 +453,55 @@
   "ledger": [
    "02 P1-1..5"
   ]
+ },
+ {
+  "id": "T06a",
+  "task": "T06",
+  "file": "report_diplom/Chapters/Intro.tex",
+  "old": "систем бүтээх.\n\n\\addsec{Зорилтууд}",
+  "new": "\\textbf{Тоон зорилт.} Системд харагдаагүй асуултад нийт зөв",
+  "ledger": [
+   "01 P1-1"
+  ]
+ },
+ {
+  "id": "T06b",
+  "task": "T06",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "\\caption{68\\%-ийн зорилгын алхмууд",
+  "new": "68\\%-ийн зорилтын хөгжүүлэлтийн (өөдрөг) алхмууд",
+  "ledger": [
+   "01 P1-1"
+  ]
+ },
+ {
+  "id": "T06c",
+  "task": "T06",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "68\\%-ийн зорилгод",
+  "new": "68\\%-ийн зорилтод",
+  "ledger": [
+   "01 P1-1"
+  ]
+ },
+ {
+  "id": "T06d",
+  "task": "T06",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "68\\%-ийн зорилгод",
+  "new": "68\\%-ийн зорилтод",
+  "ledger": [
+   "01 P1-1"
+  ]
+ },
+ {
+  "id": "T06e",
+  "task": "T06",
+  "file": "report_diplom/FrontBackMatter/Abstract.tex",
+  "old": "68\\%-ийн зорилгод",
+  "new": "68\\%-ийн зорилтод",
+  "ledger": [
+   "01 P1-1"
+  ]
  }
 ]
