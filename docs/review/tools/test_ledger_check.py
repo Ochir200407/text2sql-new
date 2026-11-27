@@ -46,6 +46,10 @@ class ClaimStatusTest(unittest.TestCase):
         (self.root / "a.tex").write_text("28 view бүхий text2sql давхарга\n", encoding="utf-8")
         self.assertEqual(self.st("28 view", "28 view бүхий text2sql давхарга"), "fixed")
 
+    def test_deleted_text_counts_as_fixed_when_new_is_empty(self):
+        self.assertEqual(self.st("+1.4 хувь", ""), "fixed")
+        self.assertEqual(self.st("30 (10.0\\%) & 26", ""), "open")
+
     def test_missing_file_is_conflict(self):
         self.assertEqual(lc.claim_status({"id": "x", "task": "T03", "file": "nope.tex", "old": "a", "new": "b"},
                                          self.root), "conflict")

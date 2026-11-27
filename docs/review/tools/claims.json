@@ -44,20 +44,22 @@
   "task": "T03",
   "file": "report_diplom/Chapters/Conclusion.tex",
   "old": "хамгийн сайн ганц тохиргоо M1a 50.5\\%",
-  "new": "dev-ээр сонгосон ганц тохиргоо M1a 50.5\\%",
+  "new": "",
   "ledger": [
    "A-80"
-  ]
+  ],
+  "note": "sentence removed by T05 (02 §2.4 rewrite of Concl row 5 and future-work opening)"
  },
  {
   "id": "L01f",
   "task": "T03",
   "file": "report_diplom/Chapters/Conclusion.tex",
   "old": "хамгийн сайн ганц тохиргоо M1a-д 50.5\\%",
-  "new": "dev-ээр сонгосон ганц тохиргоо M1a-д 50.5\\%",
+  "new": "",
   "ledger": [
    "A-84"
-  ]
+  ],
+  "note": "sentence removed by T05 (02 §2.4 rewrite of Concl row 5 and future-work opening)"
  },
  {
   "id": "L02",
@@ -134,7 +136,7 @@
   "task": "T05",
   "file": "report_diplom/FrontBackMatter/Abstract.tex",
   "old": "28 хүснэгт бүхий PostgreSQL",
-  "new": null,
+  "new": "синтетик PostgreSQL өгөгдлийн сан дээр",
   "ledger": [
    "A-1"
   ]
@@ -350,6 +352,106 @@
   "ledger": [
    "B-82",
    "B-81"
+  ]
+ },
+ {
+  "id": "T05a",
+  "task": "T05",
+  "file": "report_diplom/Chapters/Ch2_Method.tex",
+  "old": "урьдчилан зарласан",
+  "new": "урьдчилан бүртгэсэн",
+  "ledger": [
+   "02 P1-1..5"
+  ]
+ },
+ {
+  "id": "T05b",
+  "task": "T05",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "урьдчилан зарласан",
+  "new": "урьдчилан бүртгэсэн систем",
+  "ledger": [
+   "02 P1-1..5"
+  ]
+ },
+ {
+  "id": "T05c",
+  "task": "T05",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "урьдчилан тогтоосон",
+  "new": "урьдчилан бүртгэсэн дүрмээр",
+  "ledger": [
+   "02 P1-1..5"
+  ]
+ },
+ {
+  "id": "T05d",
+  "task": "T05",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "урьдчилан зарласан",
+  "new": "урьдчилан бүртгэсэн систем",
+  "ledger": [
+   "02 P1-1..5"
+  ]
+ },
+ {
+  "id": "T05e",
+  "task": "T05",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "Урьдчилан тогтоосон",
+  "new": "Урьдчилан бүртгэсэн дүрмээр",
+  "ledger": [
+   "02 P1-1..5"
+  ]
+ },
+ {
+  "id": "T05f",
+  "task": "T05",
+  "file": "report_diplom/FrontBackMatter/Abstract.tex",
+  "old": "урьдчилан зарласан",
+  "new": "урьдчилан бүртгэсэн тохиргоонуудын",
+  "ledger": [
+   "02 P1-1..5"
+  ]
+ },
+ {
+  "id": "T05g",
+  "task": "T05",
+  "file": "report_diplom/FrontBackMatter/Abstract.tex",
+  "old": "fresh2 дээрх бие даасан эцсийн дүн 56.6",
+  "new": "хариулах боломжтой асуултын EX 56.9\\%",
+  "ledger": [
+   "02 P1-1..5"
+  ]
+ },
+ {
+  "id": "T05h",
+  "task": "T05",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "бие даасан эцсийн дүн\n",
+  "new": "боломжтой асуултын EX-ээр \\textbf{56.9\\%}",
+  "ledger": [
+   "02 P1-1..5"
+  ]
+ },
+ {
+  "id": "T05i",
+  "task": "T05",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "\\textbf{Бие даасан эцсийн дүн (fresh2).}",
+  "new": "\\label{sec:sealed}",
+  "ledger": [
+   "02 P1-1..5"
+  ]
+ },
+ {
+  "id": "T05j",
+  "task": "T05",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "\\label{sec:ch7-summary}\n\nTest дээр",
+  "new": "\\textbf{Гол дүн.} Эцсийн систем (M1s8e\\_v3f)",
+  "ledger": [
+   "02 P1-1..5"
   ]
  }
 ]

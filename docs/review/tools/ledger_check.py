@@ -5,6 +5,7 @@ usage:
                                                        [--no-snapshot] [--write-snapshot] [--selftest]
 
 1) Claims: every entry of claims.json is a text fix in the report — {"id", "task", "file", "old", "new", "ledger"}.
+   "new": "" means the text was deliberately deleted (fixed once old is gone).
    Status: open (old still there, new absent or unknown) · fixed (old gone, new there) · conflict (both, or neither,
    or file missing) · pending (new unknown and old already gone). With --task, exit 1 unless all of that task's
    claims are fixed. Without --task, exit 1 only on conflicts in claims whose "new" is known.
@@ -31,6 +32,8 @@ def claim_status(claim: dict, root: Path) -> str:
     text = path.read_text(encoding="utf-8")
     old, new = claim["old"], claim.get("new")
     old_hits = text.count(old)
+    if new == "":  # text intentionally deleted
+        return "open" if old_hits > 0 else "fixed"
     if new:
         new_hits = text.count(new)
         old_hits -= new_hits * new.count(old)  # old text that only appears inside the new text does not count
