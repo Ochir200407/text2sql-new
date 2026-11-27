@@ -49,3 +49,18 @@ STAGE=d7        bash scripts/server/run_plan_l4.sh   # d7 QLoRA, M1s7/M1s7e (+ _
 STAGE=d8        bash scripts/server/run_plan_l4.sh   # d8 QLoRA, M1s8e (+ _v3f), fresh3
 STAGE=web       bash scripts/server/run_plan_l4.sh   # Studio + загвар + tunnel
 \end{lstlisting}
+
+\textbf{Эцсийн дүнгийн гарал үүсэл.} Run бүрийн meta нь git commit бус кодын мод (\tsql{tree\_sha1}) ба багцын
+(\tsql{code\_digest}) hash-ийг бичдэг; эцсийн дүнг Kaggle notebook-ийн хувилбартай дараах байдлаар холбоно
+(\tsql{results/runs/*/*/*.meta.json}, \tsql{docs/WORKLOG.md}).
+
+\begin{tabularx}{\textwidth}{lllX}
+\toprule
+Дүн & Kaggle & Кодын hash & Загвар \\
+\midrule
+test 55.0\% (M1ens) & V26 & tree \tsql{5429dc1c0ebe} & d2 \\
+fresh 63.8\%, test 83.0\% (M1s7e\_v3f) & V39 & digest \tsql{2fff1baa318c} & d7 \\
+fresh2 56.6\% (M1s7e\_v3f) & V42 & digest \tsql{0b2325f94aaa} & d7 \\
+fresh3 57.6\% (M1s8e\_v3f) & V51 & digest \tsql{b6901cc5520f} & d8 \\
+\bottomrule
+\end{tabularx}

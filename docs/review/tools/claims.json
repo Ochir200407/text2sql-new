@@ -713,5 +713,77 @@
    "05 P1-2",
    "07 P2-4"
   ]
+ },
+ {
+  "id": "T12a",
+  "task": "T12",
+  "file": "report_diplom/Chapters/Ch5_System.tex",
+  "old": "Шинэ endpoint-ууд SQL гүйцэтгэхгүй",
+  "new": "\\tsql{/analyst/rerun}) shadow горимд",
+  "ledger": [
+   "06 P2",
+   "09 F4",
+   "05 P1-4"
+  ]
+ },
+ {
+  "id": "T12b",
+  "task": "T12",
+  "file": "report_diplom/Chapters/Ch5_System.tex",
+  "old": "бэлэн болсон.\n\\end{itemize}",
+  "new": "\\textbf{Аюулгүй байдлын хамрах хүрээ.}",
+  "ledger": [
+   "06 P2",
+   "09 F4",
+   "05 P1-4"
+  ]
+ },
+ {
+  "id": "T12c",
+  "task": "T12",
+  "file": "report_diplom/Chapters/Ch5_System.tex",
+  "old": "56 prompt injection, RLS-ийг",
+  "new": "(заавар\nдагадаг хуурамч загвартай), RLS-ийг",
+  "ledger": [
+   "06 P2",
+   "09 F4",
+   "05 P1-4"
+  ]
+ },
+ {
+  "id": "T12d",
+  "task": "T12",
+  "file": "report_diplom/Chapters/Ch5_System.tex",
+  "old": "тохиргооны hash; ижил",
+  "new": "кодын hash (git commit биш",
+  "ledger": [
+   "06 P2",
+   "09 F4",
+   "05 P1-4"
+  ]
+ },
+ {
+  "id": "T12e",
+  "task": "T12",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "хүний шалгалт хийгдээгүй — гэхдээ",
+  "new": "Орчуулагчийн сургалтын хосыг",
+  "ledger": [
+   "06 P2",
+   "09 F4",
+   "05 P1-4"
+  ]
+ },
+ {
+  "id": "T12f",
+  "task": "T12",
+  "file": "report_diplom/Appendices/AppendixA.tex",
+  "old": "Эцсийн дүнгийн гарал үүсэл",
+  "new": "\\textbf{Эцсийн дүнгийн гарал үүсэл.}",
+  "ledger": [
+   "06 P2",
+   "09 F4",
+   "05 P1-4"
+  ]
  }
 ]
