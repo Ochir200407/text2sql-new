@@ -503,5 +503,45 @@
   "ledger": [
    "01 P1-1"
   ]
+ },
+ {
+  "id": "T07a",
+  "task": "T07",
+  "file": "report_diplom/Chapters/Ch2_Method.tex",
+  "old": "+ LoRA (D2)};",
+  "new": "+ LoRA (D2 → d8)};",
+  "ledger": [
+   "01 P1-2"
+  ]
+ },
+ {
+  "id": "T07b",
+  "task": "T07",
+  "file": "report_diplom/Chapters/Ch2_Method.tex",
+  "old": "бага бол тодруулга асууна, хариулах боломжгүй бол татгалзана.",
+  "new": "босгогүй бүдэг үгийн дүрмээр (rules v3) асууна.",
+  "ledger": [
+   "01 P1-2"
+  ]
+ },
+ {
+  "id": "T07c",
+  "task": "T07",
+  "file": "report_diplom/Chapters/Ch2_Method.tex",
+  "old": "хайж prompt-д оруулна.",
+  "new": "асуултад холбогдсон $\\leq$6 хүснэгтийг л оруулна (schema linking).",
+  "ledger": [
+   "01 P1-2"
+  ]
+ },
+ {
+  "id": "T07d",
+  "task": "T07",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "бүгд өөрчлөгдөөгүй).\n\n",
+  "new": "M1s2 нь ижил prompt-той D2 adapter (d5-ийн хяналт).",
+  "ledger": [
+   "01 P1-2"
+  ]
  }
 ]
