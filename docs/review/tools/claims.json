@@ -880,5 +880,65 @@
    "01 §2.6",
    "01 §2.12"
   ]
+ },
+ {
+  "id": "T18a",
+  "task": "T18",
+  "file": "report_diplom/Chapters/Ch1_Related.tex",
+  "old": "нөлөө нь 1.2 хувь байсан",
+  "new": "DeepSeek-тэй 1.2, GPT-4o-той 0.65 хувь",
+  "ledger": [
+   "04 §7"
+  ]
+ },
+ {
+  "id": "T18b",
+  "task": "T18",
+  "file": "report_diplom/Chapters/Ch1_Related.tex",
+  "old": "сургаагүй 7B сонгогч 62.84",
+  "new": "сургасан нь 69.56",
+  "ledger": [
+   "04 §7"
+  ]
+ },
+ {
+  "id": "T18c",
+  "task": "T18",
+  "file": "report_diplom/Chapters/Ch2_Method.tex",
+  "old": "7B загварыг нэг GPU дээр сургах боломж олгоно",
+  "new": "том загварыг ч нэг GPU дээр сургах боломж олгодог",
+  "ledger": [
+   "04 §7"
+  ]
+ },
+ {
+  "id": "T18d",
+  "task": "T18",
+  "file": "report_diplom/references.bib",
+  "old": "version   = {30.18.0}",
+  "new": "version   = {30.17.0}",
+  "ledger": [
+   "04 §7"
+  ]
+ },
+ {
+  "id": "T18e",
+  "task": "T18",
+  "file": "report_diplom/references.bib",
+  "old": "@misc{liu_2025_xiyan_sql",
+  "new": "@article{liu_2025_xiyan_sql",
+  "ledger": [
+   "04 §7"
+  ]
+ },
+ {
+  "id": "T18f",
+  "task": "T18",
+  "file": "report_diplom/FrontBackMatter/Abbreviations.tex",
+  "old": "\\textbf{fp16, bf16, fp32}",
+  "new": "\\textbf{bf16} & 16 битийн",
+  "ledger": [
+   "04 §7"
+  ]
  }
 ]

@@ -1,0 +1,77 @@
+--- a/report_diplom/Chapters/Ch1_Related.tex
++++ b/report_diplom/Chapters/Ch1_Related.tex
+@@ -46,3 +46,3 @@
+ урьдчилсан SQL-д орсон хүснэгтээр схемийг буцаан нөхөх хоёр чиглэлтэй schema linking-ээр strict recall-ийг 94\% хүртэл
+-өсгөсөн ч EX-д шууд нөлөө нь 1.2 хувь байсан \cite{cao_2024_rsl_sql}.
++өсгөсөн ч EX-д шууд нөлөө нь DeepSeek-тэй 1.2, GPT-4o-той 0.65 хувь байсан \cite{cao_2024_rsl_sql}.
+ 
+@@ -53,4 +53,4 @@
+ болохыг харуулсан \cite{pourreza_2024_chase_sql}; MCS-SQL олон prompt-оос гарсан хувилбарыг олон сонголттой асуулт
+-болгон сонгосон \cite{lee_2025_mcs_sql}. XiYan-SQL-д Qwen2.5-Coder-7B дээр сургасан сонгогч олонхын саналаас 3.1 хувиар
+-(73.34 ба 70.21\%) илүү гарсан бол сургаагүй 7B сонгогч 62.84\% буюу олонхын саналаас доогуур байв
++болгон сонгосон \cite{lee_2025_mcs_sql}. XiYan-SQL-д Qwen2.5-Coder-7B дээр сургасан сонгогч BIRD dev-ийн 10 хувилбараас олонхын
++саналаас 3.1 хувиар (73.34 ба 70.21\%) илүү гарсан; сонголтын бие даасан үнэлгээнд сургаагүй 7B загвар 62.84\%, сургасан нь 69.56\% авсан
+ \cite{liu_2025_xiyan_sql}. JudgeSQL нь гүйцэтгэлээр шалгагдах reward-аар сургасан 7B шүүгчээр хувилбаруудыг хос хосоор
+--- a/report_diplom/Chapters/Ch2_Method.tex
++++ b/report_diplom/Chapters/Ch2_Method.tex
+@@ -185,4 +185,4 @@
+ \textbf{LoRA ба QLoRA.} LoRA нь жингийн матрицад бага rank-тай засвар $\Delta W = BA$ ($r \ll \min(d,k)$) нэмж сургадаг тул
+-7B загварыг нэг GPU дээр сургах боломж олгоно \cite{hu_2022_lora}. QLoRA нь суурь жинг 4 битээр шахаж санах ойг цаашид
+-багасгана \cite{dettmers_2023_qlora}. Rejection sampling SFT нь загвараар олон хариу үүсгээд гүйцэтгэлийн үр дүн нь
++сургах параметр ба GPU санах ойн хэрэгцээг эрс бууруулна \cite{hu_2022_lora}. QLoRA нь суурь жинг 4 битээр шахаж санах ойг
++цаашид багасгаснаар том загварыг ч нэг GPU дээр сургах боломж олгодог \cite{dettmers_2023_qlora}. Rejection sampling SFT нь загвараар олон хариу үүсгээд гүйцэтгэлийн үр дүн нь
+ gold-той таарсныг нь сургалтад үлдээдэг.
+--- a/report_diplom/references.bib
++++ b/report_diplom/references.bib
+@@ -509,3 +509,3 @@
+   title     = {{sqlglot: A no-dependency SQL parser, transpiler, optimizer, and engine}},
+-  version   = {30.18.0},
++  version   = {30.17.0},
+   year      = {2026},
+@@ -555,3 +555,3 @@
+   year      = {2026},
+-  eprint    = {2604.13686},
++  eprint    = {2604.13686v1},
+   eprinttype = {arxiv},
+@@ -562,3 +562,5 @@
+ % Dialect2SQL — Moroccan Darija text-to-SQL dataset (9,428 pairs, 69 DBs); low-resource precedent
+-@misc{chafik_2025_dialect2sql,
++@inproceedings{chafik_2025_dialect2sql,
++  booktitle = {Proceedings of the 4th Workshop on Arabic Corpus Linguistics (WACL-4)},
++  pages     = {86--92},
+   author    = {Chafik, Salmane and Ezzini, Saad and Berrada, Ismail},
+@@ -566,3 +568,2 @@
+   year      = {2025},
+-  note      = {Also in Proceedings of the WACL 2025 workshop},
+   eprint    = {2501.11498},
+@@ -1022,2 +1023,3 @@
+   pages     = {333--389},
++  doi       = {10.1561/1500000019},
+   year      = {2009}
+@@ -1160,3 +1162,5 @@
+ % =============================================================================
+-@misc{liu_2025_xiyan_sql,
++@article{liu_2025_xiyan_sql,
++  journal   = {IEEE Transactions on Knowledge and Data Engineering},
++  doi       = {10.1109/TKDE.2026.3657851},
+   author    = {Liu, Yifu and Zhu, Yin and Gao, Yingqi and Luo, Zhiling and Li, Xiaoxia and Shi, Xiaorong and others},
+@@ -1194,3 +1198,3 @@
+   year      = {2025},
+-  eprint    = {2505.04671},
++  eprint    = {2505.04671v1},
+   eprinttype = {arxiv},
+@@ -1228,3 +1232,4 @@
+   url       = {https://arxiv.org/abs/2501.09527},
+-  note      = {arXiv comment: to be published in AAAI 2025 Proceedings}
++  doi       = {10.1609/aaai.v39i23.34699},
++  note      = {AAAI 2025}
+ }
+--- a/report_diplom/FrontBackMatter/Abbreviations.tex
++++ b/report_diplom/FrontBackMatter/Abbreviations.tex
+@@ -43,3 +43,5 @@
+ \textbf{NF4} & 4-bit \textbf{N}ormal\textbf{F}loat (QLoRA-ийн 4 битийн квантчлал)\\
+-\textbf{fp16, bf16, fp32} & 16/16/32 битийн хөвөгч таслалтай тооны формат\\
++\textbf{fp16} & 16 битийн хөвөгч таслалтай тооны формат\\
++\textbf{bf16} & 16 битийн \emph{brain float} формат (fp32-ийн хүрээтэй)\\
++\textbf{fp32} & 32 битийн хөвөгч таслалтай тооны формат\\
+ \textbf{p50, p95} & Хугацааны 50 ба 95 дахь хувь (percentile)\\
