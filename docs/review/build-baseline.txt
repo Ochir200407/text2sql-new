@@ -1,0 +1,8 @@
+Build baseline — 2026-11-27, commit f3e32b8, MiKTeX 25.12 (per-user)
+command: cd report_diplom && bash build.sh (pdflatex -> biber -> pdflatex x2)
+pages: 
+undefined references/citations: 0
+LaTeX warnings (all): 12
+overfull boxes: 24
+biber WARN: 0, ERROR: 0
+notes: Cyrillic fonts need MiKTeX packages cm-super + lh; biber was blocked once by Windows Smart App Control, passed on retry.
