@@ -468,6 +468,8 @@ def main(argv: list[str] | None = None) -> int:
         from .service.flow import BUILDER_MODE, create_builder_app
         # L3: T2S_WEB_KEY-гүй бол 127.0.0.1-д л (main app-тай ижил); хүсэлт бүр итгэмжлэгдсэн Host-оор (DNS rebinding)
         host = safe_bind_host(args.host, BUILDER_MODE, os.environ.get("T2S_WEB_KEY"))
+        if args.demo:   # демо embedding (sentence-transformers)-гүй машинд ч ажиллана: BM25-аар хайна
+            os.environ.setdefault("T2S_ALLOW_BM25_FALLBACK", "1")
         uvicorn.run(create_builder_app(demo=args.demo), host=host, port=args.port, log_level="info")
         return 0
     if args.cmd == "serve":

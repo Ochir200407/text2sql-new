@@ -1007,7 +1007,7 @@ async function init() {
   $("#srv").className = "srv " + (CAT.can_run ? "on" : "off");
   $("#srv").textContent = !CAT.can_run ? "⚪ Загваргүй" : sv.demo ? "🟡 Демо (AI-гүй)" : `🟢 ${sv.model || "загвар"}${sv.translator ? " + орчуулагч" : ""}`;
   if (sv.demo) $("#srv").title = "Локал демо: бодит өгөгдлийн сан, RAG, явц — харин SQL-ийг AI биш, хамгийн төстэй жишээнээс авна.";
-  $("#srv").title = CAT.can_run ? "Энэ сервер GPU загвартай — «▶ Турших» ажиллана" : "Алхам угсрах, тохиргоо хадгалах, prompt/RAG харах боломжтой. SQL үүсгэх (Турших) — Kaggle-ийн t2s-web notebook-оор.";
+  if (!sv.demo) $("#srv").title = CAT.can_run ? "Энэ сервер загвартай — асуулт илгээхэд SQL бичнэ" : "Алхам угсрах, тохиргоо хадгалах, prompt/RAG харах боломжтой. SQL үүсгэх (Турших) — Kaggle-ийн t2s-web notebook-оор.";
   $("#nomodel").hidden = !!CAT.can_run;
   // Загвартай (T4) сервер дээр богино prompt-той WEB тохиргоо хурдан — анхдагчаар түүнийг
   await load(CAT.can_run && CAT.presets.some(p => p.id === "WEB") ? "WEB" : CAT.presets[0].id, true);
@@ -1219,8 +1219,10 @@ function botMsg(i) {
   const rec = CHAT[i], r = rec.run;
   let h;
   if (r) {
-    const out = r.steps.find(s => s.node === "output") || {}, st = STATUS[out.status] || ["info", out.status || "?"];
+    const out = r.steps.find(s => s.node === "output") || {}, demo = !!(CAT.server || {}).demo && out.status === "answered";
+    const st = demo ? ["clarify", "🟡 Демо хариу"] : STATUS[out.status] || ["info", out.status || "?"];
     h = `<div class="meta"><span class="stc ${st[0]}">${st[1]}</span><span>${(r.latency_ms / 1000).toFixed(1)} с</span>${out.row_count != null ? `<span>· ${out.row_count} мөр</span>` : ""}</div>` +
+      (demo ? `<div class="warn">SQL-ийг AI бичээгүй — хамгийн төстэй жишээний SQL. Асуулттай тохирохгүй байж болно.</div>` : "") +
       (out.explanation ? `<div>${esc(out.explanation)}</div>` : "") + tableHtml(out) +
       (out.sql ? `<details ${out.columns ? "" : "open"}><summary>SQL</summary><pre>${esc(out.sql)}</pre></details>` : "") +
       (window.T2SAnalyst ? T2SAnalyst.render(r.analyst) : "");   // итгэл, хязгаар, график, SQL тайлбар, татах, 👍/👎
@@ -1260,7 +1262,10 @@ async function send() {
     }
     ty.remove(); clearRunning(); botMsg(i); renderTrace(i); refreshState();
     if (CHAT[i].insp && !CHAT[i].insp.error) renderInspect(CHAT[i].insp, CHAT[i].run ? "Сүүлийн асуултаар загварт очсон prompt" : "Одоогийн тохиргоогоор угсарсан (загвар дуудаагүй)");
-  } catch (e) { clearRunning(); ty.className = "msg bot err"; ty.textContent = e.message; }
+  } catch (e) { clearRunning(); ty.className = "msg bot err";
+    ty.textContent = /Failed to fetch|NetworkError/.test(e.message)
+      ? "Сервертэй холбогдож чадсангүй. Терминалд t2s flow-ui --demo ажиллаж байгаа эсэхийг шалгаад дахин илгээнэ үү."
+      : e.message; }
   busy = false; $("#run").disabled = false; $("#q").focus();
 }
 // Ажиллаж буй алхмыг canvas дээр анивчуулж, дууссаныг ногооноор; чатын бөмбөлөгт алхам бүрийн мөр ба хугацаа

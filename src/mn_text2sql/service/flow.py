@@ -590,6 +590,17 @@ def _src(name: str, path, used: bool, detail: str) -> dict:
     return {"name": name, "path": _rel(path), "used": bool(used), "detail": detail}
 
 
+def search_label(rtv, meta: dict) -> str:
+    """Prompt·RAG самбарын хайлтын шошго — индексийн meta биш, бодитоор ачаалагдсан embedder-ээр (BM25 fallback үед)."""
+    if rtv is None:
+        return "RAG алга (индекс ачаалагдаагүй)"
+    if not meta.get("embedding_model"):
+        return "BM25 (embedding-гүй)"
+    if getattr(rtv, "embedder", None) is None:
+        return "BM25 (embedding ачаалагдаагүй)"
+    return "BM25 + embedding (" + str(meta["embedding_model"]) + ")"
+
+
 def inspect_prompt(pipe, spec: dict, question: str, item_id: str | None = None) -> dict:
     """Загварт очих prompt-ыг ask()-тай ЯГ ижил замаар (Pipeline.prompt_for) угсарч, RAG-ийн татсан мэдлэг, эх
     сурвалж, токены задаргааг буцаана. LLM ба DB дуудахгүй (planner-ийн төлөвлөгөө, agent-ийн засвар орохгүй)."""
@@ -643,8 +654,7 @@ def inspect_prompt(pipe, spec: dict, question: str, item_id: str | None = None) 
         _src("Баганын жишээ утга (DDL-д)", f"{idx}/column_examples.json", bool(pipe.col_examples),
              f"{len(pipe.col_examples)} багана" if pipe.col_examples else "индекс алга"),
     ]
-    search = ("BM25 + embedding (" + str(meta["embedding_model"]) + ")" if meta.get("embedding_model")
-              else "BM25 (embedding-гүй)" if rtv is not None else "RAG алга (индекс ачаалагдаагүй)")
+    search = search_label(rtv, meta)
     return {"question": {"original": question, "cyrillic": ret.question_cyr if ret is not None else None,
                          "retrieval": q_ret, "shown": shown, "translated": shown != question},
             "rag": rag, "evidence": list(ctx.evidence_lines or []), "sources": sources,
@@ -1059,8 +1069,9 @@ def make_router(runner: FlowRunner | None = None, check_key=None, audit=None, *,
                     log.exception("flow job %s амжилтгүй", rec["request_id"])
                     # S6/L5: аль ч горимд алдааны текстийг (DB хаяг, файлын агуулга г.м.) клиентэд буцаахгүй —
                     # request id-аар серверийн лог/audit-аас хайна
-                    job_rec["error"] = (f"Түр алдаа гарлаа ({type(e).__name__}; request id: {rec['request_id']}) — "
-                                        "дэлгэрэнгүйг audit log-д бичив.")
+                    job_rec["error"] = (f"Асуултыг боловсруулж чадсангүй ({type(e).__name__}; request id: {rec['request_id']}). "
+                                        + ("Дэлгэрэнгүйг audit log-д бичив." if audit else
+                                           "Дэлгэрэнгүйг сервер ажиллаж буй терминалын лог-оос энэ дугаараар хайна уу."))
                 if audit:   # R4 S1: Studio-ийн ажиллуулалт ч audit log-д (api.py AuditLog.write — SQL/асуулт шифрлэгдэнэ)
                     try:
                         audit(rec)

@@ -97,6 +97,52 @@ def test_inspect_error_is_generic_with_request_id(monkeypatch, caplog):
     assert r2.status_code == 500 and "SECRET" not in r2.json()["detail"]
 
 
+def test_job_error_without_audit_points_to_terminal_log(monkeypatch):
+    """07 P2-6: the local builder has no audit log, so the job error must not send the user to one."""
+    import time
+
+    runner = InspRunner()
+    runner.run = lambda *a, **kw: (_ for _ in ()).throw(RuntimeError("boom SECRET"))
+    c = _client(monkeypatch, runner)
+    jid = c.post("/flow/run_job", json={"flow": {}, "question": "Зээлийн тоо"}).json()["job"]
+    for _ in range(100):
+        j = c.get(f"/flow/job/{jid}").json()
+        if j["error"]:
+            break
+        time.sleep(0.02)
+    assert "request id" in j["error"] and "SECRET" not in j["error"]
+    assert "audit log" not in j["error"] and "терминал" in j["error"]
+
+
+def test_inspect_prompt_labels_bm25_when_embedder_missing():
+    """07 P2-9: an index built with an embedding model but loaded without it must not be labelled as embedding search."""
+    rtv = NS(embedder=None, meta={"embedding_model": "BAAI/bge-m3"})
+    assert F.search_label(rtv, rtv.meta) == "BM25 (embedding ачаалагдаагүй)"
+    rtv_emb = NS(embedder=object(), meta={"embedding_model": "BAAI/bge-m3"})
+    assert F.search_label(rtv_emb, rtv_emb.meta) == "BM25 + embedding (BAAI/bge-m3)"
+    assert F.search_label(NS(embedder=None), {}) == "BM25 (embedding-гүй)"
+    assert F.search_label(None, {}) == "RAG алга (индекс ачаалагдаагүй)"
+
+
+def test_flow_ui_demo_allows_bm25_fallback(monkeypatch):
+    """07 P1-1: the demo must run on a machine without sentence-transformers; an owner-set value is kept."""
+    import os
+
+    import uvicorn
+
+    from mn_text2sql import cli
+
+    monkeypatch.setattr(uvicorn, "run", lambda *a, **kw: None)
+    monkeypatch.setattr(F, "create_builder_app", lambda demo=False: object())
+    monkeypatch.setenv("T2S_ALLOW_BM25_FALLBACK", "")
+    monkeypatch.delenv("T2S_ALLOW_BM25_FALLBACK")
+    assert cli.main(["flow-ui", "--demo", "--port", "8099"]) == 0
+    assert os.environ.get("T2S_ALLOW_BM25_FALLBACK") == "1"
+    monkeypatch.setenv("T2S_ALLOW_BM25_FALLBACK", "0")
+    assert cli.main(["flow-ui", "--demo", "--port", "8099"]) == 0
+    assert os.environ["T2S_ALLOW_BM25_FALLBACK"] == "0"
+
+
 def test_inspect_compile_errors_stay_400(monkeypatch):
     c = _client(monkeypatch, InspRunner())
     monkeypatch.setattr(F, "compile_flow", lambda flow, base=None: (_ for _ in ()).throw(ValueError("fewshot_k: буруу")))
