@@ -1,0 +1,12 @@
+--- a/report_diplom/Appendices/AppendixA.tex
++++ b/report_diplom/Appendices/AppendixA.tex
+@@ -46,3 +46,3 @@
+ STAGE=t2s_inv   bash scripts/server/run_plan_l4.sh   # S1-S4 өгөгдөл, сургалт, T-2/T-4
+-STAGE=d6eval    bash scripts/server/run_plan_l4.sh   # d2→d5→d6 нэгтгэл, M1s6 fresh/test
++STAGE=d6eval    bash scripts/server/run_plan_l4.sh   # d2->d5->d6 нэгтгэл, M1s6 fresh/test
+ STAGE=d7        bash scripts/server/run_plan_l4.sh   # d7 QLoRA, M1s7/M1s7e (+ _v3, _v3f), fresh2
+@@ -56,3 +56,3 @@
+ 
+-\begin{tabularx}{\textwidth}{lllX}
++\noindent\begin{tabularx}{\textwidth}{lllX}
+ \toprule

@@ -785,5 +785,15 @@
    "09 F4",
    "05 P1-4"
   ]
+ },
+ {
+  "id": "T12x",
+  "task": "T12fix",
+  "file": "report_diplom/Appendices/AppendixA.tex",
+  "old": "d2→d5→d6",
+  "new": "d2->d5->d6",
+  "ledger": [
+   "build error"
+  ]
  }
 ]
