@@ -12,7 +12,7 @@
 \section{Системийн ерөнхий бүтэц}
 \label{sec:sys-structure}
 
-Систем нь Python (≥ 3.10) дээрх \tsql{mn\_text2sql} багц (98 модуль, ~24 700 мөр), YAML тохиргоо, bash ба notebook
+Систем нь Python (≥ 3.10) дээрх \tsql{mn\_text2sql} багц (≈100 модуль, ~24 700 мөр), YAML тохиргоо, bash ба notebook
 скриптээс бүрдэнэ (Хүснэгт~\ref{tab:packages}). Бүх үйлдэл нэг \tsql{t2s} командын мөрийн хэрэгслээр хийгдэнэ
 (\tsql{t2s db-build}, \tsql{index-build}, \tsql{eval}, \tsql{reselect}, \tsql{translate}, \tsql{flow-ui} г.м.,
 Хавсралт~\ref{app:commands}; файлын бүтэц Хавсралт~\ref{app:files}).
@@ -89,7 +89,7 @@ def vote(cands, use_filter=False):
 \begin{enumerate}
   \item \textbf{Асуулт:} «Шийдвэр гаргасан түвшин бүрээр хүсэлтийг дунджаар хэдэн хоногт шийдвэрлэсэн бэ?»
   \item \textbf{Орчуулга:} «On average, how many days does it take to resolve requests at each decision-making level?»
-  \item \textbf{Мэдлэг хайлт:} 6 хүснэгт (\tsql{loan\_applications}, \tsql{loans}, \tsql{customers} г.м.), 5 нэр томьёо
+  \item \textbf{Мэдлэг хайлт:} 6 хүснэгт ба FK-ээр холбох 3 хүснэгт (\tsql{loan\_applications}, \tsql{loans}, \tsql{customers} г.м.), 5 нэр томьёо
         (\tsql{approval\_rate}, \tsql{rejection\_rate} г.м.), 4 жишээ (AX16, AX19, AX15, PX16).
   \item \textbf{Санал хураалт:} 8 хувилбараас 5 нь ижил (зөв) үр дүнтэй, 3 нь өөр --- итгэл 0.625 ($\geq 0.5$ тул хариулна).
   \item \textbf{Эцсийн SQL} (зөв):

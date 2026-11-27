@@ -144,7 +144,7 @@
   "task": "T04",
   "file": "report_diplom/Chapters/Ch3_Data.tex",
   "old": "45 (+52 нэмэлт)",
-  "new": null,
+  "new": "45 (+7 нэмэлт; нийт 52)",
   "ledger": [
    "B-26"
   ]
@@ -154,7 +154,7 @@
   "task": "T04",
   "file": "report_diplom/Chapters/Ch6_Results.tex",
   "old": "E4 ба I3tr 86 (43.0\\%)",
-  "new": null,
+  "new": "E4 86 (43.0\\%), I3tr 88 (44.0\\%)",
   "ledger": [
    "C-73"
   ]
@@ -164,7 +164,7 @@
   "task": "T04",
   "file": "report_diplom/Chapters/Ch6_Results.tex",
   "old": "I3tr 90 → 86",
-  "new": null,
+  "new": "I3tr 90 → 88",
   "ledger": [
    "E-27"
   ]
@@ -174,7 +174,7 @@
   "task": "T04",
   "file": "report_diplom/Chapters/Ch6_Results.tex",
   "old": "M1r 109--113",
-  "new": null,
+  "new": "M1r 112",
   "ledger": [
    "C-73",
    "E-28",
@@ -186,7 +186,7 @@
   "task": "T04",
   "file": "report_diplom/Chapters/Ch6_Results.tex",
   "old": "M1a-ийн эдгээрийн гаралт локалд алга",
-  "new": null,
+  "new": "шүүлт X052-ийн хоосон үр дүнг хаана",
   "ledger": [
    "E-28"
   ]
@@ -196,7 +196,7 @@
   "task": "T04",
   "file": "report_diplom/Chapters/Ch6_Results.tex",
   "old": "M1a-ийн эдгээр 4 асуултын гаралт локалд алга",
-  "new": null,
+  "new": "зөвхөн L057 оноо алдана",
   "ledger": [
    "E-37"
   ]
@@ -206,7 +206,7 @@
   "task": "T04",
   "file": "report_diplom/Chapters/Ch6_Results.tex",
   "old": "PostgreSQL дээр шалгаагүй",
-  "new": null,
+  "new": "PostgreSQL дээр шалгахад 13/13 нь ижил үр дүн өгсөн",
   "ledger": [
    "E-13"
   ]
@@ -216,7 +216,7 @@
   "task": "T04",
   "file": "report_diplom/Chapters/Ch6_Results.tex",
   "old": "16--19\\%-ийг",
-  "new": null,
+  "new": "11--18\\%-ийг",
   "ledger": [
    "E-42"
   ]
@@ -226,7 +226,7 @@
   "task": "T04",
   "file": "report_diplom/Chapters/Ch6_Results.tex",
   "old": "SQL 17--24\\%",
-  "new": null,
+  "new": "SQL 14--21\\%",
   "ledger": [
    "C-171"
   ]
@@ -236,7 +236,7 @@
   "task": "T04",
   "file": "report_diplom/Chapters/Ch6_Results.tex",
   "old": "17 299 с",
-  "new": null,
+  "new": "14 329 с",
   "ledger": [
    "D-113"
   ]
@@ -256,7 +256,7 @@
   "task": "T04",
   "file": "report_diplom/Chapters/Ch5_System.tex",
   "old": "(98 модуль,",
-  "new": null,
+  "new": "(≈100 модуль,",
   "ledger": [
    "E-74"
   ]
@@ -266,7 +266,7 @@
   "task": "T04",
   "file": "report_diplom/Appendices/AppendixB.tex",
   "old": "(98 модуль)",
-  "new": null,
+  "new": "(≈100 модуль)",
   "ledger": [
    "E-99"
   ]
@@ -276,7 +276,7 @@
   "task": "T04",
   "file": "report_diplom/Chapters/Ch4_Model.tex",
   "old": "+1.4$^\\dagger$",
-  "new": null,
+  "new": "+1.3$^\\dagger$",
   "ledger": [
    "B-85"
   ]
@@ -286,7 +286,7 @@
   "task": "T04",
   "file": "report_diplom/Chapters/Ch4_Model.tex",
   "old": "1.4 хувь л нэмсэн",
-  "new": null,
+  "new": "1.3 хувь л нэмсэн",
   "ledger": [
    "B-109"
   ]
@@ -296,7 +296,7 @@
   "task": "T04",
   "file": "report_diplom/Chapters/Ch1_Related.tex",
   "old": "(+1.4 хувь)",
-  "new": null,
+  "new": "(+1.3 хувь)",
   "ledger": [
    "A-39"
   ]
@@ -306,7 +306,7 @@
   "task": "T04",
   "file": "report_diplom/Chapters/Conclusion.tex",
   "old": "(+1.4;",
-  "new": null,
+  "new": "(+1.3;",
   "ledger": [
    "A-47"
   ]
@@ -316,7 +316,7 @@
   "task": "T04",
   "file": "report_diplom/Chapters/Ch4_Model.tex",
   "old": "RAG-гүй & 9 (3.0\\%) & 7 & A100",
-  "new": null,
+  "new": "RAG-гүй & 9 (3.0\\%) & 7 & T4",
   "ledger": [
    "B-81"
   ]
@@ -326,7 +326,7 @@
   "task": "T04",
   "file": "report_diplom/Chapters/Ch6_Results.tex",
   "old": "& 0.023 &",
-  "new": null,
+  "new": "& 0.022 &",
   "ledger": [
    "C-101"
   ]
@@ -336,9 +336,20 @@
   "task": "T04",
   "file": "report_diplom/Chapters/Ch5_System.tex",
   "old": "Мэдлэг хайлт:} 6 хүснэгт",
-  "new": null,
+  "new": "Мэдлэг хайлт:} 6 хүснэгт ба FK-ээр холбох 3 хүснэгт",
   "ledger": [
    "E-81"
+  ]
+ },
+ {
+  "id": "L17b",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch4_Model.tex",
+  "old": "& 29 (9.7\\%) & 24 & A100",
+  "new": "& 29 (9.7\\%) & 24 & T4",
+  "ledger": [
+   "B-82",
+   "B-81"
   ]
  }
 ]
