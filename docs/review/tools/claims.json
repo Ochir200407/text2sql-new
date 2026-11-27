@@ -593,5 +593,89 @@
   "ledger": [
    "01 P1-3..5"
   ]
+ },
+ {
+  "id": "T10a",
+  "task": "T10",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "ач холбогдолтой хэвээр. Харин сургасан",
+  "new": "Holm засварын дараа $p = 0.078$ буюу ач холбогдолгүй",
+  "ledger": [
+   "03 P1-1",
+   "03 P1-2",
+   "A-39"
+  ]
+ },
+ {
+  "id": "T10b",
+  "task": "T10",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "$p = 0.039$) хэвээр.",
+  "new": "Holm-оор 0.078) чиглэлээрээ хэвээр.",
+  "ledger": [
+   "03 P1-1",
+   "03 P1-2",
+   "A-39"
+  ]
+ },
+ {
+  "id": "T10c",
+  "task": "T10",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "(засваргүй $p$) \\\\",
+  "new": "Holm $p = 0.008$; M1ens-ээр 0.035",
+  "ledger": [
+   "03 P1-1",
+   "03 P1-2",
+   "A-39"
+  ]
+ },
+ {
+  "id": "T10d",
+  "task": "T10",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "H3 & B5 → D2 +1.4 хувь",
+  "new": "H3 & B5 → D2 +1.3 хувь",
+  "ledger": [
+   "03 P1-1",
+   "03 P1-2",
+   "A-39"
+  ]
+ },
+ {
+  "id": "T10e",
+  "task": "T10",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "H3 fresh-д дэмжигдсэн",
+  "new": "H3 батлагдаагүй (ижил кодоор $p = 1.0$)",
+  "ledger": [
+   "03 P1-1",
+   "03 P1-2",
+   "A-39"
+  ]
+ },
+ {
+  "id": "T10f",
+  "task": "T10",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "ахиц хэвээр ($+8/-1$",
+  "new": "ахицын чиглэл хэвээр ($+8/-1$",
+  "ledger": [
+   "03 P1-1",
+   "03 P1-2",
+   "A-39"
+  ]
+ },
+ {
+  "id": "T10g",
+  "task": "T10",
+  "file": "report_diplom/Appendices/AppendixC.tex",
+  "old": "M1ensfxv2lk & 5",
+  "new": "M1ens\\-fxv2lk & 5",
+  "ledger": [
+   "03 P1-1",
+   "03 P1-2",
+   "A-39"
+  ]
  }
 ]
