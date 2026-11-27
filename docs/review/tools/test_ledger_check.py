@@ -1,0 +1,85 @@
+"""Tests for ledger_check.py (stdlib unittest). Run: python -X utf8 docs/review/tools/test_ledger_check.py"""
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ledger_check as lc  # noqa: E402
+
+
+class ClaimStatusTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        (self.root / "a.tex").write_text("C3 & 30 (10.0\\%) & 26 \\\\\nбусад мөр +1.3 хувь\n", encoding="utf-8")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def st(self, old, new):
+        return lc.claim_status({"id": "x", "task": "T03", "file": "a.tex", "old": old, "new": new}, self.root)
+
+    def test_open_when_old_present_and_new_unknown(self):
+        self.assertEqual(self.st("30 (10.0\\%) & 26", None), "open")
+
+    def test_pending_when_old_absent_and_new_unknown(self):
+        self.assertEqual(self.st("+1.4 хувь", None), "pending")
+
+    def test_fixed_when_old_gone_and_new_present(self):
+        self.assertEqual(self.st("+1.4 хувь", "+1.3 хувь"), "fixed")
+
+    def test_open_when_old_present_and_new_absent(self):
+        self.assertEqual(self.st("30 (10.0\\%) & 26", "29 (9.7\\%) & 24"), "open")
+
+    def test_conflict_when_old_and_new_both_present(self):
+        (self.root / "a.tex").write_text("30 (10.0\\%) & 26 ба 29 (9.7\\%) & 24\n", encoding="utf-8")
+        self.assertEqual(self.st("30 (10.0\\%) & 26", "29 (9.7\\%) & 24"), "conflict")
+
+    def test_conflict_when_neither_present(self):
+        self.assertEqual(self.st("ямар нэг хуучин", "ямар нэг шинэ"), "conflict")
+
+    def test_old_inside_new_counts_as_fixed(self):
+        (self.root / "a.tex").write_text("28 view бүхий text2sql давхарга\n", encoding="utf-8")
+        self.assertEqual(self.st("28 view", "28 view бүхий text2sql давхарга"), "fixed")
+
+    def test_missing_file_is_conflict(self):
+        self.assertEqual(lc.claim_status({"id": "x", "task": "T03", "file": "nope.tex", "old": "a", "new": "b"},
+                                         self.root), "conflict")
+
+
+class SnapshotTest(unittest.TestCase):
+    ROWS = [{"split": "dev", "config": "M1a", "stem": "s", "n": 300, "ans_ok": 127, "unans_ok": 17,
+             "amb_ok": 16, "overall_ok": 160, "ex": 56.7, "lat_p95_s": 1.0}]
+
+    def test_core_fields_only(self):
+        core = lc.snapshot_rows(self.ROWS)
+        self.assertEqual(set(core[0]), set(lc.SNAPSHOT_FIELDS))
+
+    def test_unchanged_and_changed(self):
+        stored = lc.snapshot_rows(self.ROWS)
+        self.assertTrue(lc.snapshot_equal(lc.snapshot_rows(self.ROWS), stored))
+        changed = [dict(self.ROWS[0], overall_ok=161)]
+        self.assertFalse(lc.snapshot_equal(lc.snapshot_rows(changed), stored))
+
+
+class MainExitCodeTest(unittest.TestCase):
+    def test_task_exit_code(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "a.tex").write_text("+1.3 хувь\n30 (10.0\\%)\n", encoding="utf-8")
+            claims = [{"id": "L1", "task": "T04", "file": "a.tex", "old": "+1.4 хувь", "new": "+1.3 хувь"},
+                      {"id": "L2", "task": "T03", "file": "a.tex", "old": "30 (10.0\\%)", "new": "29 (9.7\\%)"}]
+            cp = root / "claims.json"
+            cp.write_text(json.dumps(claims, ensure_ascii=False), encoding="utf-8")
+            base = ["--claims", str(cp), "--root", str(root), "--no-snapshot"]
+            self.assertEqual(lc.main(base + ["--task", "T04"]), 0)
+            self.assertEqual(lc.main(base + ["--task", "T03"]), 1)
+            self.assertEqual(lc.main(base), 0)  # no --task: report only, conflicts would fail
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

@@ -1,0 +1,344 @@
+[
+ {
+  "id": "L01a",
+  "task": "T03",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "хамгийн сайн ганц тохиргоо нь M1a (50.5\\%) хэвээр",
+  "new": null,
+  "ledger": [
+   "D-27"
+  ]
+ },
+ {
+  "id": "L01b",
+  "task": "T03",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "11-01-ний байдлаар M1a нь хамгийн сайн ганц",
+  "new": null,
+  "ledger": [
+   "E-62"
+  ]
+ },
+ {
+  "id": "L01c",
+  "task": "T03",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "аль нь ч дангаараа M1a-аас илүү гараагүй",
+  "new": null,
+  "ledger": [
+   "A-60"
+  ]
+ },
+ {
+  "id": "L01d",
+  "task": "T03",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "хамгийн сайн ганц тохиргоо нь M1a (50.5\\%)",
+  "new": null,
+  "ledger": [
+   "A-60"
+  ]
+ },
+ {
+  "id": "L01e",
+  "task": "T03",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "хамгийн сайн ганц тохиргоо M1a 50.5\\%",
+  "new": null,
+  "ledger": [
+   "A-80"
+  ]
+ },
+ {
+  "id": "L01f",
+  "task": "T03",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "хамгийн сайн ганц тохиргоо M1a-д 50.5\\%",
+  "new": null,
+  "ledger": [
+   "A-84"
+  ]
+ },
+ {
+  "id": "L02",
+  "task": "T03",
+  "file": "report_diplom/Chapters/Ch4_Model.tex",
+  "old": "& 30 (10.0\\%) & 26 &",
+  "new": null,
+  "ledger": [
+   "B-82"
+  ]
+ },
+ {
+  "id": "L03",
+  "task": "T03",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "E2 (8 хувилбар + засвар) & ~175 & dev 300 ≈ 14.6 цаг",
+  "new": null,
+  "ledger": [
+   "D-41"
+  ]
+ },
+ {
+  "id": "L04",
+  "task": "T03",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "M1a (нэг үүсгэлт, MADLAD) & ~38 & dev 300 ≈ 3.2 цаг",
+  "new": null,
+  "ledger": [
+   "D-43"
+  ]
+ },
+ {
+  "id": "L05a",
+  "task": "T09",
+  "file": "report_diplom/Chapters/Ch4_Model.tex",
+  "old": "Нийт 131 нэрлэсэн тохиргоо",
+  "new": null,
+  "ledger": [
+   "B-76"
+  ]
+ },
+ {
+  "id": "L05b",
+  "task": "T09",
+  "file": "report_diplom/Chapters/Ch5_System.tex",
+  "old": "131 нэрлэсэн тохиргоо",
+  "new": null,
+  "ledger": [
+   "E-93"
+  ]
+ },
+ {
+  "id": "L05c",
+  "task": "T09",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "131 нэрлэсэн тохиргоо",
+  "new": null,
+  "ledger": [
+   "A-77"
+  ]
+ },
+ {
+  "id": "L05d",
+  "task": "T09",
+  "file": "report_diplom/Appendices/AppendixB.tex",
+  "old": "experiments.yaml (118 тохиргоо)",
+  "new": null,
+  "ledger": [
+   "E-100"
+  ]
+ },
+ {
+  "id": "L06",
+  "task": "T05",
+  "file": "report_diplom/FrontBackMatter/Abstract.tex",
+  "old": "28 хүснэгт бүхий PostgreSQL",
+  "new": null,
+  "ledger": [
+   "A-1"
+  ]
+ },
+ {
+  "id": "L07",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch3_Data.tex",
+  "old": "45 (+52 нэмэлт)",
+  "new": null,
+  "ledger": [
+   "B-26"
+  ]
+ },
+ {
+  "id": "L08a",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "E4 ба I3tr 86 (43.0\\%)",
+  "new": null,
+  "ledger": [
+   "C-73"
+  ]
+ },
+ {
+  "id": "L08b",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "I3tr 90 → 86",
+  "new": null,
+  "ledger": [
+   "E-27"
+  ]
+ },
+ {
+  "id": "L09a",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "M1r 109--113",
+  "new": null,
+  "ledger": [
+   "C-73",
+   "E-28",
+   "E-37"
+  ]
+ },
+ {
+  "id": "L09b",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "M1a-ийн эдгээрийн гаралт локалд алга",
+  "new": null,
+  "ledger": [
+   "E-28"
+  ]
+ },
+ {
+  "id": "L09c",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "M1a-ийн эдгээр 4 асуултын гаралт локалд алга",
+  "new": null,
+  "ledger": [
+   "E-37"
+  ]
+ },
+ {
+  "id": "L10",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "PostgreSQL дээр шалгаагүй",
+  "new": null,
+  "ledger": [
+   "E-13"
+  ]
+ },
+ {
+  "id": "L11",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "16--19\\%-ийг",
+  "new": null,
+  "ledger": [
+   "E-42"
+  ]
+ },
+ {
+  "id": "L12",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "SQL 17--24\\%",
+  "new": null,
+  "ledger": [
+   "C-171"
+  ]
+ },
+ {
+  "id": "L13",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "17 299 с",
+  "new": null,
+  "ledger": [
+   "D-113"
+  ]
+ },
+ {
+  "id": "L14",
+  "task": "T11",
+  "file": "report_diplom/Chapters/Ch5_System.tex",
+  "old": "509 тест (pytest)",
+  "new": null,
+  "ledger": [
+   "E-75"
+  ]
+ },
+ {
+  "id": "L15a",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch5_System.tex",
+  "old": "(98 модуль,",
+  "new": null,
+  "ledger": [
+   "E-74"
+  ]
+ },
+ {
+  "id": "L15b",
+  "task": "T04",
+  "file": "report_diplom/Appendices/AppendixB.tex",
+  "old": "(98 модуль)",
+  "new": null,
+  "ledger": [
+   "E-99"
+  ]
+ },
+ {
+  "id": "L16a",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch4_Model.tex",
+  "old": "+1.4$^\\dagger$",
+  "new": null,
+  "ledger": [
+   "B-85"
+  ]
+ },
+ {
+  "id": "L16b",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch4_Model.tex",
+  "old": "1.4 хувь л нэмсэн",
+  "new": null,
+  "ledger": [
+   "B-109"
+  ]
+ },
+ {
+  "id": "L16c",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch1_Related.tex",
+  "old": "(+1.4 хувь)",
+  "new": null,
+  "ledger": [
+   "A-39"
+  ]
+ },
+ {
+  "id": "L16d",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "(+1.4;",
+  "new": null,
+  "ledger": [
+   "A-47"
+  ]
+ },
+ {
+  "id": "L17",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch4_Model.tex",
+  "old": "RAG-гүй & 9 (3.0\\%) & 7 & A100",
+  "new": null,
+  "ledger": [
+   "B-81"
+  ]
+ },
+ {
+  "id": "L18",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "& 0.023 &",
+  "new": null,
+  "ledger": [
+   "C-101"
+  ]
+ },
+ {
+  "id": "L19",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch5_System.tex",
+  "old": "Мэдлэг хайлт:} 6 хүснэгт",
+  "new": null,
+  "ledger": [
+   "E-81"
+  ]
+ }
+]
