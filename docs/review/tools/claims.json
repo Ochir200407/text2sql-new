@@ -817,5 +817,15 @@
    "09 F6",
    "09 F7"
   ]
+ },
+ {
+  "id": "T13b",
+  "task": "T13b",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "Системийн кодыг LLM кодын туслахын (Claude Code) тусламжтайгаар",
+  "new": "энэ тайлан ба илтгэлийн слайдын ноорогийг LLM кодын туслахаар (Claude Code)",
+  "ledger": [
+   "09 F1"
+  ]
  }
 ]
