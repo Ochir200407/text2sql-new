@@ -305,3 +305,10 @@ def test_inspect_prompt_reports_search_label_of_loaded_retriever():
         schema_text=lambda c: "", model=NS(notes_mn=[]), col_examples={}, model_name="m", family="f")
     out = F.inspect_prompt(pipe, {}, "Зээлийн тоо")
     assert out["search"] == "BM25 (embedding ачаалагдаагүй)"
+
+
+def test_preset_titles_do_not_call_old_configs_current_or_best():
+    """07 P2-11: I3t2/I3tr are October configs; the final system is the M1 family, so titles must not say 'current'/'best'."""
+    titles = {p["id"]: p["title"] for p in F.PRESETS}
+    assert titles["I3t2"] == "I3t2 (10-р сарын систем)"
+    assert titles["I3tr"] == "I3tr — дүрэмтэй (test 45.0%)"

@@ -129,8 +129,8 @@ NODES: list[dict] = [
 BY_TYPE = {n["type"]: n for n in NODES}
 # Builder нээгдэхэд ачаалах одоогийн систем (эхнийх нь анхдагч; docs/WORKLOG.md 6.13–6.14)
 PRESETS = [
-    {"id": "I3t2", "title": "Одоогийн систем (I3t2)", "desc": "T2 орчуулга → RAG (жишээний сан + dev) → Arctic D2"},
-    {"id": "I3tr", "title": "Test-ийн шилдэг (I3tr, 45%)", "desc": "I3t + E4-ийн дүрэм"},
+    {"id": "I3t2", "title": "I3t2 (10-р сарын систем)", "desc": "T2 орчуулга → RAG (жишээний сан + dev) → Arctic D2"},
+    {"id": "I3tr", "title": "I3tr — дүрэмтэй (test 45.0%)", "desc": "I3t + E4-ийн дүрэм"},
     {"id": "K1", "title": "Agent (K1)", "desc": "I3t2 + tool шалгалт + critic, ≤2 засвар"},
     {"id": "WEB", "title": "Вэб үйлчилгээ (WEB)", "desc": "I3t + schema linking, 1 хувилбар (T4)"},
 ]
