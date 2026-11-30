@@ -1220,5 +1220,115 @@
   "ledger": [
    "final review minor"
   ]
+ },
+ {
+  "id": "F5a",
+  "task": "F5",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "Холимог (cross) & 50 / 25",
+  "new": "Домэйн хоорондын (cross) & 50 / 25",
+  "ledger": [
+   "01 #15",
+   "01 #19"
+  ]
+ },
+ {
+  "id": "F5b",
+  "task": "F5",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "GL ба чиг хандлага & 50 / 24",
+  "new": "Ерөнхий дэвтэр, хандлага (gl\\_trends) & 50 / 24",
+  "ledger": [
+   "01 #15",
+   "01 #19"
+  ]
+ },
+ {
+  "id": "F5c",
+  "task": "F5",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "Төлбөр & 50 / 25 & 19",
+  "new": "Эргэн төлөлт (payments) & 50 / 25 & 19",
+  "ledger": [
+   "01 #15",
+   "01 #19"
+  ]
+ },
+ {
+  "id": "F5d",
+  "task": "F5",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "(хэцүү 16/63, төлбөр, холимог)",
+  "new": "(хэцүү 16/63, эргэн төлөлт, домэйн хоорондын)",
+  "ledger": [
+   "01 #15",
+   "01 #19"
+  ]
+ },
+ {
+  "id": "F5e",
+  "task": "F5",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "төлбөр (26/50), зээл ба холимог (28/50) домэйн.",
+  "new": "эргэн төлөлт (26/50), зээл ба домэйн хоорондын (28/50) бүлэг.",
+  "ledger": [
+   "01 #15",
+   "01 #19"
+  ]
+ },
+ {
+  "id": "F5f",
+  "task": "F5",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "олон домэйн холилдсон асуулт (cross, 10/29",
+  "new": "домэйн хоорондын асуулт (cross, 10/29",
+  "ledger": [
+   "01 #15",
+   "01 #19"
+  ]
+ },
+ {
+  "id": "F5g",
+  "task": "F5",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "төлбөр (69.0\\%) хамгийн сайн",
+  "new": "эргэн төлөлт (69.0\\%) хамгийн сайн",
+  "ledger": [
+   "01 #15",
+   "01 #19"
+  ]
+ },
+ {
+  "id": "F5h",
+  "task": "F5",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "Fresh2 дээр хэцүү ба олон домэйн холилдсон асуулт",
+  "new": "Fresh2 дээр хэцүү ба домэйн хоорондын асуулт",
+  "ledger": [
+   "01 #15",
+   "01 #19"
+  ]
+ },
+ {
+  "id": "F5i",
+  "task": "F5",
+  "file": "report_diplom/Chapters/Ch3_Data.tex",
+  "old": "d8: хэцүү ба олон домэйн холилдсон 512 асуулт.",
+  "new": "d8: хэцүү ба домэйн хоорондын 512 асуулт.",
+  "ledger": [
+   "01 #15",
+   "01 #19"
+  ]
+ },
+ {
+  "id": "F5j",
+  "task": "F5",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "dev EX (I3 тохиргоо, хариулах боломжтой 224)",
+  "new": "dev EX (M0a = I3 + M0 орчуулга, хариулах боломжтой 224)",
+  "ledger": [
+   "01 #15",
+   "01 #19"
+  ]
  }
 ]
