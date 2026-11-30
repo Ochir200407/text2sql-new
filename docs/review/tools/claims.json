@@ -940,5 +940,83 @@
   "ledger": [
    "04 §7"
   ]
+ },
+ {
+  "id": "T08a",
+  "task": "T08",
+  "file": "report_diplom/Chapters/Ch3_Data.tex",
+  "old": "Өмнөх ажлын репозиторт",
+  "new": "схемийг зохиогч өөрөө боловсруулсан",
+  "ledger": [
+   "04 P1-1",
+   "04 P1-2",
+   "01 P1-6",
+   "ledger §6.11"
+  ]
+ },
+ {
+  "id": "T08b",
+  "task": "T08",
+  "file": "report_diplom/FrontBackMatter/Abstract.tex",
+  "old": "(бидний хайлтаар анхны)",
+  "new": "",
+  "ledger": [
+   "04 P1-1",
+   "04 P1-2",
+   "01 P1-6",
+   "ledger §6.11"
+  ]
+ },
+ {
+  "id": "T08c",
+  "task": "T08",
+  "file": "report_diplom/Chapters/Ch1_Related.tex",
+  "old": "сан ба хэмжилт байхгүй.",
+  "new": "150 асуултын жижиг сан",
+  "ledger": [
+   "04 P1-1",
+   "04 P1-2",
+   "01 P1-6",
+   "ledger §6.11"
+  ]
+ },
+ {
+  "id": "T08d",
+  "task": "T08",
+  "file": "report_diplom/Chapters/Intro.tex",
+  "old": "үнэлгээний өгөгдөл байхгүй,",
+  "new": "бидний хайлтаар олдсонгүй,",
+  "ledger": [
+   "04 P1-1",
+   "04 P1-2",
+   "01 P1-6",
+   "ledger §6.11"
+  ]
+ },
+ {
+  "id": "T08e",
+  "task": "T08",
+  "file": "report_diplom/Chapters/Ch3_Data.tex",
+  "old": "бэлэн үнэлгээний сан байхгүй тул",
+  "new": "бидний хайлтаар олдоогүй тул",
+  "ledger": [
+   "04 P1-1",
+   "04 P1-2",
+   "01 P1-6",
+   "ledger §6.11"
+  ]
+ },
+ {
+  "id": "T08f",
+  "task": "T08",
+  "file": "report_diplom/Chapters/Ch1_Related.tex",
+  "old": "test-suite-ээр шалгадаг",
+  "new": "test-suite-ээр шалгах боломжтой",
+  "ledger": [
+   "04 P1-1",
+   "04 P1-2",
+   "01 P1-6",
+   "ledger §6.11"
+  ]
  }
 ]
