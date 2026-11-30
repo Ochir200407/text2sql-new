@@ -45,6 +45,16 @@ def claim_status(claim: dict, root: Path) -> str:
     return "open" if old_hits > 0 else "pending"
 
 
+def retired_hits(retired: list[str], tex_root: Path) -> list[tuple[str, int, str]]:
+    """(file relative to tex_root, line number, retired string) for every retired string, case-insensitively, in *.tex."""
+    out = []
+    for path in sorted(Path(tex_root).rglob("*.tex")):
+        for no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            low = line.casefold()
+            out += [(path.relative_to(tex_root).as_posix(), no, s) for s in retired if s.casefold() in low]
+    return out
+
+
 def snapshot_rows(rows: list[dict]) -> list[dict]:
     return [{k: r.get(k) for k in SNAPSHOT_FIELDS} for r in rows]
 
@@ -68,6 +78,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--claims", default=str(HERE / "claims.json"))
     ap.add_argument("--root", default=str(REPO))
     ap.add_argument("--task")
+    ap.add_argument("--retired", default=str(HERE / "retired.json"))
     ap.add_argument("--runs", default=str(REPO / "results" / "runs"))
     ap.add_argument("--snapshot", default=str(HERE / "runs_snapshot.json"))
     ap.add_argument("--no-snapshot", action="store_true")
@@ -94,6 +105,13 @@ def main(argv: list[str] | None = None) -> int:
         if a.task is None and st == "conflict" and c.get("new"):
             rc = 1
     print("claims:", " · ".join(f"{k} {v}" for k, v in sorted(counts.items())))
+
+    retired = json.loads(Path(a.retired).read_text(encoding="utf-8")) if Path(a.retired).is_file() else []
+    hits = retired_hits(retired, Path(a.root) / "report_diplom")
+    for f, no, s in hits:
+        print(f"retired  report_diplom/{f}:{no}  «{s}»")
+    print(f"retired wording: {len(hits)} hit(s) for {len(retired)} string(s)")
+    rc = rc or (1 if hits else 0)
 
     if not a.no_snapshot:
         rows = snapshot_rows(_recompute_rows(Path(a.runs)))

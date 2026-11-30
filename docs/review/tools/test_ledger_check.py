@@ -85,5 +85,33 @@ class MainExitCodeTest(unittest.TestCase):
             self.assertEqual(lc.main(base), 0)  # no --task: report only, conflicts would fail
 
 
+class RetiredTest(unittest.TestCase):
+    """Retired wording must not survive anywhere in the thesis, whatever its case or file."""
+
+    def _tree(self, d: str) -> Path:
+        rep = Path(d) / "report_diplom"
+        (rep / "Chapters").mkdir(parents=True)
+        (rep / "Chapters" / "a.tex").write_text("ok line\nУрьдчилан Зарласан M1ens\n", encoding="utf-8")
+        (rep / "b.tex").write_text("урьдчилан бүртгэсэн\n", encoding="utf-8")
+        (rep / "notes.txt").write_text("зарласан\n", encoding="utf-8")  # not a .tex file
+        return rep
+
+    def test_retired_hits_are_case_insensitive_in_any_tex_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            hits = lc.retired_hits(["зарласан", "131 нэрлэсэн"], self._tree(d))
+            self.assertEqual(hits, [("Chapters/a.tex", 2, "зарласан")])
+
+    def test_main_fails_when_retired_wording_remains(self):
+        with tempfile.TemporaryDirectory() as d:
+            rep = self._tree(d)
+            claims, retired = Path(d) / "claims.json", Path(d) / "retired.json"
+            claims.write_text("[]", encoding="utf-8")
+            retired.write_text(json.dumps(["зарласан"], ensure_ascii=False), encoding="utf-8")
+            base = ["--claims", str(claims), "--root", d, "--retired", str(retired), "--no-snapshot"]
+            self.assertEqual(lc.main(base), 1)
+            (rep / "Chapters" / "a.tex").write_text("урьдчилан бүртгэсэн\n", encoding="utf-8")
+            self.assertEqual(lc.main(base), 0)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
