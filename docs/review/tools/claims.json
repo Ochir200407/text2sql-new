@@ -559,10 +559,11 @@
   "task": "T09",
   "file": "report_diplom/Appendices/AppendixC.tex",
   "old": "planner) --- код бэлэн \\\\\nWEB &",
-  "new": "Эцсийн: M1s7e\\_v3f (fresh2), M1s8e\\_v3f (fresh3)",
+  "new": "Битүүмжилсэн санд: M1s7e\\_v3f (fresh2), эцсийн систем M1s8e\\_v3f (fresh3)",
   "ledger": [
    "01 P1-3..5"
-  ]
+  ],
+  "superseded_by": "F1d"
  },
  {
   "id": "T09c",
@@ -1028,6 +1029,166 @@
   "ledger": [
    "01 P1-7",
    "07 P1-3"
+  ]
+ },
+ {
+  "id": "F1a",
+  "task": "F1",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "Урьдчилан зарласан M1ens-ийг",
+  "new": "Урьдчилан бүртгэсэн M1ens-ийг",
+  "ledger": [
+   "final review"
+  ]
+ },
+ {
+  "id": "F1b",
+  "task": "F1",
+  "file": "report_diplom/Chapters/Ch5_System.tex",
+  "old": "Дүрмээр татгалзах, итгэл багатай үед тодруулах",
+  "new": "Дүрмээр татгалзах, хоёрдмол асуултад тодруулах",
+  "ledger": [
+   "final review"
+  ]
+ },
+ {
+  "id": "F1c",
+  "task": "F1",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "систем итгэл багатай үед тодруулга асууж",
+  "new": "систем хоёрдмол асуултад тодруулга асууж",
+  "ledger": [
+   "final review"
+  ]
+ },
+ {
+  "id": "F1d",
+  "task": "F1",
+  "file": "report_diplom/Appendices/AppendixC.tex",
+  "old": "Эцсийн: M1s7e\\_v3f (fresh2), M1s8e\\_v3f (fresh3)",
+  "new": "Битүүмжилсэн санд: M1s7e\\_v3f (fresh2), эцсийн систем M1s8e\\_v3f (fresh3)",
+  "ledger": [
+   "final review"
+  ]
+ },
+ {
+  "id": "F1e",
+  "task": "F1",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "зөвхөн хөлдөөсөн эцсийн тохиргоонуудыг хэмжсэн",
+  "new": "зөвхөн хөлдөөсөн тохиргоонуудыг хэмжсэн",
+  "ledger": [
+   "final review"
+  ]
+ },
+ {
+  "id": "F1f",
+  "task": "F1",
+  "file": "report_diplom/FrontBackMatter/Abstract.tex",
+  "old": "загварын гэр бүлээр давхцалгүй хуваасан dev, test сан\nдээр мэдлэг хайлт",
+  "new": "загварын гэр бүлээр давхцалгүй хуваасан dev, test сантай; dev\nдээр мэдлэг хайлт",
+  "ledger": [
+   "final review"
+  ]
+ },
+ {
+  "id": "F1g",
+  "task": "F1",
+  "file": "report_diplom/FrontBackMatter/Abstract.tex",
+  "old": "хоёулаа 68\\%-ийн зорилтод хүрээгүй.",
+  "new": "хоёулаа нийт зөвийн 68\\%-ийн зорилтод хүрээгүй.",
+  "ledger": [
+   "final review"
+  ]
+ },
+ {
+  "id": "F1h",
+  "task": "F1",
+  "file": "report_diplom/Chapters/Intro.tex",
+  "old": "(408/600) хянасан;",
+  "new": "(босго 408/600) хянасан;",
+  "ledger": [
+   "final review"
+  ]
+ },
+ {
+  "id": "F1i",
+  "task": "F1",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "санааг dev/test-ээс тусдаа санд d5-ийн хувьд дэмжинэ.",
+  "new": "санааг dev/test-ээс тусдаа санд d5-ийн хувьд сул дэмжих боловч засваргүй, in-sample нотолгоо тул H3 батлагдаагүй\n(Хүснэгт~\\ref{tab:hyp-check}).",
+  "ledger": [
+   "final review"
+  ]
+ },
+ {
+  "id": "F1j",
+  "task": "F1",
+  "file": "report_diplom/Chapters/Ch3_Data.tex",
+  "old": "бүртгэсэн; эх репозиторт өөрчлөлт хийгээгүй.",
+  "new": "бүртгэсэн; эх схемд өөрчлөлт хийгээгүй.",
+  "ledger": [
+   "final review"
+  ]
+ },
+ {
+  "id": "F2a",
+  "task": "F2",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "Holm-оор 0.078 (§\\ref{sec:validity}, §\\ref{sec:hyp-check}).",
+  "new": "Holm-оор 0.078 (§\\ref{sec:hyp-check}).",
+  "ledger": [
+   "final review"
+  ]
+ },
+ {
+  "id": "F2b",
+  "task": "F2",
+  "file": "report_diplom/Chapters/Ch4_Model.tex",
+  "old": "$^\\dagger$ B5 нь T4 дээр, D2 нь A100 дээр boolean засвараас өмнөх",
+  "new": "$^\\dagger$ 300-аас 43 → 47 асуулт ($+1.33$ хувь). B5 нь T4 дээр, D2 нь A100 дээр boolean засвараас өмнөх",
+  "ledger": [
+   "final review"
+  ]
+ },
+ {
+  "id": "F2c",
+  "task": "F2",
+  "file": "report_diplom/Chapters/Ch4_Model.tex",
+  "old": "ID & Тохиргоо & Нийт зөв & Хариулах /224 & GPU \\\\",
+  "new": "ID & Тохиргоо & Нийт зөв & Хариулах /224 & GPU (үнэлгээ) \\\\",
+  "ledger": [
+   "final review"
+  ]
+ },
+ {
+  "id": "F2d",
+  "task": "F2",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "M1a-аас ялгаа $+13/-11$ … $+21/-16$ (бүгд $p \\ge 0.5$;",
+  "new": "M1a-аас ялгаа $+13/-11$ … $+19/-22$ (эргэсэн 24--41 асуулт; бүгд $p \\ge 0.5$;",
+  "ledger": [
+   "final review"
+  ]
+ },
+ {
+  "id": "F2e",
+  "task": "F2",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "хариулах боломжтой асуултаас\n(119/151 → 125/232), 8.0 нь хариулах боломжгүй ба хоёрдмол асуултаас (47/49 → 47/72) гарсан.",
+  "new": "хариулах боломжтой асуултаас\n(бүх асуултын зөвийн хувиар 119/200 = 59.5\\% → 125/304 = 41.1\\%), 8.0 нь хариулах боломжгүй ба хоёрдмол\nасуултаас (47/200 = 23.5\\% → 47/304 = 15.5\\%) гарсан.",
+  "ledger": [
+   "final review"
+  ]
+ },
+ {
+  "id": "F2f",
+  "task": "F2",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "2  & + мэдлэг хайлт (RAG), Qwen орчуулга,",
+  "new": "2  & + мэдлэг хайлт (RAG, 579 жишээтэй сан), Qwen орчуулга,",
+  "ledger": [
+   "final review"
   ]
  }
 ]
