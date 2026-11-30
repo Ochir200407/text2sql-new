@@ -601,6 +601,14 @@ def search_label(rtv, meta: dict) -> str:
     return "BM25 + embedding (" + str(meta["embedding_model"]) + ")"
 
 
+def demo_extras(extras: dict) -> dict:
+    """Демо хариу жишээний SQL-ийг авдаг (загвар SQL бичээгүй) тул «Нэг л SQL хувилбар үүсгэсэн» итгэлийн тайлбар
+    демогийн анхааруулгатай зөрчилдөнө: итгэлийн хэсгийг хасаж, бусад нэмэлтийг (хураангуй, график г.м.) үлдээнэ."""
+    if not isinstance(extras, dict) or "confidence" not in extras:
+        return extras
+    return {**extras, "confidence": None}
+
+
 def inspect_prompt(pipe, spec: dict, question: str, item_id: str | None = None) -> dict:
     """Загварт очих prompt-ыг ask()-тай ЯГ ижил замаар (Pipeline.prompt_for) угсарч, RAG-ийн татсан мэдлэг, эх
     сурвалж, токены задаргааг буцаана. LLM ба DB дуудахгүй (planner-ийн төлөвлөгөө, agent-ийн засвар орохгүй)."""
@@ -869,9 +877,12 @@ class FlowRunner(_PipeCache):
             log.exception("flow: prompt-ын харагдацыг угсарч чадсангүй")   # L5: дэлгэрэнгүй нь серверийн лог-д
             insp = {"error": f"Prompt-ын харагдацыг угсарч чадсангүй ({type(e).__name__}) — дэлгэрэнгүйг серверийн лог-д"}
         from .analyst import build_extras   # шинжээчийн нэмэлт (SQL тайлбар, итгэл, график, экспорт) — LLM-гүй
+        extras = build_extras(ans, cfg=self.cfg, model=getattr(pipe, "model", None), question=question)
+        if getattr(self, "label", None):   # демо (demo_runner): SQL-ийг загвар бичээгүй
+            extras = demo_extras(extras)
         return {"steps": trace(ans, spec, tr), "warnings": res["warnings"], "timings": ans.timings,
                 "latency_ms": latency, "status": ans.status, "inspect": insp, "_audit": audit_rec,
-                "analyst": build_extras(ans, cfg=self.cfg, model=getattr(pipe, "model", None), question=question)}
+                "analyst": extras}
 
     def inspect(self, flow: dict, question: str, base_id: str | None = None, translation: str | None = None) -> dict:
         res = compile_flow(flow, base_id)

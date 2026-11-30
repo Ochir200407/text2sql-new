@@ -265,3 +265,16 @@ def test_too_large_result_explained():
     x = A.build_extras(ans, cache=None, verified=False)
     assert any(n["kind"] == "size" for n in x["notices"])
     assert "хэт том" in x["confidence"]["reason"]
+
+
+def test_demo_answer_drops_model_confidence_text():
+    """Review #16: a demo answer copies an example's SQL, so the "one SQL candidate was generated" confidence text
+    contradicts the demo banner; the demo drops the confidence block and keeps the rest of the analyst extras."""
+    extras = {"confidence": {"level": "unknown", "label": "тодорхойгүй",
+                             "reason": "Нэг л SQL хувилбар үүсгэсэн тул санал нийлэлтээр итгэл хэмжээгүй."},
+              "summary": {"text": "Нийт 8 мөр."}, "chart": {"type": "bar"}}
+    out = F.demo_extras(extras)
+    assert out["confidence"] is None
+    assert out["summary"] == extras["summary"] and out["chart"] == extras["chart"]
+    assert extras["confidence"] is not None   # the caller's dict is not mutated
+    assert F.demo_extras({"error": "x"}) == {"error": "x"}
