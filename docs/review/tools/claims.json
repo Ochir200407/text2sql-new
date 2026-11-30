@@ -1018,5 +1018,16 @@
    "01 P1-6",
    "ledger §6.11"
   ]
+ },
+ {
+  "id": "T14",
+  "task": "T14",
+  "file": "report_diplom/Chapters/Ch5_System.tex",
+  "old": "Figures/studio.jpg",
+  "new": "Figures/studio-1440x900-2x.png",
+  "ledger": [
+   "01 P1-7",
+   "07 P1-3"
+  ]
  }
 ]
