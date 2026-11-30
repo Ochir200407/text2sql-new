@@ -14,7 +14,7 @@ t2s testsuite-build     # 8 test-suite хуулбар
 t2s knowledge-check     # мэдлэгийн сан <-> DB-ийн нийцэл
 t2s index-build         # BM25 + BGE-M3 индекс ([embed]-гүй бол зөвхөн BM25)
 t2s check-gold --testsuite  # dev + test gold SQL, 8 хуулбар дээр ч
-python -m pytest -q        # 1 000 гаруй тест; DB-гүй үед 27 нь алгасагдана
+python -m pytest -q        # 1 000 гаруй тест; DB-гүй үед PostgreSQL-ийн 27 тест алгасагдана
 \end{lstlisting}
 
 \textbf{Үнэлгээ.}

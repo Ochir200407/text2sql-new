@@ -1200,5 +1200,25 @@
   "ledger": [
    "security rescan 2026-11-30"
   ]
+ },
+ {
+  "id": "F4a",
+  "task": "F4",
+  "file": "report_diplom/Chapters/Ch2_Method.tex",
+  "old": "дүнг харахаас өмнө огноотойгоор бичиж\nтогтоогоод тэр санд нэг удаа хэмжсэнийг хэлнэ (M1ens ба M1ensE2-ийн test, fresh3-ийн загвар сонгох дүрэм).",
+  "new": "дүнг харахаас өмнө ажлын бүртгэлд огноотойгоор бичиж\nтогтоогоод тэр санд нэг удаа хэмжсэнийг хэлнэ (M1ens ба M1ensE2-ийн test, M1ens\\-fxv2lk-ийн fresh, fresh3-ийн загвар\nсонгох дүрэм).",
+  "ledger": [
+   "final review minor"
+  ]
+ },
+ {
+  "id": "F4b",
+  "task": "F4",
+  "file": "report_diplom/Appendices/AppendixA.tex",
+  "old": "# 1 000 гаруй тест; DB-гүй үед 27 нь алгасагдана",
+  "new": "# 1 000 гаруй тест; DB-гүй үед PostgreSQL-ийн 27 тест алгасагдана",
+  "ledger": [
+   "final review minor"
+  ]
  }
 ]

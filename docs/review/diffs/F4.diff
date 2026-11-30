@@ -1,0 +1,17 @@
+--- a/report_diplom/Chapters/Ch2_Method.tex
++++ b/report_diplom/Chapters/Ch2_Method.tex
+@@ -122,4 +122,5 @@
+ (§\ref{sec:fresh}) сонголтыг fresh ба test-ийн дүнгээр хийсэн тул бие даасан хэмжилтэд битүүмжилсэн fresh2, fresh3 санг тус бүр нэг удаа ашиглана. Dev ба test нь загварын гэр бүлээр давхцалгүй хуваагдсан (§\ref{sec:evalset}).
+-\emph{Урьдчилан бүртгэсэн} гэдэг нь тохиргоо ба шийдвэрийн дүрмийг тухайн сангийн дүнг харахаас өмнө огноотойгоор бичиж
+-тогтоогоод тэр санд нэг удаа хэмжсэнийг хэлнэ (M1ens ба M1ensE2-ийн test, fresh3-ийн загвар сонгох дүрэм).
++\emph{Урьдчилан бүртгэсэн} гэдэг нь тохиргоо ба шийдвэрийн дүрмийг тухайн сангийн дүнг харахаас өмнө ажлын бүртгэлд огноотойгоор бичиж
++тогтоогоод тэр санд нэг удаа хэмжсэнийг хэлнэ (M1ens ба M1ensE2-ийн test, M1ens\-fxv2lk-ийн fresh, fresh3-ийн загвар
++сонгох дүрэм).
+ 
+--- a/report_diplom/Appendices/AppendixA.tex
++++ b/report_diplom/Appendices/AppendixA.tex
+@@ -16,3 +16,3 @@
+ t2s check-gold --testsuite  # dev + test gold SQL, 8 хуулбар дээр ч
+-python -m pytest -q        # 1 000 гаруй тест; DB-гүй үед 27 нь алгасагдана
++python -m pytest -q        # 1 000 гаруй тест; DB-гүй үед PostgreSQL-ийн 27 тест алгасагдана
+ \end{lstlisting}
