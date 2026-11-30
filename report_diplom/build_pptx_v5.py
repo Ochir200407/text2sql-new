@@ -5,6 +5,7 @@ python build_pptx_v5.py <v4.pptx> <v5.pptx> <studio.png>"""
 import sys
 
 from pptx import Presentation
+from pptx.chart.data import CategoryChartData
 
 src, dst, studio = sys.argv[1], sys.argv[2], sys.argv[3]
 prs = Presentation(src)
@@ -82,6 +83,23 @@ sub(17, "хоёулаа тааруулсан сан дээрх өөдрөг дү
     "(нийт 56.6%, 57.6%).")
 sub(19, "Энэ слайдын тоо тааруулсан fresh сан", "Энэ слайдын тоо хөгжүүлэлтийн fresh сан")
 sub(25, "(77.4%; d7, тааруулсан fresh+test)", "(77.4%; d7, хөгжүүлэлтийн fresh+test)")
+
+# ---- 16, 19: домэйны нэр тайлангийн тольтой ижил (T17c: домэйн хоорондын, эргэн төлөлт, ерөнхий дэвтэр) ----
+sub(16, "олон домэйн холилдсон асуулт", "домэйн хоорондын асуулт")
+sub(19, "GL +22, барагдуулалт +22, холимог +14, төлбөр +14 хувь",
+    "ерөнхий дэвтэр +22, барагдуулалт +22, домэйн хоорондын +14, эргэн төлөлт +14 хувь")
+sub(19, "Хамгийн их ахиц GL ба чиг хандлага, барагдуулалт.", "Хамгийн их ахиц ерөнхий дэвтэр, хандлага ба барагдуулалт.")
+_chart = [sh for sh in prs.slides[18].shapes if sh.has_chart]
+assert len(_chart) == 1, len(_chart)
+_ch = _chart[0].chart
+_rename = {"Холимог": "Домэйн хоорондын", "GL, чиг хандлага": "Ерөнхий дэвтэр", "Төлбөр": "Эргэн төлөлт"}
+_cats = list(_ch.plots[0].categories)
+assert sum(c in _rename for c in _cats) == len(_rename), _cats
+_cd = CategoryChartData()
+_cd.categories = [_rename.get(c, c) for c in _cats]
+for _s in _ch.plots[0].series:
+    _cd.add_series(_s.name, list(_s.values))
+_ch.replace_data(_cd)
 
 # ---- 20: гол тоо = хариулах EX (Хураангуй, Ch6 tab:main-results); «эцсийн» зөвхөн M1s8e_v3f ----
 para(20, "57.6%", "56.9%")
