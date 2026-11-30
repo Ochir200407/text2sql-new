@@ -105,7 +105,7 @@ def test_job_error_without_audit_points_to_terminal_log(monkeypatch):
     runner.run = lambda *a, **kw: (_ for _ in ()).throw(RuntimeError("boom SECRET"))
     c = _client(monkeypatch, runner)
     jid = c.post("/flow/run_job", json={"flow": {}, "question": "Зээлийн тоо"}).json()["job"]
-    for _ in range(100):
+    for _ in range(500):   # ≤10 с: удаан машинд ч job дуусахыг хүлээнэ
         j = c.get(f"/flow/job/{jid}").json()
         if j["error"]:
             break
@@ -278,3 +278,30 @@ def test_demo_answer_drops_model_confidence_text():
     assert out["summary"] == extras["summary"] and out["chart"] == extras["chart"]
     assert extras["confidence"] is not None   # the caller's dict is not mutated
     assert F.demo_extras({"error": "x"}) == {"error": "x"}
+
+
+def test_builder_network_hint_names_demo_command_only_in_demo_mode():
+    """Review #15: the 'cannot reach the server' hint must not send a Kaggle/model-server user to `t2s flow-ui --demo`."""
+    from pathlib import Path
+
+    html = (Path(F.__file__).with_name("static") / "builder.html").read_text(encoding="utf-8")
+    i = html.index("/Failed to fetch|NetworkError/")
+    block = html[i:i + 600]
+    assert "(CAT.server || {}).demo" in block
+    demo_msg = block.index("flow-ui --demo")
+    other = block.index("Kaggle notebook")
+    assert block.index("(CAT.server || {}).demo") < demo_msg < other
+
+
+def test_inspect_prompt_reports_search_label_of_loaded_retriever():
+    """Review #18: inspect_prompt must report the search actually loaded (search_label), not the index meta."""
+    ctx = NS(tables=[], evidence_lines=[], examples=[])
+    pipe = NS(
+        prompt_for=lambda q, variant, item_id, _out: ([{"role": "user", "content": q}], None, ctx, {}, q),
+        question_forms=lambda q, variant, item_id: (q, None),
+        opts=NS(schema_linking=False, describe=False, knowledge_notes=False, glossary=False, values=False, fewshot_k=0),
+        cfg={"knowledge": {"index_dir": "build/index", "semantic_model": "m.yaml", "glossary": "g.yaml"}},
+        retriever=NS(embedder=None, index_meta={"embedding_model": "BAAI/bge-m3"}, index_dir="build/index"),
+        schema_text=lambda c: "", model=NS(notes_mn=[]), col_examples={}, model_name="m", family="f")
+    out = F.inspect_prompt(pipe, {}, "Зээлийн тоо")
+    assert out["search"] == "BM25 (embedding ачаалагдаагүй)"

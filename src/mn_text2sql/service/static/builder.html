@@ -1264,7 +1264,9 @@ async function send() {
     if (CHAT[i].insp && !CHAT[i].insp.error) renderInspect(CHAT[i].insp, CHAT[i].run ? "Сүүлийн асуултаар загварт очсон prompt" : "Одоогийн тохиргоогоор угсарсан (загвар дуудаагүй)");
   } catch (e) { clearRunning(); ty.className = "msg bot err";
     ty.textContent = /Failed to fetch|NetworkError/.test(e.message)
-      ? "Сервертэй холбогдож чадсангүй. Терминалд t2s flow-ui --demo ажиллаж байгаа эсэхийг шалгаад дахин илгээнэ үү."
+      ? ((CAT.server || {}).demo   // демо бол локал команд, бусад үед (Kaggle-ийн загвартай сервер г.м.) ерөнхий зөвлөгөө
+        ? "Сервертэй холбогдож чадсангүй. Терминалд t2s flow-ui --demo ажиллаж байгаа эсэхийг шалгаад дахин илгээнэ үү."
+        : "Сервертэй холбогдож чадсангүй. Сервер (терминал эсвэл Kaggle notebook) ажиллаж байгаа эсэхийг шалгаад дахин илгээнэ үү.")
       : e.message; }
   busy = false; $("#run").disabled = false; $("#q").focus();
 }
