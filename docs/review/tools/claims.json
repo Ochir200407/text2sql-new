@@ -1330,5 +1330,16 @@
    "01 #15",
    "01 #19"
   ]
+ },
+ {
+  "id": "F6a",
+  "task": "F6",
+  "file": "report_diplom/references.bib",
+  "old": "  title     = {{XiYan-SQL: A Novel Multi-Generator Framework For Text-to-SQL}},\n  year      = {2025},",
+  "new": "  title     = {{XiYan-SQL: A Novel Multi-Generator Framework For Text-to-SQL}},\n  year      = {2026},",
+  "ledger": [
+   "04 #26",
+   "final review"
+  ]
  }
 ]

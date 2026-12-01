@@ -1,0 +1,7 @@
+--- a/report_diplom/references.bib
++++ b/report_diplom/references.bib
+@@ -1167,3 +1167,3 @@
+   title     = {{XiYan-SQL: A Novel Multi-Generator Framework For Text-to-SQL}},
+-  year      = {2025},
++  year      = {2026},
+   eprint    = {2507.04701},
