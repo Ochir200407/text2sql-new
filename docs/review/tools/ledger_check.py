@@ -61,13 +61,22 @@ def claim_status(claim: dict, root: Path) -> str:
     return "open" if old_hits > 0 else "pending"
 
 
+def retired_in_text(retired: list[str], text: str) -> list[tuple[int, str]]:
+    """(line number, retired string) for every occurrence, case-insensitively, also when a line break splits it."""
+    low = text.casefold()
+    out = []
+    for s in retired:
+        pat = r"\s+".join(re.escape(w) for w in s.casefold().split())
+        out += [(low.count("\n", 0, m.start()) + 1, s) for m in re.finditer(pat, low)]
+    return sorted(out)
+
+
 def retired_hits(retired: list[str], tex_root: Path) -> list[tuple[str, int, str]]:
-    """(file relative to tex_root, line number, retired string) for every retired string, case-insensitively, in *.tex."""
+    """(file relative to tex_root, line number, retired string) for every retired string in *.tex."""
     out = []
     for path in sorted(Path(tex_root).rglob("*.tex")):
-        for no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            low = line.casefold()
-            out += [(path.relative_to(tex_root).as_posix(), no, s) for s in retired if s.casefold() in low]
+        rel = path.relative_to(tex_root).as_posix()
+        out += [(rel, no, s) for no, s in retired_in_text(retired, path.read_text(encoding="utf-8"))]
     return out
 
 

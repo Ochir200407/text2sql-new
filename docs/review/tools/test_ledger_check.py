@@ -68,6 +68,10 @@ class ClaimStatusTest(unittest.TestCase):
     def test_restyled_claim_fails_when_the_old_text_is_back(self):
         self.assertEqual(self.rst("+1.3 хувь", "ахиц +1.3 хувь байв"), "open")
 
+    def test_retired_wording_split_by_a_line_break_is_still_found(self):
+        text = "эхний мөр\nолон домэйн\nхолилдсон асуулт\n"
+        self.assertEqual(lc.retired_in_text(["олон домэйн холилдсон"], text), [(2, "олон домэйн холилдсон")])
+
     def test_numbers_skip_comments_and_reference_arguments(self):
         self.assertEqual(lc.numbers("H3 \\ref{sec:ch7} 57.6\\% \\cite{li_2023_bird} 5 010 % 99"),
                          ["3", "57.6", "5", "010"])

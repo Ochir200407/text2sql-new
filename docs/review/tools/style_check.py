@@ -132,9 +132,8 @@ def main(argv: list[str] | None = None) -> int:
     for f in files:
         base, new = git_show(a.base, f), (REPO / f).read_text(encoding="utf-8")
         fails, warns = compare(base, new)
-        low = strip_comments(new).casefold()
-        if back := [s for s in retired if s.casefold() in low]:
-            fails.append(f"retired wording back: {back}")
+        if back := lc.retired_in_text(retired, strip_comments(new)):
+            fails.append("retired wording back: " + ", ".join(f"line {n} «{s}»" for n, s in back))
         status = "FAIL" if fails else ("same" if base == new else "ok")
         print(f"== {f}: {status}")
         for x in fails:
