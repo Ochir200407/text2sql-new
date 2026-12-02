@@ -7,8 +7,9 @@ usage:
 1) Claims: every entry of claims.json is a text fix in the report — {"id", "task", "file", "old", "new", "ledger"}.
    "new": "" means the text was deliberately deleted (fixed once old is gone).
    Status: open (old still there, new absent or unknown) · fixed (old gone, new there) · conflict (both, or neither,
-   or file missing) · pending (new unknown and old already gone). With --task, exit 1 unless all of that task's
-   claims are fixed. Without --task, exit 1 only on conflicts in claims whose "new" is known.
+   or file missing) · pending (new unknown and old already gone) · restyled (claim marked "restyled": reworded by
+   the style pass, old gone and every number of "new" still in the file). With --task, exit 1 unless all of that
+   task's claims are fixed or restyled. Without --task, exit 1 only on conflicts in claims whose "new" is known.
 2) Snapshot: recompute.py over results/runs; core counts must equal runs_snapshot.json ("results unchanged").
 Stdlib only; reads only score fields of run outputs (via recompute.py).
 """
@@ -16,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -23,6 +25,17 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 SNAPSHOT_FIELDS = ("split", "config", "stem", "n", "ans_ok", "unans_ok", "amb_ok", "overall_ok")
+
+
+ID_ARGS = re.compile(r"\\(?:label|ref|eqref|autoref|pageref|cref|Cref|cite[a-z]*|includegraphics|input|include|url|href)"
+                     r"\*?(?:\[[^\]]*\])*\{[^}]*\}")
+NUM = re.compile(r"\d+(?:[.,]\d+)*")
+
+
+def numbers(text: str) -> list[str]:
+    """Digit runs of the text, with comments and cross-reference/citation arguments (\\ref{sec:ch7}) left out."""
+    text = re.sub(r"(?<!\\)%.*", "", text)
+    return NUM.findall(ID_ARGS.sub(" ", text))
 
 
 def claim_status(claim: dict, root: Path) -> str:
@@ -41,6 +54,9 @@ def claim_status(claim: dict, root: Path) -> str:
             return "open"
         if old_hits <= 0 and new_hits > 0:
             return "fixed"
+        if claim.get("restyled") and old_hits <= 0 and new_hits == 0:
+            # reworded by the style pass: the wrong text stays gone and every number of the fix is still in the file
+            return "restyled" if set(numbers(new)) <= set(numbers(text)) else "conflict"
         return "conflict"
     return "open" if old_hits > 0 else "pending"
 
@@ -100,7 +116,7 @@ def main(argv: list[str] | None = None) -> int:
         counts[st] = counts.get(st, 0) + 1
         if a.task is None or c["task"] == a.task:
             print(f"{c['id']:7s} {st:8s} {c['task']} {c['file']}")
-        if a.task and c["task"] == a.task and st != "fixed":
+        if a.task and c["task"] == a.task and st not in ("fixed", "restyled"):
             rc = 1
         if a.task is None and st == "conflict" and c.get("new"):
             rc = 1

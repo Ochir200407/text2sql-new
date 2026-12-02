@@ -54,6 +54,24 @@ class ClaimStatusTest(unittest.TestCase):
         self.assertEqual(lc.claim_status({"id": "x", "task": "T03", "file": "nope.tex", "old": "a", "new": "b"},
                                          self.root), "conflict")
 
+    def rst(self, old, new):
+        c = {"id": "x", "task": "T03", "file": "a.tex", "old": old, "new": new, "restyled": "S1"}
+        return lc.claim_status(c, self.root)
+
+    def test_restyled_claim_passes_when_its_numbers_survive_the_rewording(self):
+        # file holds 30, 10.0, 26, 1.3: the reworded fix "+1.3 хувийн ахиц" is gone but its number is there
+        self.assertEqual(self.rst("+1.4 хувь", "ахиц +1.3 хувь байв"), "restyled")
+
+    def test_restyled_claim_fails_when_a_number_of_the_fix_is_lost(self):
+        self.assertEqual(self.rst("+1.4 хувь", "ахиц +1.7 хувь байв"), "conflict")
+
+    def test_restyled_claim_fails_when_the_old_text_is_back(self):
+        self.assertEqual(self.rst("+1.3 хувь", "ахиц +1.3 хувь байв"), "open")
+
+    def test_numbers_skip_comments_and_reference_arguments(self):
+        self.assertEqual(lc.numbers("H3 \\ref{sec:ch7} 57.6\\% \\cite{li_2023_bird} 5 010 % 99"),
+                         ["3", "57.6", "5", "010"])
+
 
 class SnapshotTest(unittest.TestCase):
     ROWS = [{"split": "dev", "config": "M1a", "stem": "s", "n": 300, "ans_ok": 127, "unans_ok": 17,
