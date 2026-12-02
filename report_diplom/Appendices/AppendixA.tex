@@ -50,8 +50,8 @@ STAGE=d8        bash scripts/server/run_plan_l4.sh   # d8 QLoRA, M1s8e (+ _v3f),
 STAGE=web       bash scripts/server/run_plan_l4.sh   # Studio + загвар + tunnel
 \end{lstlisting}
 
-\textbf{Эцсийн дүнгийн гарал үүсэл.} Run бүрийн meta нь git commit бус кодын мод (\tsql{tree\_sha1}) ба багцын
-(\tsql{code\_digest}) hash-ийг бичдэг; эцсийн дүнг Kaggle notebook-ийн хувилбартай дараах байдлаар холбоно
+\textbf{Эцсийн дүнгийн гарал үүсэл.} Ажиллуулалт бүрийн meta файл git commit-ийг бус кодын мод (\tsql{tree\_sha1}) ба
+багцын (\tsql{code\_digest}) hash-ийг бичдэг. Эцсийн дүнг Kaggle notebook-ийн хувилбартай дараах байдлаар холбоно
 (\tsql{results/runs/*/*/*.meta.json}, \tsql{docs/WORKLOG.md}).
 
 \noindent\begin{tabularx}{\textwidth}{lllX}
