@@ -251,3 +251,34 @@ ts_rewrite(tsquery,tsquery,tsquery), repeat, generate_series. Эдгээрийг
 Иймд эдгээр бүрэлдэхүүнийг нууцаас өөр эмзэг байдлаар шалгаагүй; «өөр олдворгүй» гэдэг нь цэвэр гэсэн үг биш.
 Ажлын модыг цэвэрлэсний дараа `/claude-security`-ээр ижил хоёр хавтсыг дахин скан хийхийг санал болгоно. Энэ тайлангийн
 §5.6-ийн код ↔ мэдэгдлийн гар шалгалт (дээрх хэсэг) нь хэсэгчлэн нөхнө.
+
+## Claude Security дахин скан (2026-11-30)
+
+**Тайлан:** `CLAUDE-SECURITY-20261130-031025/CLAUDE-SECURITY-RESULTS.md` (мөн `.jsonl`, `.sarif`). Хавтас нь gitignored тул
+commit-д орохгүй; иймд олдворуудын жагсаалтыг энд хадгална. Дугаар (F1–F11) нь тэр тайлангийнх, тайлангийн
+засваруудын F1–F6-тай холбоогүй.
+**Хамрах хүрээ:** өмнөхтэй ижил (`src/mn_text2sql/security`, `src/mn_text2sql/service`, 13 файл), `medium` хүчин
+чармайлт, commit `879d328` (ажлын мод бохир — тиймээс засварын санал гаргаагүй).
+**Бүрэн байдал:** 27 судлаачаас 27 нь буцсан. 13 файлаас 11-ийг бүрэн уншсан, 2 нь хүрээгүй гэж тэмдэглэгдсэн.
+**Баталгаажуулалт:** `verified`, 2 удаа (эхнийх нь usage limit-д зогссон, хоёр дахь нь 27 нэр дэвшигчийг бүгдийг шүүсэн).
+Олдвор бүрийг кодыг уншиж гаргасан, ажиллуулж нотлоогүй.
+
+**Олдвор: 11 (CRITICAL 0, HIGH 0, MEDIUM 4, LOW 7)**
+
+| # | Түвшин | Байршил | Товч |
+|---|---|---|---|
+| F1 | MEDIUM | `security/sql_guard.py:127` `SqlGuard.check` (CWE-863) | Асуулгын аль нэг хэсэгт тодорхойлсон CTE нэр нь ижил нэртэй бүх тодотголгүй хүснэгтийг зөвшөөрөгдсөн жагсаалтаас чөлөөлдөг тул `pg_catalog`-ийн relation уншигдана |
+| F2 | MEDIUM | `service/auth.py:228` `WorkSlots.try_acquire` (CWE-770) | `T2S_WEB_KEY`-тэй нэг хэрэглэгч бүх slot-ыг (анхдагч 4) эзэлж, бусад хэрэглэгчид 429 авна |
+| F3 | MEDIUM | `security/sql_guard.py:163` `_forbidden_function` (CWE-770) | Функцийн хар жагсаалт `repeat`, `lpad`/`rpad`, `string_agg`-ийг зөвшөөрдөг; `/analyst/rerun`-аар PostgreSQL ба вэб процесст олон GB санах ой шаардуулж болно |
+| F4 | MEDIUM | `service/analyst.py:1142` (CWE-400) | Хязгааргүй `/analyst/rerun` нь guard татгалзсан SQL-ийг audit log-д хүсэлт тутам ~48 KB бичнэ; өдрийн цэвэрлэгээ файлыг бүхэлд нь санах ойд ачаална |
+| F5 | LOW | `config/default.yaml:20` `db.bot_password` (CWE-798) | `t2s_bot` role-ийн нууц үг нь repo-д бичигдсэн анхдагч утга; `ENV_OVERRIDES`-д солих хувьсагч байхгүй |
+| F6 | LOW | `service/api.py:121` `_user_hash` (CWE-760) | `T2S_USER_PEPPER` тохируулаагүй бол нийтэд ил анхдагч pepper (11-26-ны скангийн цорын ганц олдвортой ижил байршил) |
+| F7 | LOW | `service/flow.py:859` `FlowRunner._run` (CWE-401) | Орчуулгатай `/flow/run_job` бүр cache-тэй Pipeline-ий translations dict-д байнгын бичлэг нэмнэ |
+| F8 | LOW | `service/analyst.py:613` `FeedbackStore.vote` (CWE-770) | `/analyst/feedback` нь хурд, хэмжээний хязгааргүйгээр `studio_votes.jsonl`-д бичнэ |
+| F9 | LOW | `service/auth.py:189` `admin_ok` (CWE-598) | Админ түлхүүрийг URL query-гээр авдаг тул access log, browser history-д үлдэнэ |
+| F10 | LOW | `service/analyst.py:1082` `_admin_ok` (CWE-598) | Analyst-ийн админ endpoint `?admin=`-аар түлхүүр авдаг, баримт бичиг ч ингэж заадаг |
+| F11 | LOW | `service/auth.py:176` `check_key` (CWE-352) | Түлхүүргүй localhost горим DNS rebinding-ийг хаадаг ч Origin/Sec-Fetch-Site шалгадаггүй тул cross-site хүсэлтийг хаахгүй |
+
+**Шийдвэр:** кодыг хамгаалалтаас өмнө засаагүй. Guard-ийг өөрчилбөл тайланд орсон run-уудыг гаргасан кодоос зөрнө.
+Оронд нь F1–F5-ийг тайлангийн 5-р бүлгийн хязгаарлалтад бичсэн (commit `c8f6954`). Засварыг хамгаалалтын дараа цэвэр
+модоор дахин скан хийж авна (`TASKS.md` → Someday). Дээрх «⚠ Скан бүрэн биш» тэмдэглэл энэ дахин сканаар хаагдсан.
