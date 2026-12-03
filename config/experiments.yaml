@@ -102,6 +102,7 @@ runs:
   M1s8: {base: M1s7, adapter: d8, desc: "M1s7-тэй ижил prompt, d8 adapter (d7 + хүнд/cross/KPI, MADLAD орчуулгатай sample prompt)", group: D}
   M1s8e: {base: M1s8, repair_rounds: 2, repair_on_empty: true, candidates: 8, sampling: true, desc: "M1s8 + засвар (2) + 8 нэр дэвшигчийн санал хураалт (M1s7e-тэй ижил)", group: D}
   M2s8e: {base: M1s8e, translation_cache: m2_madlad_improved, desc: "M1s8e-тэй ижил (d8, 8 хувилбар, засвар 2), орчуулга MADLAD M2 (MT v3; docs/MT_M2_PLAN.md)", group: D}
+  S1s8e: {base: M1s8e, adapter: null, models: [sqrl-9b], desc: "Харьцуулах загвар (2026-12-03): M1s8e-ийн дамжлага (MADLAD M1 орчуулга, 8 хувилбар, засвар 2; дараа нь _v3f) — зөвхөн загварыг sqrl-9b (Qwen3.5-9B суурьтай), adapter-гүй", group: D}
   M1s7e: {base: M1s7, repair_rounds: 2, repair_on_empty: true, candidates: 8, sampling: true, desc: "M1s7 + засвар (2) + 8 нэр дэвшигчийн санал хураалт (E2/M1e2-той ижил)", group: D}
   M1a5: {base: M1a, adapter: d5, desc: "M1a (бүтэн схем) + d5 adapter — чуулгын гишүүн", group: D}
   M1rr5: {base: M1rr, adapter: d5, desc: "M1rr (бүтэн схем, reranker) + d5 adapter — чуулгын гишүүн", group: D}
