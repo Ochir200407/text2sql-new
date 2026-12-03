@@ -198,7 +198,8 @@ def _n_done(split: str, tag: str) -> int:
 
 
 @app.function(gpu=GPU, volumes={VOL: work, HF: hf_cache}, timeout=8 * 3600, cpu=8, memory=65536, max_containers=1)
-def run_cmp(splits: str = "test", limit: int = 0, tag: str = "", minutes: int = 45, workers: int = 16) -> None:
+def run_cmp(splits: str = "test", limit: int = 0, tag: str = "", minutes: int = 45, workers: int = 16,
+            passes: int = 3) -> None:
     t0 = time.time()
     deadline = t0 + minutes * 60
     os.chdir(ROOT)
@@ -236,16 +237,28 @@ def run_cmp(splits: str = "test", limit: int = 0, tag: str = "", minutes: int = 
                 print(f"[cmp] {s}: хугацаа дууссан — дараагийн ажиллуулалтаар үргэлжилнэ", flush=True)
                 break
             _prepare_translations(s)
-            n0, ts = _n_done(s, tag), time.time()
-            print(f"[cmp] {s}: эхэлсэн (өмнө {n0} асуулт дууссан; үлдсэн {rem} мин)", flush=True)
-            rc = _sh(f"timeout {rem}m python -m mn_text2sql eval --run {RUN} --model {MODEL} --split {s} --variants mn "
-                     f"--workers {workers} {VARS}{extra}", check=False)
-            n1 = _n_done(s, tag)
-            dt = time.time() - ts
-            rate = f"{dt / (n1 - n0):.1f} с/асуулт (wall)" if n1 > n0 else "—"
-            print(f"[cmp] {s}: exit {rc}, {n1} асуулт дууссан (+{n1 - n0}), {dt / 60:.1f} мин, {rate}", flush=True)
-            work.commit()
             n_all = limit or len(_ids(s))
+            # Дэд бүтцийн алдаатай асуултыг (vLLM 400 г.м.) runner бичдэггүй — дараагийн eval дахин асууна; 3 дахь
+            # session-ий дараа error_stage=infra (буруу) гэж бичнэ (runner L3, max_infra_attempts; Arctic-тэй ижил журам).
+            # Тиймээс дутуу бол нэг контейнерт `passes` хүртэл eval давтана.
+            rc = 0
+            for p in range(passes):
+                rem = int((deadline - time.time()) / 60) - 3
+                if rem < 5:
+                    rc = 124
+                    break
+                n0, ts = _n_done(s, tag), time.time()
+                print(f"[cmp] {s}: eval {p + 1}/{passes} (өмнө {n0}/{n_all}; үлдсэн {rem} мин)", flush=True)
+                rc = _sh(f"timeout {rem}m python -m mn_text2sql eval --run {RUN} --model {MODEL} --split {s} "
+                         f"--variants mn --workers {workers} {VARS}{extra}", check=False)
+                n1 = _n_done(s, tag)
+                dt = time.time() - ts
+                rate = f"{dt / (n1 - n0):.1f} с/асуулт (wall)" if n1 > n0 else "—"
+                print(f"[cmp] {s}: exit {rc}, {n1} асуулт дууссан (+{n1 - n0}), {dt / 60:.1f} мин, {rate}", flush=True)
+                work.commit()
+                if rc != 0 or n1 >= n_all:
+                    break
+            n1 = _n_done(s, tag)
             if rc == 0 and n1 >= n_all:
                 tagopt = f" --tag {tag}" if tag else ""
                 _sh(f"python -m mn_text2sql reselect --from {RUN} --to {RUN}_v3f --split {s}{tagopt} "
@@ -262,9 +275,9 @@ def run_cmp(splits: str = "test", limit: int = 0, tag: str = "", minutes: int = 
 
 
 @app.local_entrypoint()
-def main(splits: str = "test", limit: int = 0, tag: str = "", minutes: int = 45, workers: int = 16):
+def main(splits: str = "test", limit: int = 0, tag: str = "", minutes: int = 45, workers: int = 16, passes: int = 3):
     for s in splits.split():
         if s not in ("test", "fresh", "fresh2", "fresh3"):
             raise SystemExit(f"{s}: зөвхөн test, fresh, fresh2, fresh3 (fresh4 нь V56-д)")
     print(f"[cmp] {RUN} × {MODEL} ({GPU}): {splits}, limit {limit or '—'}, tag {tag or '—'}, ≤ {minutes} мин", flush=True)
-    run_cmp.remote(splits=splits, limit=limit, tag=tag, minutes=minutes, workers=workers)
+    run_cmp.remote(splits=splits, limit=limit, tag=tag, minutes=minutes, workers=workers, passes=passes)
