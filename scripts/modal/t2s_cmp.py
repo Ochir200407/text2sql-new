@@ -68,8 +68,15 @@ image = (   # t2s_web.py / t2s_modal.py-ийн суурь image-тэй ижил 
     .pip_install_from_requirements(str(REPO / "requirements-gpu.txt"))
     .env(ENV)
 )
-for _d in CODE_DIRS:
-    image = image.add_local_dir(str(REPO / _d), remote_path=f"{ROOT}/{_d}", ignore=SKIP)
+# CMP_CODE_TGZ=1 (шинэ workspace, 2026-12-03): кодын олон жижиг файлыг удаан uplink-ээр image-д илгээхэд deploy 25 мин
+# heartbeat-гүй гацсан → кодыг нэг архив болгон volume-д (`/cmp_in/code.tgz`, `modal volume put`) илгээж, контейнер
+# эхлэхэд задална. Утгыг image-ийн env-д бичдэг тул контейнер доторх import ч ижил салбараар явна.
+CODE_TGZ = os.environ.get("CMP_CODE_TGZ") == "1"
+if CODE_TGZ:
+    image = image.env({"CMP_CODE_TGZ": "1"})
+else:
+    for _d in CODE_DIRS:
+        image = image.add_local_dir(str(REPO / _d), remote_path=f"{ROOT}/{_d}", ignore=SKIP)
 for _f in ("requirements.txt", "requirements-gpu.txt"):
     image = image.add_local_file(str(REPO / _f), remote_path=f"{ROOT}/{_f}")
 # Битүүмжилсэн сан, орчуулгын кэш ба M1s8e-ийн индексийг image-д БИШ, volume-д урьдчилан илгээнэ (`modal volume put`,
@@ -202,6 +209,10 @@ def run_cmp(splits: str = "test", limit: int = 0, tag: str = "", minutes: int = 
             passes: int = 3) -> None:
     t0 = time.time()
     deadline = t0 + minutes * 60
+    if CODE_TGZ and not (Path(ROOT) / "src").exists():
+        Path(ROOT).mkdir(parents=True, exist_ok=True)
+        subprocess.run(["tar", "xzf", f"{IN}/code.tgz", "-C", ROOT], check=True)
+        print(f"[cmp] код {IN}/code.tgz-ээс задлав", flush=True)
     os.chdir(ROOT)
     os.environ[f"T2S_VLLM_ARGS__{MODEL.replace('-', '_').replace('.', '_')}"] = VLLM_ARGS
     _link_persistent()
