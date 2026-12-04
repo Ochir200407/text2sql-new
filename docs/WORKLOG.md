@@ -2013,3 +2013,41 @@ Kaggle: notebook `notebookd733e76fad` (Version 6 = scriptVersionId 359166785, Ve
   (madlad_m1) дээр байсан → d7/d8 adapter аль ч input-д байгаагүй. Засвар (кодгүй): t2s-v8-output-ийг **v6**-д pin
   (adapters_out/d7 + d8, d8_train, t2s_results). M2-ийн кэш (900 мөр) кодын багцад байгаа тул madlad adapter хэрэггүй.
 - **V55** «V55 d8 M2s8e fresh+test (v8-output v6)» эхлэв (код up25 хэвээр).
+
+## 2026-11-26 — V55 дүн: M2s8e_v3f fresh 257/400, test 173/200 = 430/600 → D2 биелсэн
+- **V55** амжилттай (8 ц 38 мин, T4×2; 11-25 13:10 UTC дууссан). `t2s_results.zip` (41.9 MB)-ийг татаж задлав (scratchpad `v55dl`;
+  `results/`, `build/`-ийг репогийн gitignore-той хавтсуудад хуулав). Тооцоо: scratchpad `tools/d2_compare.ps1` (зөвхөн нэгтгэсэн
+  тоо; энэ компьютерт Python алга тул PowerShell).
+
+| Тохиргоо | fresh 400 (хариулах / боломжгүй / хоёрдмол) | test 200 | Нийт 600 |
+|---|---|---|---|
+| M1s8e (түүхий, V50) | 207 (183 / 7 / 17) | 129 (110 / 5 / 14) | 336 |
+| M2s8e (түүхий, V55) | 204 (180 / 7 / 17) | 134 (116 / 5 / 13) | 338 |
+| M1s8e_v3f | 262 (189 / 34 / 39) | 163 (116 / 24 / 23) | 425 (70.8%) |
+| **M2s8e_v3f** | 257 (186 / 32 / 39) | 173 (126 / 24 / 23) | **430 (71.7%)** |
+
+- McNemar exact, M1s8e_v3f → M2s8e_v3f: нийт 600 **+33/−28, p = 0.61**; fresh +22/−27 (p = 0.57); test +11/−1 (p = 0.0063);
+  хариулах 455: +32/−25 (p = 0.43). Түүхий M1s8e → M2s8e: +29/−27 (p = 0.89). fresh-ийн боломжгүй 34 → 32 (rules v3 нь англи
+  орчуулгыг ашигладаг).
+- **D2 (≥ 425) биелсэн → fresh4-ийн гол тохиргоо M2s8e_v3f.** Тайлбар: ялгаа статистикаар батлагдаагүй, ахиц бүхэлдээ test-ээс,
+  fresh-д бага зэрэг буурсан; v3-ийн үзэгдлийг эдгээр сангаас гаргасан тул өөдрөг. Батлах хэмжилт нь зөвхөн fresh4.
+- Анхаарах: M1s8e (V50) ба M2s8e (V55)-ийн `code_digest` өөр (b6901cc5520f ↔ f83ecb073c82; M2/fresh4-ийн код нэмэгдсэн). Загвар
+  (served d8), prompt (omnisql:49ff32b1b6), DB (bb77ad6a41), eval set (6ed36dc13629) ижил. fresh4-т хоёр сесс нэг кодын багцаар
+  явна (MT_M2_PLAN §6).
+- Дараагийн алхам: fresh4 — эхлээд `kaggle_overrides_f4final_m2.env` (M2s8e), дараа нь `f4final_m1.env` (M1s8e), тус бүр нэг удаа.
+
+## 2026-11-26 — V56: fresh4-ийн нэг удаагийн хэмжилт №1 (M2s8e, гол тохиргоо) эхлэв
+- Кодын багц: Kaggle-ийн t2s-code-d6 v19 (= up25, V55-ын код)-ийг татаж, **зөвхөн** `config/kaggle_overrides.env`-ийг
+  `kaggle_overrides_f4final_m2.env` болгож солив (+ `f4final_m1/m2.env` файлуудыг нэмэв) → **t2s-code-d6 v20** (604 файл, 9.06 MB;
+  scratchpad `up26_out/t2s_code.zip`). Багцын бусад файл репотой ижил (мөрийн төгсгөлөөс бусад; `docs/WORKLOG.md`, `MT_M2_PLAN.md`-ийн
+  өнөөдрийн бичлэг ороогүй); `evalset/fresh4.jsonl` sha256 09443c943f175885; `code_digest` override файлаас хамаарахгүй.
+- Input-ийн асуудал: notebook-ийн өөрийн Output input автоматаар V55 болсон (adapters_out/d7 + d8, gold, t2s_results.zip) —
+  `mt/madlad_m2` (V53-ын гаралт) аль ч input-д байгаагүй; notebook-ийн гаралтыг хуучин хувилбарт нь pin хийх боломж UI-д алга.
+  Шийдэл (эзэмшигчийн зөвшөөрлөөр): V53-ын гаралтаас **t2s-v8-output v7** (mt/ 396.7 MB + t2s_results.zip) үүсгэж input-ийг
+  v6 → v7 болгов. d7/d8 adapter нь одоо notebook-ийн өөрийн Output (V55)-оос ирнэ (run_plan SHA256-аар шалгана). v6 түүхэнд хэвээр.
+- **V56** «V56 f4final M2s8e fresh4 (v8-out v7)» — Save & Run All, GPU T4×2, 2026-11-26 эхлэв (STAGE=d8, D8_RUN=M2s8e, D8_MT=m2,
+  D8_EVAL_ONLY=1, F4_FINAL=1, D8_SPLITS=fresh4, D8_BUDGET_MIN=480). Дараа нь `f4final_m1.env`-ээр M1s8e (V57).
+- V56 эхний шалгалтууд давсан (07:30 UTC, ~16 мин): override зөв уншигдсан (F4_FINAL=1, D8_SPLITS=fresh4, M2s8e/m2), d7 adapter
+  SHA256 c1574aff…bbca03e8 таарсан, d8 adapter-ийн SHA шалгалт зогсоогүй, d7/d8 нь notebook-ийн өөрийн Output-оос, `madlad_m2` нь
+  t2s-v8-output v7-оос олдож fresh4-ийн 304 асуултыг M2-оор орчуулж эхэлсэн. Хувилбар: torch 2.13.0, transformers 5.19.0, peft 0.21.2,
+  vllm 0.32.0 (V53/V55-тай ижил түгжээ).
