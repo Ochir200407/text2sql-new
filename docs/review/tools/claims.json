@@ -840,7 +840,7 @@
   "task": "T13b",
   "file": "report_diplom/Chapters/Ch6_Results.tex",
   "old": "Системийн кодыг LLM кодын туслахын (Claude Code) тусламжтайгаар",
-  "new": "энэ тайлан ба илтгэлийн слайдын ноорогийг LLM кодын туслахаар (Claude Code)",
+  "new": "тайлангийн ноорогт LLM кодын туслах (Claude Code) ашиглаж",
   "ledger": [
    "09 F1"
   ]
