@@ -97,6 +97,52 @@ def test_inspect_error_is_generic_with_request_id(monkeypatch, caplog):
     assert r2.status_code == 500 and "SECRET" not in r2.json()["detail"]
 
 
+def test_job_error_without_audit_points_to_terminal_log(monkeypatch):
+    """07 P2-6: the local builder has no audit log, so the job error must not send the user to one."""
+    import time
+
+    runner = InspRunner()
+    runner.run = lambda *a, **kw: (_ for _ in ()).throw(RuntimeError("boom SECRET"))
+    c = _client(monkeypatch, runner)
+    jid = c.post("/flow/run_job", json={"flow": {}, "question": "Зээлийн тоо"}).json()["job"]
+    for _ in range(500):   # ≤10 с: удаан машинд ч job дуусахыг хүлээнэ
+        j = c.get(f"/flow/job/{jid}").json()
+        if j["error"]:
+            break
+        time.sleep(0.02)
+    assert "request id" in j["error"] and "SECRET" not in j["error"]
+    assert "audit log" not in j["error"] and "терминал" in j["error"]
+
+
+def test_inspect_prompt_labels_bm25_when_embedder_missing():
+    """07 P2-9: an index built with an embedding model but loaded without it must not be labelled as embedding search."""
+    rtv = NS(embedder=None, meta={"embedding_model": "BAAI/bge-m3"})
+    assert F.search_label(rtv, rtv.meta) == "BM25 (embedding ачаалагдаагүй)"
+    rtv_emb = NS(embedder=object(), meta={"embedding_model": "BAAI/bge-m3"})
+    assert F.search_label(rtv_emb, rtv_emb.meta) == "BM25 + embedding (BAAI/bge-m3)"
+    assert F.search_label(NS(embedder=None), {}) == "BM25 (embedding-гүй)"
+    assert F.search_label(None, {}) == "RAG алга (индекс ачаалагдаагүй)"
+
+
+def test_flow_ui_demo_allows_bm25_fallback(monkeypatch):
+    """07 P1-1: the demo must run on a machine without sentence-transformers; an owner-set value is kept."""
+    import os
+
+    import uvicorn
+
+    from mn_text2sql import cli
+
+    monkeypatch.setattr(uvicorn, "run", lambda *a, **kw: None)
+    monkeypatch.setattr(F, "create_builder_app", lambda demo=False: object())
+    monkeypatch.setenv("T2S_ALLOW_BM25_FALLBACK", "")
+    monkeypatch.delenv("T2S_ALLOW_BM25_FALLBACK")
+    assert cli.main(["flow-ui", "--demo", "--port", "8099"]) == 0
+    assert os.environ.get("T2S_ALLOW_BM25_FALLBACK") == "1"
+    monkeypatch.setenv("T2S_ALLOW_BM25_FALLBACK", "0")
+    assert cli.main(["flow-ui", "--demo", "--port", "8099"]) == 0
+    assert os.environ["T2S_ALLOW_BM25_FALLBACK"] == "0"
+
+
 def test_inspect_compile_errors_stay_400(monkeypatch):
     c = _client(monkeypatch, InspRunner())
     monkeypatch.setattr(F, "compile_flow", lambda flow, base=None: (_ for _ in ()).throw(ValueError("fewshot_k: буруу")))
@@ -219,3 +265,50 @@ def test_too_large_result_explained():
     x = A.build_extras(ans, cache=None, verified=False)
     assert any(n["kind"] == "size" for n in x["notices"])
     assert "хэт том" in x["confidence"]["reason"]
+
+
+def test_demo_answer_drops_model_confidence_text():
+    """Review #16: a demo answer copies an example's SQL, so the "one SQL candidate was generated" confidence text
+    contradicts the demo banner; the demo drops the confidence block and keeps the rest of the analyst extras."""
+    extras = {"confidence": {"level": "unknown", "label": "тодорхойгүй",
+                             "reason": "Нэг л SQL хувилбар үүсгэсэн тул санал нийлэлтээр итгэл хэмжээгүй."},
+              "summary": {"text": "Нийт 8 мөр."}, "chart": {"type": "bar"}}
+    out = F.demo_extras(extras)
+    assert out["confidence"] is None
+    assert out["summary"] == extras["summary"] and out["chart"] == extras["chart"]
+    assert extras["confidence"] is not None   # the caller's dict is not mutated
+    assert F.demo_extras({"error": "x"}) == {"error": "x"}
+
+
+def test_builder_network_hint_names_demo_command_only_in_demo_mode():
+    """Review #15: the 'cannot reach the server' hint must not send a Kaggle/model-server user to `t2s flow-ui --demo`."""
+    from pathlib import Path
+
+    html = (Path(F.__file__).with_name("static") / "builder.html").read_text(encoding="utf-8")
+    i = html.index("/Failed to fetch|NetworkError/")
+    block = html[i:i + 600]
+    assert "(CAT.server || {}).demo" in block
+    demo_msg = block.index("flow-ui --demo")
+    other = block.index("Kaggle notebook")
+    assert block.index("(CAT.server || {}).demo") < demo_msg < other
+
+
+def test_inspect_prompt_reports_search_label_of_loaded_retriever():
+    """Review #18: inspect_prompt must report the search actually loaded (search_label), not the index meta."""
+    ctx = NS(tables=[], evidence_lines=[], examples=[])
+    pipe = NS(
+        prompt_for=lambda q, variant, item_id, _out: ([{"role": "user", "content": q}], None, ctx, {}, q),
+        question_forms=lambda q, variant, item_id: (q, None),
+        opts=NS(schema_linking=False, describe=False, knowledge_notes=False, glossary=False, values=False, fewshot_k=0),
+        cfg={"knowledge": {"index_dir": "build/index", "semantic_model": "m.yaml", "glossary": "g.yaml"}},
+        retriever=NS(embedder=None, index_meta={"embedding_model": "BAAI/bge-m3"}, index_dir="build/index"),
+        schema_text=lambda c: "", model=NS(notes_mn=[]), col_examples={}, model_name="m", family="f")
+    out = F.inspect_prompt(pipe, {}, "Зээлийн тоо")
+    assert out["search"] == "BM25 (embedding ачаалагдаагүй)"
+
+
+def test_preset_titles_do_not_call_old_configs_current_or_best():
+    """07 P2-11: I3t2/I3tr are October configs; the final system is the M1 family, so titles must not say 'current'/'best'."""
+    titles = {p["id"]: p["title"] for p in F.PRESETS}
+    assert titles["I3t2"] == "I3t2 (10-р сарын систем)"
+    assert titles["I3tr"] == "I3tr — дүрэмтэй (test 45.0%)"

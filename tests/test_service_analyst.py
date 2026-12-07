@@ -5,7 +5,8 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from mn_text2sql.service import analyst as A
+pytest.importorskip("pydantic")   # [service] extra-гүй орчинд цуглуулга тасрахгүй
+from mn_text2sql.service import analyst as A  # noqa: E402
 
 LABELS = {"loans": ("Зээл", {"amount": "Олгосон дүн", "branch_id": "Салбарын код", "status": "Төлөв",
                              "disbursed_date": "Олгосон огноо"}),

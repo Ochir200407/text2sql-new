@@ -129,8 +129,8 @@ NODES: list[dict] = [
 BY_TYPE = {n["type"]: n for n in NODES}
 # Builder нээгдэхэд ачаалах одоогийн систем (эхнийх нь анхдагч; docs/WORKLOG.md 6.13–6.14)
 PRESETS = [
-    {"id": "I3t2", "title": "Одоогийн систем (I3t2)", "desc": "T2 орчуулга → RAG (жишээний сан + dev) → Arctic D2"},
-    {"id": "I3tr", "title": "Test-ийн шилдэг (I3tr, 45%)", "desc": "I3t + E4-ийн дүрэм"},
+    {"id": "I3t2", "title": "I3t2 (10-р сарын систем)", "desc": "T2 орчуулга → RAG (жишээний сан + dev) → Arctic D2"},
+    {"id": "I3tr", "title": "I3tr — дүрэмтэй (test 45.0%)", "desc": "I3t + E4-ийн дүрэм"},
     {"id": "K1", "title": "Agent (K1)", "desc": "I3t2 + tool шалгалт + critic, ≤2 засвар"},
     {"id": "WEB", "title": "Вэб үйлчилгээ (WEB)", "desc": "I3t + schema linking, 1 хувилбар (T4)"},
 ]
@@ -590,6 +590,25 @@ def _src(name: str, path, used: bool, detail: str) -> dict:
     return {"name": name, "path": _rel(path), "used": bool(used), "detail": detail}
 
 
+def search_label(rtv, meta: dict) -> str:
+    """Prompt·RAG самбарын хайлтын шошго — индексийн meta биш, бодитоор ачаалагдсан embedder-ээр (BM25 fallback үед)."""
+    if rtv is None:
+        return "RAG алга (индекс ачаалагдаагүй)"
+    if not meta.get("embedding_model"):
+        return "BM25 (embedding-гүй)"
+    if getattr(rtv, "embedder", None) is None:
+        return "BM25 (embedding ачаалагдаагүй)"
+    return "BM25 + embedding (" + str(meta["embedding_model"]) + ")"
+
+
+def demo_extras(extras: dict) -> dict:
+    """Демо хариу жишээний SQL-ийг авдаг (загвар SQL бичээгүй) тул «Нэг л SQL хувилбар үүсгэсэн» итгэлийн тайлбар
+    демогийн анхааруулгатай зөрчилдөнө: итгэлийн хэсгийг хасаж, бусад нэмэлтийг (хураангуй, график г.м.) үлдээнэ."""
+    if not isinstance(extras, dict) or "confidence" not in extras:
+        return extras
+    return {**extras, "confidence": None}
+
+
 def inspect_prompt(pipe, spec: dict, question: str, item_id: str | None = None) -> dict:
     """Загварт очих prompt-ыг ask()-тай ЯГ ижил замаар (Pipeline.prompt_for) угсарч, RAG-ийн татсан мэдлэг, эх
     сурвалж, токены задаргааг буцаана. LLM ба DB дуудахгүй (planner-ийн төлөвлөгөө, agent-ийн засвар орохгүй)."""
@@ -643,8 +662,7 @@ def inspect_prompt(pipe, spec: dict, question: str, item_id: str | None = None) 
         _src("Баганын жишээ утга (DDL-д)", f"{idx}/column_examples.json", bool(pipe.col_examples),
              f"{len(pipe.col_examples)} багана" if pipe.col_examples else "индекс алга"),
     ]
-    search = ("BM25 + embedding (" + str(meta["embedding_model"]) + ")" if meta.get("embedding_model")
-              else "BM25 (embedding-гүй)" if rtv is not None else "RAG алга (индекс ачаалагдаагүй)")
+    search = search_label(rtv, meta)
     return {"question": {"original": question, "cyrillic": ret.question_cyr if ret is not None else None,
                          "retrieval": q_ret, "shown": shown, "translated": shown != question},
             "rag": rag, "evidence": list(ctx.evidence_lines or []), "sources": sources,
@@ -859,9 +877,12 @@ class FlowRunner(_PipeCache):
             log.exception("flow: prompt-ын харагдацыг угсарч чадсангүй")   # L5: дэлгэрэнгүй нь серверийн лог-д
             insp = {"error": f"Prompt-ын харагдацыг угсарч чадсангүй ({type(e).__name__}) — дэлгэрэнгүйг серверийн лог-д"}
         from .analyst import build_extras   # шинжээчийн нэмэлт (SQL тайлбар, итгэл, график, экспорт) — LLM-гүй
+        extras = build_extras(ans, cfg=self.cfg, model=getattr(pipe, "model", None), question=question)
+        if getattr(self, "label", None):   # демо (demo_runner): SQL-ийг загвар бичээгүй
+            extras = demo_extras(extras)
         return {"steps": trace(ans, spec, tr), "warnings": res["warnings"], "timings": ans.timings,
                 "latency_ms": latency, "status": ans.status, "inspect": insp, "_audit": audit_rec,
-                "analyst": build_extras(ans, cfg=self.cfg, model=getattr(pipe, "model", None), question=question)}
+                "analyst": extras}
 
     def inspect(self, flow: dict, question: str, base_id: str | None = None, translation: str | None = None) -> dict:
         res = compile_flow(flow, base_id)
@@ -1059,8 +1080,9 @@ def make_router(runner: FlowRunner | None = None, check_key=None, audit=None, *,
                     log.exception("flow job %s амжилтгүй", rec["request_id"])
                     # S6/L5: аль ч горимд алдааны текстийг (DB хаяг, файлын агуулга г.м.) клиентэд буцаахгүй —
                     # request id-аар серверийн лог/audit-аас хайна
-                    job_rec["error"] = (f"Түр алдаа гарлаа ({type(e).__name__}; request id: {rec['request_id']}) — "
-                                        "дэлгэрэнгүйг audit log-д бичив.")
+                    job_rec["error"] = (f"Асуултыг боловсруулж чадсангүй ({type(e).__name__}; request id: {rec['request_id']}). "
+                                        + ("Дэлгэрэнгүйг audit log-д бичив." if audit else
+                                           "Дэлгэрэнгүйг сервер ажиллаж буй терминалын лог-оос энэ дугаараар хайна уу."))
                 if audit:   # R4 S1: Studio-ийн ажиллуулалт ч audit log-д (api.py AuditLog.write — SQL/асуулт шифрлэгдэнэ)
                     try:
                         audit(rec)

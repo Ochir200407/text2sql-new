@@ -146,6 +146,15 @@ MADLAD M1 орчуулгын кэш (`translation_cache: m1_madlad_improved`). R
   хариулах 134 → 154, +38/−18, p = 0.010), **M1a5**, **M1rr5** (бүтэн схемтэй M1a / M1rr + d5 — чуулгын гишүүн).
 - Ажиллуулах: `t2s eval --run M1s8e --model arctic-r1-7b --split fresh --variants mn --var best_a=A7`; Kaggle дээр
   `scripts/server/run_plan_l4.sh`-ийн `STAGE=d7` (`D7_RUN`) ба `STAGE=d8` (`D8_RUN`) — docs/TRAINING.md.
+- Орчуулагч M2-той хувилбар **M2s8e** (M1s8e + `D8_MT=m2`) — docs/MT_M2_PLAN.md, `docs/RESULTS_FINAL.md` §5.3.
+
+### Харьцуулах загвар: S1s8e (sqrl-9b, 2026-12-03)
+
+**S1s8e** = M1s8e-ийн дамжлага (MADLAD M1 орчуулга, RAG, 8 хувилбар, засвар 2), зөвхөн загвар нь `sqrl-9b`, adapter-гүй
+(`config/experiments.yaml`). Дараа нь M1s8e-тэй ижил reselect → **S1s8e_v3f**. Kaggle T4 дээр Qwen3.5 асаагүй тул Modal
+H100 bf16 дээр `scripts/modal/t2s_cmp.py`-аар test, fresh, fresh2, fresh3-т нэг удаа хэмжсэн (docs/CLOUD.md). Урьдчилан
+бүртгэсэн журам ба дүн — `docs/review/12-sqrl-compare.md`; нэгтгэл — `docs/RESULTS_FINAL.md` §6. Эцсийн системийн
+тохиргоог үүгээр сонгоогүй.
 
 ### Дахин сонголтын дагавар: `_v3`, `_v3f`
 

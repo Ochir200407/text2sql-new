@@ -1,0 +1,1376 @@
+[
+ {
+  "id": "L01a",
+  "task": "T03",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "хамгийн сайн ганц тохиргоо нь M1a (50.5\\%) хэвээр",
+  "new": "dev-ээр сонгосон ганц тохиргоо нь M1a (50.5\\%) хэвээр",
+  "ledger": [
+   "D-27"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "L01b",
+  "task": "T03",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "11-01-ний байдлаар M1a нь хамгийн сайн ганц",
+  "new": "11-01-ний байдлаар M1a нь dev-ээр сонгосон ганц",
+  "ledger": [
+   "E-62"
+  ]
+ },
+ {
+  "id": "L01c",
+  "task": "T03",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "аль нь ч дангаараа M1a-аас илүү гараагүй",
+  "new": "аль нь ч дангаараа M1a-аас статистикийн хувьд илүү гараагүй",
+  "ledger": [
+   "A-60"
+  ]
+ },
+ {
+  "id": "L01d",
+  "task": "T03",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "хамгийн сайн ганц тохиргоо нь M1a (50.5\\%)",
+  "new": "dev-ээр сонгосон ганц тохиргоо нь M1a (50.5\\%)",
+  "ledger": [
+   "A-60"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "L01e",
+  "task": "T03",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "хамгийн сайн ганц тохиргоо M1a 50.5\\%",
+  "new": "",
+  "ledger": [
+   "A-80"
+  ],
+  "note": "sentence removed by T05 (02 §2.4 rewrite of Concl row 5 and future-work opening)"
+ },
+ {
+  "id": "L01f",
+  "task": "T03",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "хамгийн сайн ганц тохиргоо M1a-д 50.5\\%",
+  "new": "",
+  "ledger": [
+   "A-84"
+  ],
+  "note": "sentence removed by T05 (02 §2.4 rewrite of Concl row 5 and future-work opening)"
+ },
+ {
+  "id": "L02",
+  "task": "T03",
+  "file": "report_diplom/Chapters/Ch4_Model.tex",
+  "old": "& 30 (10.0\\%) & 26 &",
+  "new": "& 29 (9.7\\%) & 24 &",
+  "ledger": [
+   "B-82"
+  ]
+ },
+ {
+  "id": "L03",
+  "task": "T03",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "E2 (8 хувилбар + засвар) & ~175 & dev 300 ≈ 14.6 цаг",
+  "new": "E2 (8 хувилбар + засвар) & ~183 & test 200 ≈ 10.2 цаг",
+  "ledger": [
+   "D-41"
+  ]
+ },
+ {
+  "id": "L04",
+  "task": "T03",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "M1a (нэг үүсгэлт, MADLAD) & ~38 & dev 300 ≈ 3.2 цаг",
+  "new": "M1a (нэг үүсгэлт, MADLAD) & ~27 & dev 300 ≈ 2.2 цаг",
+  "ledger": [
+   "D-43"
+  ]
+ },
+ {
+  "id": "L05a",
+  "task": "T09",
+  "file": "report_diplom/Chapters/Ch4_Model.tex",
+  "old": "Нийт 131 нэрлэсэн тохиргоо",
+  "new": "130 гаруй нэрлэсэн тохиргоо бий",
+  "ledger": [
+   "B-76"
+  ]
+ },
+ {
+  "id": "L05b",
+  "task": "T09",
+  "file": "report_diplom/Chapters/Ch5_System.tex",
+  "old": "131 нэрлэсэн тохиргоо",
+  "new": "130 гаруй нэрлэсэн тохиргоо",
+  "ledger": [
+   "E-93"
+  ]
+ },
+ {
+  "id": "L05c",
+  "task": "T09",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "131 нэрлэсэн тохиргоо",
+  "new": "130 гаруй нэрлэсэн тохиргоо",
+  "ledger": [
+   "A-77"
+  ]
+ },
+ {
+  "id": "L05d",
+  "task": "T09",
+  "file": "report_diplom/Appendices/AppendixB.tex",
+  "old": "experiments.yaml (118 тохиргоо)",
+  "new": "experiments.yaml (130 гаруй тохиргоо)",
+  "ledger": [
+   "E-100"
+  ]
+ },
+ {
+  "id": "L06",
+  "task": "T05",
+  "file": "report_diplom/FrontBackMatter/Abstract.tex",
+  "old": "28 хүснэгт бүхий PostgreSQL",
+  "new": "синтетик PostgreSQL өгөгдлийн сан дээр",
+  "ledger": [
+   "A-1"
+  ]
+ },
+ {
+  "id": "L07",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch3_Data.tex",
+  "old": "45 (+52 нэмэлт)",
+  "new": "45 (+7 нэмэлт; нийт 52)",
+  "ledger": [
+   "B-26"
+  ]
+ },
+ {
+  "id": "L08a",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "E4 ба I3tr 86 (43.0\\%)",
+  "new": "E4 86 (43.0\\%), I3tr 88 (44.0\\%)",
+  "ledger": [
+   "C-73"
+  ]
+ },
+ {
+  "id": "L08b",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "I3tr 90 → 86",
+  "new": "I3tr 90 → 88",
+  "ledger": [
+   "E-27"
+  ]
+ },
+ {
+  "id": "L09a",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "M1r 109--113",
+  "new": "M1r 112",
+  "ledger": [
+   "C-73",
+   "E-28",
+   "E-37"
+  ]
+ },
+ {
+  "id": "L09b",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "M1a-ийн эдгээрийн гаралт локалд алга",
+  "new": "шүүлт X052-ийн хоосон үр дүнг хаана",
+  "ledger": [
+   "E-28"
+  ]
+ },
+ {
+  "id": "L09c",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "M1a-ийн эдгээр 4 асуултын гаралт локалд алга",
+  "new": "зөвхөн L057 оноо алдана",
+  "ledger": [
+   "E-37"
+  ]
+ },
+ {
+  "id": "L10",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "PostgreSQL дээр шалгаагүй",
+  "new": "PostgreSQL дээр шалгахад 13/13 нь ижил үр дүн өгсөн",
+  "ledger": [
+   "E-13"
+  ]
+ },
+ {
+  "id": "L11",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "16--19\\%-ийг",
+  "new": "11--18\\%-ийг",
+  "ledger": [
+   "E-42"
+  ]
+ },
+ {
+  "id": "L12",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "SQL 17--24\\%",
+  "new": "SQL 14--21\\%",
+  "ledger": [
+   "C-171"
+  ]
+ },
+ {
+  "id": "L13",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "17 299 с",
+  "new": "14 329 с",
+  "ledger": [
+   "D-113"
+  ]
+ },
+ {
+  "id": "L14",
+  "task": "T11",
+  "file": "report_diplom/Chapters/Ch5_System.tex",
+  "old": "509 тест (pytest)",
+  "new": "1\\,000 гаруй тест (pytest, 70 файл)",
+  "ledger": [
+   "E-75"
+  ]
+ },
+ {
+  "id": "L15a",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch5_System.tex",
+  "old": "(98 модуль,",
+  "new": "(≈100 модуль,",
+  "ledger": [
+   "E-74"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "L15b",
+  "task": "T04",
+  "file": "report_diplom/Appendices/AppendixB.tex",
+  "old": "(98 модуль)",
+  "new": "(≈100 модуль)",
+  "ledger": [
+   "E-99"
+  ]
+ },
+ {
+  "id": "L16a",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch4_Model.tex",
+  "old": "+1.4$^\\dagger$",
+  "new": "+1.3$^\\dagger$",
+  "ledger": [
+   "B-85"
+  ]
+ },
+ {
+  "id": "L16b",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch4_Model.tex",
+  "old": "1.4 хувь л нэмсэн",
+  "new": "1.3 хувь л нэмсэн",
+  "ledger": [
+   "B-109"
+  ]
+ },
+ {
+  "id": "L16c",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch1_Related.tex",
+  "old": "(+1.4 хувь)",
+  "new": "(+1.3 хувь)",
+  "ledger": [
+   "A-39"
+  ]
+ },
+ {
+  "id": "L16d",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "(+1.4;",
+  "new": "(+1.3;",
+  "ledger": [
+   "A-47"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "L17",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch4_Model.tex",
+  "old": "RAG-гүй & 9 (3.0\\%) & 7 & A100",
+  "new": "RAG-гүй & 9 (3.0\\%) & 7 & T4",
+  "ledger": [
+   "B-81"
+  ]
+ },
+ {
+  "id": "L18",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "& 0.023 &",
+  "new": "& 0.022 &",
+  "ledger": [
+   "C-101"
+  ]
+ },
+ {
+  "id": "L19",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch5_System.tex",
+  "old": "Мэдлэг хайлт:} 6 хүснэгт",
+  "new": "Мэдлэг хайлт:} 6 хүснэгт ба FK-ээр холбох 3 хүснэгт",
+  "ledger": [
+   "E-81"
+  ]
+ },
+ {
+  "id": "L17b",
+  "task": "T04",
+  "file": "report_diplom/Chapters/Ch4_Model.tex",
+  "old": "& 29 (9.7\\%) & 24 & A100",
+  "new": "& 29 (9.7\\%) & 24 & T4",
+  "ledger": [
+   "B-82",
+   "B-81"
+  ]
+ },
+ {
+  "id": "T05a",
+  "task": "T05",
+  "file": "report_diplom/Chapters/Ch2_Method.tex",
+  "old": "урьдчилан зарласан",
+  "new": "урьдчилан бүртгэсэн",
+  "ledger": [
+   "02 P1-1..5"
+  ]
+ },
+ {
+  "id": "T05b",
+  "task": "T05",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "урьдчилан зарласан",
+  "new": "урьдчилан бүртгэсэн систем",
+  "ledger": [
+   "02 P1-1..5"
+  ]
+ },
+ {
+  "id": "T05c",
+  "task": "T05",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "урьдчилан тогтоосон",
+  "new": "урьдчилан бүртгэсэн дүрмээр",
+  "ledger": [
+   "02 P1-1..5"
+  ]
+ },
+ {
+  "id": "T05d",
+  "task": "T05",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "урьдчилан зарласан",
+  "new": "урьдчилан бүртгэсэн систем",
+  "ledger": [
+   "02 P1-1..5"
+  ]
+ },
+ {
+  "id": "T05e",
+  "task": "T05",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "Урьдчилан тогтоосон",
+  "new": "Урьдчилан бүртгэсэн дүрмээр",
+  "ledger": [
+   "02 P1-1..5"
+  ]
+ },
+ {
+  "id": "T05f",
+  "task": "T05",
+  "file": "report_diplom/FrontBackMatter/Abstract.tex",
+  "old": "урьдчилан зарласан",
+  "new": "урьдчилан бүртгэсэн тохиргоонуудын",
+  "ledger": [
+   "02 P1-1..5"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "T05g",
+  "task": "T05",
+  "file": "report_diplom/FrontBackMatter/Abstract.tex",
+  "old": "fresh2 дээрх бие даасан эцсийн дүн 56.6",
+  "new": "хариулах боломжтой асуултын EX 56.9\\%",
+  "ledger": [
+   "02 P1-1..5"
+  ]
+ },
+ {
+  "id": "T05h",
+  "task": "T05",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "бие даасан эцсийн дүн\n",
+  "new": "боломжтой асуултын EX-ээр \\textbf{56.9\\%}",
+  "ledger": [
+   "02 P1-1..5"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "T05i",
+  "task": "T05",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "\\textbf{Бие даасан эцсийн дүн (fresh2).}",
+  "new": "\\label{sec:sealed}",
+  "ledger": [
+   "02 P1-1..5"
+  ]
+ },
+ {
+  "id": "T05j",
+  "task": "T05",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "\\label{sec:ch7-summary}\n\nTest дээр",
+  "new": "\\textbf{Гол дүн.} Эцсийн систем (M1s8e\\_v3f)",
+  "ledger": [
+   "02 P1-1..5"
+  ]
+ },
+ {
+  "id": "T06a",
+  "task": "T06",
+  "file": "report_diplom/Chapters/Intro.tex",
+  "old": "систем бүтээх.\n\n\\addsec{Зорилтууд}",
+  "new": "\\textbf{Тоон зорилт.} Системд харагдаагүй асуултад нийт зөв",
+  "ledger": [
+   "01 P1-1"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "T06b",
+  "task": "T06",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "\\caption{68\\%-ийн зорилгын алхмууд",
+  "new": "68\\%-ийн зорилтын хөгжүүлэлтийн (өөдрөг) алхмууд",
+  "ledger": [
+   "01 P1-1"
+  ]
+ },
+ {
+  "id": "T06c",
+  "task": "T06",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "68\\%-ийн зорилгод",
+  "new": "68\\%-ийн зорилтод",
+  "ledger": [
+   "01 P1-1"
+  ]
+ },
+ {
+  "id": "T06d",
+  "task": "T06",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "68\\%-ийн зорилгод",
+  "new": "68\\%-ийн зорилтод",
+  "ledger": [
+   "01 P1-1"
+  ]
+ },
+ {
+  "id": "T06e",
+  "task": "T06",
+  "file": "report_diplom/FrontBackMatter/Abstract.tex",
+  "old": "68\\%-ийн зорилгод",
+  "new": "68\\%-ийн зорилтод",
+  "ledger": [
+   "01 P1-1"
+  ]
+ },
+ {
+  "id": "T07a",
+  "task": "T07",
+  "file": "report_diplom/Chapters/Ch2_Method.tex",
+  "old": "+ LoRA (D2)};",
+  "new": "+ LoRA (D2 → d8)};",
+  "ledger": [
+   "01 P1-2"
+  ]
+ },
+ {
+  "id": "T07b",
+  "task": "T07",
+  "file": "report_diplom/Chapters/Ch2_Method.tex",
+  "old": "бага бол тодруулга асууна, хариулах боломжгүй бол татгалзана.",
+  "new": "босгогүй бүдэг үгийн дүрмээр (rules v3) асууна.",
+  "ledger": [
+   "01 P1-2"
+  ]
+ },
+ {
+  "id": "T07c",
+  "task": "T07",
+  "file": "report_diplom/Chapters/Ch2_Method.tex",
+  "old": "хайж prompt-д оруулна.\n  \\item \\textbf{SQL үүсгэх.}",
+  "new": "асуултад холбогдсон $\\leq$6 хүснэгтийг л оруулна (schema linking).",
+  "ledger": [
+   "01 P1-2"
+  ],
+  "note": "S1: old widened to the pre-fix context; the short sentence end came back after rewording"
+ },
+ {
+  "id": "T07d",
+  "task": "T07",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "бүгд өөрчлөгдөөгүй).\n\n",
+  "new": "M1s2 нь ижил prompt-той D2 adapter (d5-ийн хяналт).",
+  "ledger": [
+   "01 P1-2"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "T09a",
+  "task": "T09",
+  "file": "report_diplom/Appendices/AppendixC.tex",
+  "old": "үнэлгээ хүлээгдэж байна",
+  "new": "QLoRA (112/116 алхам); үнэлэгдээгүй",
+  "ledger": [
+   "01 P1-3..5"
+  ]
+ },
+ {
+  "id": "T09b",
+  "task": "T09",
+  "file": "report_diplom/Appendices/AppendixC.tex",
+  "old": "planner) --- код бэлэн \\\\\nWEB &",
+  "new": "Битүүмжилсэн санд: M1s7e\\_v3f (fresh2), эцсийн систем M1s8e\\_v3f (fresh3)",
+  "ledger": [
+   "01 P1-3..5"
+  ],
+  "superseded_by": "F1d"
+ },
+ {
+  "id": "T09c",
+  "task": "T09",
+  "file": "report_diplom/Appendices/AppendixD.tex",
+  "old": "(commit \\tsql{eef96a4})",
+  "new": "run-ийн мета файлаас",
+  "ledger": [
+   "01 P1-3..5"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "T09d",
+  "task": "T09",
+  "file": "report_diplom/Appendices/AppendixD.tex",
+  "old": "(Version 16) \\\\\n\\bottomrule",
+  "new": "11-23 & d8 сонгогдов (425 $\\geq$ 421)",
+  "ledger": [
+   "01 P1-3..5"
+  ]
+ },
+ {
+  "id": "T09e",
+  "task": "T09",
+  "file": "report_diplom/Appendices/AppendixA.tex",
+  "old": "T-2/T-4\nSTAGE=web",
+  "new": "STAGE=d8        bash scripts/server/run_plan_l4.sh",
+  "ledger": [
+   "01 P1-3..5"
+  ]
+ },
+ {
+  "id": "T10a",
+  "task": "T10",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "ач холбогдолтой хэвээр. Харин сургасан",
+  "new": "Holm засварын дараа $p = 0.078$ буюу ач холбогдолгүй",
+  "ledger": [
+   "03 P1-1",
+   "03 P1-2",
+   "A-39"
+  ]
+ },
+ {
+  "id": "T10b",
+  "task": "T10",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "$p = 0.039$) хэвээр.",
+  "new": "Holm-оор 0.078) чиглэлээрээ хэвээр.",
+  "ledger": [
+   "03 P1-1",
+   "03 P1-2",
+   "A-39"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "T10c",
+  "task": "T10",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "(засваргүй $p$) \\\\",
+  "new": "Holm $p = 0.008$; M1ens-ээр 0.035",
+  "ledger": [
+   "03 P1-1",
+   "03 P1-2",
+   "A-39"
+  ]
+ },
+ {
+  "id": "T10d",
+  "task": "T10",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "H3 & B5 → D2 +1.4 хувь",
+  "new": "H3 & B5 → D2 +1.3 хувь",
+  "ledger": [
+   "03 P1-1",
+   "03 P1-2",
+   "A-39"
+  ]
+ },
+ {
+  "id": "T10e",
+  "task": "T10",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "H3 fresh-д дэмжигдсэн",
+  "new": "H3 батлагдаагүй (ижил кодоор $p = 1.0$)",
+  "ledger": [
+   "03 P1-1",
+   "03 P1-2",
+   "A-39"
+  ]
+ },
+ {
+  "id": "T10f",
+  "task": "T10",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "ахиц хэвээр ($+8/-1$",
+  "new": "ахицын чиглэл хэвээр ($+8/-1$",
+  "ledger": [
+   "03 P1-1",
+   "03 P1-2",
+   "A-39"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "T10g",
+  "task": "T10",
+  "file": "report_diplom/Appendices/AppendixC.tex",
+  "old": "M1ensfxv2lk & 5",
+  "new": "M1ens\\-fxv2lk & 5",
+  "ledger": [
+   "03 P1-1",
+   "03 P1-2",
+   "A-39"
+  ]
+ },
+ {
+  "id": "T11a",
+  "task": "T11",
+  "file": "report_diplom/Appendices/AppendixA.tex",
+  "old": "pip install -e .\n",
+  "new": "pip install -e \".[dev,service,embed]\"",
+  "ledger": [
+   "05 P1-1",
+   "05 P1-2",
+   "07 P2-4"
+  ]
+ },
+ {
+  "id": "T11b",
+  "task": "T11",
+  "file": "report_diplom/Appendices/AppendixA.tex",
+  "old": "8 хуулбар дээр ч\n\\end{lstlisting}",
+  "new": "python -m pytest -q        # 1 000 гаруй тест",
+  "ledger": [
+   "05 P1-1",
+   "05 P1-2",
+   "07 P2-4"
+  ]
+ },
+ {
+  "id": "T11c",
+  "task": "T11",
+  "file": "report_diplom/Appendices/AppendixA.tex",
+  "old": "загваргүй демо\n",
+  "new": "загваргүй демо (дээрх T2S_ADMIN_DSN-тэй DB)",
+  "ledger": [
+   "05 P1-1",
+   "05 P1-2",
+   "07 P2-4"
+  ]
+ },
+ {
+  "id": "T12a",
+  "task": "T12",
+  "file": "report_diplom/Chapters/Ch5_System.tex",
+  "old": "Шинэ endpoint-ууд SQL гүйцэтгэхгүй",
+  "new": "\\tsql{/analyst/rerun}) shadow горимд",
+  "ledger": [
+   "06 P2",
+   "09 F4",
+   "05 P1-4"
+  ]
+ },
+ {
+  "id": "T12b",
+  "task": "T12",
+  "file": "report_diplom/Chapters/Ch5_System.tex",
+  "old": "бэлэн болсон.\n\\end{itemize}",
+  "new": "\\textbf{Аюулгүй байдлын хамрах хүрээ.}",
+  "ledger": [
+   "06 P2",
+   "09 F4",
+   "05 P1-4"
+  ]
+ },
+ {
+  "id": "T12c",
+  "task": "T12",
+  "file": "report_diplom/Chapters/Ch5_System.tex",
+  "old": "56 prompt injection, RLS-ийг\nшалгаж бүгд хаагдсан.",
+  "new": "тестийг заавар дагадаг хуурамч загвартай ажиллуулав.",
+  "ledger": [
+   "06 P2",
+   "09 F4",
+   "05 P1-4"
+  ],
+  "note": "S1: old widened to the pre-fix context; the short sentence end came back after rewording"
+ },
+ {
+  "id": "T12d",
+  "task": "T12",
+  "file": "report_diplom/Chapters/Ch5_System.tex",
+  "old": "тохиргооны hash; ижил",
+  "new": "кодын hash (git commit биш",
+  "ledger": [
+   "06 P2",
+   "09 F4",
+   "05 P1-4"
+  ]
+ },
+ {
+  "id": "T12e",
+  "task": "T12",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "хүний шалгалт хийгдээгүй — гэхдээ",
+  "new": "Орчуулагчийн сургалтын хосыг",
+  "ledger": [
+   "06 P2",
+   "09 F4",
+   "05 P1-4"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "T12f",
+  "task": "T12",
+  "file": "report_diplom/Appendices/AppendixA.tex",
+  "old": "Эцсийн дүнгийн гарал үүсэл",
+  "new": "\\textbf{Эцсийн дүнгийн гарал үүсэл.}",
+  "ledger": [
+   "06 P2",
+   "09 F4",
+   "05 P1-4"
+  ]
+ },
+ {
+  "id": "T12x",
+  "task": "T12fix",
+  "file": "report_diplom/Appendices/AppendixA.tex",
+  "old": "d2→d5→d6",
+  "new": "d2->d5->d6",
+  "ledger": [
+   "build error"
+  ]
+ },
+ {
+  "id": "T13a1",
+  "task": "T13a",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "код нь бэлэн.",
+  "new": "код нь бичигдсэн боловч GPU дээр ажиллуулаагүй.",
+  "ledger": [
+   "09 F6",
+   "09 F7"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "T13a2",
+  "task": "T13a",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "зорилтод\nхүрээгүй. Fresh2-ийн",
+  "new": "72/304 = 23.7\\% авна",
+  "ledger": [
+   "09 F6",
+   "09 F7"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "T13b",
+  "task": "T13b",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "Системийн кодыг LLM кодын туслахын (Claude Code) тусламжтайгаар",
+  "new": "тайлангийн ноорогт LLM кодын туслах (Claude Code) ашиглаж",
+  "ledger": [
+   "09 F1"
+  ]
+ },
+ {
+  "id": "T17a1",
+  "task": "T17a",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "тэмдэглэв.\n\nTest дээр dev-ээр сонгосон",
+  "new": "\\label{tab:main-results}",
+  "ledger": [
+   "02 P1-6"
+  ]
+ },
+ {
+  "id": "T17a2",
+  "task": "T17a",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "Wilson-ы аргаар тооцов.\n\n",
+  "new": "Тохиргооны нэрийн дүрэм: \\tsql{M1s8e\\_v3f}",
+  "ledger": [
+   "02 P1-6"
+  ],
+  "note": "S1: old widened to the pre-fix context; the short sentence end came back after rewording"
+ },
+ {
+  "id": "T17b1",
+  "task": "T17b",
+  "file": "report_diplom/FrontBackMatter/Abbreviations.tex",
+  "old": "\\textbf{TS-EX}",
+  "new": "\\textbf{NF4} & 4-bit",
+  "ledger": [
+   "01 §2.6",
+   "01 §2.12"
+  ]
+ },
+ {
+  "id": "T17b2",
+  "task": "T17b",
+  "file": "report_diplom/FrontBackMatter/Abbreviations.tex",
+  "old": "\\textbf{RQ}",
+  "new": "\\textbf{p50, p95}",
+  "ledger": [
+   "01 §2.6",
+   "01 §2.12"
+  ]
+ },
+ {
+  "id": "T17b3",
+  "task": "T17b",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "сайжруулах нь хамгийн том нөөц",
+  "new": "fresh-ийн алдааны дийлэнх нь SQL үүсгэлт ба сонголтоос гарсан",
+  "ledger": [
+   "01 §2.6",
+   "01 §2.12"
+  ]
+ },
+ {
+  "id": "T18a",
+  "task": "T18",
+  "file": "report_diplom/Chapters/Ch1_Related.tex",
+  "old": "нөлөө нь 1.2 хувь байсан",
+  "new": "DeepSeek-тэй 1.2, GPT-4o-той 0.65 хувь",
+  "ledger": [
+   "04 §7"
+  ]
+ },
+ {
+  "id": "T18b",
+  "task": "T18",
+  "file": "report_diplom/Chapters/Ch1_Related.tex",
+  "old": "сургаагүй 7B сонгогч 62.84",
+  "new": "сургасан нь 69.56",
+  "ledger": [
+   "04 §7"
+  ]
+ },
+ {
+  "id": "T18c",
+  "task": "T18",
+  "file": "report_diplom/Chapters/Ch2_Method.tex",
+  "old": "7B загварыг нэг GPU дээр сургах боломж олгоно",
+  "new": "том загварыг ч нэг GPU дээр сургах боломж олгодог",
+  "ledger": [
+   "04 §7"
+  ]
+ },
+ {
+  "id": "T18d",
+  "task": "T18",
+  "file": "report_diplom/references.bib",
+  "old": "version   = {30.18.0}",
+  "new": "version   = {30.17.0}",
+  "ledger": [
+   "04 §7"
+  ]
+ },
+ {
+  "id": "T18e",
+  "task": "T18",
+  "file": "report_diplom/references.bib",
+  "old": "@misc{liu_2025_xiyan_sql",
+  "new": "@article{liu_2025_xiyan_sql",
+  "ledger": [
+   "04 §7"
+  ]
+ },
+ {
+  "id": "T18f",
+  "task": "T18",
+  "file": "report_diplom/FrontBackMatter/Abbreviations.tex",
+  "old": "\\textbf{fp16, bf16, fp32}",
+  "new": "\\textbf{bf16} & 16 битийн",
+  "ledger": [
+   "04 §7"
+  ]
+ },
+ {
+  "id": "T08a",
+  "task": "T08",
+  "file": "report_diplom/Chapters/Ch3_Data.tex",
+  "old": "Өмнөх ажлын репозиторт",
+  "new": "схемийг зохиогч өөрөө боловсруулсан",
+  "ledger": [
+   "04 P1-1",
+   "04 P1-2",
+   "01 P1-6",
+   "ledger §6.11"
+  ]
+ },
+ {
+  "id": "T08b",
+  "task": "T08",
+  "file": "report_diplom/FrontBackMatter/Abstract.tex",
+  "old": "(бидний хайлтаар анхны)",
+  "new": "",
+  "ledger": [
+   "04 P1-1",
+   "04 P1-2",
+   "01 P1-6",
+   "ledger §6.11"
+  ]
+ },
+ {
+  "id": "T08c",
+  "task": "T08",
+  "file": "report_diplom/Chapters/Ch1_Related.tex",
+  "old": "сан ба хэмжилт байхгүй.",
+  "new": "150 асуултын жижиг сан",
+  "ledger": [
+   "04 P1-1",
+   "04 P1-2",
+   "01 P1-6",
+   "ledger §6.11"
+  ]
+ },
+ {
+  "id": "T08d",
+  "task": "T08",
+  "file": "report_diplom/Chapters/Intro.tex",
+  "old": "үнэлгээний өгөгдөл байхгүй,",
+  "new": "бидний хайлтаар олдсонгүй,",
+  "ledger": [
+   "04 P1-1",
+   "04 P1-2",
+   "01 P1-6",
+   "ledger §6.11"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "T08e",
+  "task": "T08",
+  "file": "report_diplom/Chapters/Ch3_Data.tex",
+  "old": "бэлэн үнэлгээний сан байхгүй тул",
+  "new": "бидний хайлтаар олдоогүй тул",
+  "ledger": [
+   "04 P1-1",
+   "04 P1-2",
+   "01 P1-6",
+   "ledger §6.11"
+  ]
+ },
+ {
+  "id": "T08f",
+  "task": "T08",
+  "file": "report_diplom/Chapters/Ch1_Related.tex",
+  "old": "test-suite-ээр шалгадаг",
+  "new": "test-suite-ээр шалгах боломжтой",
+  "ledger": [
+   "04 P1-1",
+   "04 P1-2",
+   "01 P1-6",
+   "ledger §6.11"
+  ]
+ },
+ {
+  "id": "T14",
+  "task": "T14",
+  "file": "report_diplom/Chapters/Ch5_System.tex",
+  "old": "Figures/studio.jpg",
+  "new": "Figures/studio-1440x900-2x.png",
+  "ledger": [
+   "01 P1-7",
+   "07 P1-3"
+  ]
+ },
+ {
+  "id": "F1a",
+  "task": "F1",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "Урьдчилан зарласан M1ens-ийг",
+  "new": "Урьдчилан бүртгэсэн M1ens-ийг",
+  "ledger": [
+   "final review"
+  ]
+ },
+ {
+  "id": "F1b",
+  "task": "F1",
+  "file": "report_diplom/Chapters/Ch5_System.tex",
+  "old": "Дүрмээр татгалзах, итгэл багатай үед тодруулах",
+  "new": "Дүрмээр татгалзах, хоёрдмол асуултад тодруулах",
+  "ledger": [
+   "final review"
+  ]
+ },
+ {
+  "id": "F1c",
+  "task": "F1",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "систем итгэл багатай үед тодруулга асууж",
+  "new": "систем хоёрдмол асуултад тодруулга асууж",
+  "ledger": [
+   "final review"
+  ]
+ },
+ {
+  "id": "F1d",
+  "task": "F1",
+  "file": "report_diplom/Appendices/AppendixC.tex",
+  "old": "Эцсийн: M1s7e\\_v3f (fresh2), M1s8e\\_v3f (fresh3)",
+  "new": "Битүүмжилсэн санд: M1s7e\\_v3f (fresh2), эцсийн систем M1s8e\\_v3f (fresh3)",
+  "ledger": [
+   "final review"
+  ]
+ },
+ {
+  "id": "F1e",
+  "task": "F1",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "зөвхөн хөлдөөсөн эцсийн тохиргоонуудыг хэмжсэн",
+  "new": "зөвхөн хөлдөөсөн тохиргоонуудыг хэмжсэн",
+  "ledger": [
+   "final review"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "F1f",
+  "task": "F1",
+  "file": "report_diplom/FrontBackMatter/Abstract.tex",
+  "old": "загварын гэр бүлээр давхцалгүй хуваасан dev, test сан\nдээр мэдлэг хайлт",
+  "new": "загварын гэр бүлээр давхцалгүй хуваасан dev, test сантай; dev\nдээр мэдлэг хайлт",
+  "ledger": [
+   "final review"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "F1g",
+  "task": "F1",
+  "file": "report_diplom/FrontBackMatter/Abstract.tex",
+  "old": "хоёулаа 68\\%-ийн зорилтод хүрээгүй.",
+  "new": "хоёулаа нийт зөвийн 68\\%-ийн зорилтод хүрээгүй.",
+  "ledger": [
+   "final review"
+  ]
+ },
+ {
+  "id": "F1h",
+  "task": "F1",
+  "file": "report_diplom/Chapters/Intro.tex",
+  "old": "(408/600) хянасан;",
+  "new": "(босго 408/600) хянасан;",
+  "ledger": [
+   "final review"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "F1i",
+  "task": "F1",
+  "file": "report_diplom/Chapters/Conclusion.tex",
+  "old": "санааг dev/test-ээс тусдаа санд d5-ийн хувьд дэмжинэ.",
+  "new": "санааг dev/test-ээс тусдаа санд d5-ийн хувьд сул дэмжих боловч засваргүй, in-sample нотолгоо тул H3 батлагдаагүй\n(Хүснэгт~\\ref{tab:hyp-check}).",
+  "ledger": [
+   "final review"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "F1j",
+  "task": "F1",
+  "file": "report_diplom/Chapters/Ch3_Data.tex",
+  "old": "бүртгэсэн; эх репозиторт өөрчлөлт хийгээгүй.",
+  "new": "бүртгэсэн; эх схемд өөрчлөлт хийгээгүй.",
+  "ledger": [
+   "final review"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "F2a",
+  "task": "F2",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "Holm-оор 0.078 (§\\ref{sec:validity}, §\\ref{sec:hyp-check}).",
+  "new": "Holm-оор 0.078 (§\\ref{sec:hyp-check}).",
+  "ledger": [
+   "final review"
+  ]
+ },
+ {
+  "id": "F2b",
+  "task": "F2",
+  "file": "report_diplom/Chapters/Ch4_Model.tex",
+  "old": "$^\\dagger$ B5 нь T4 дээр, D2 нь A100 дээр boolean засвараас өмнөх",
+  "new": "$^\\dagger$ 300-аас 43 → 47 асуулт ($+1.33$ хувь). B5 нь T4 дээр, D2 нь A100 дээр boolean засвараас өмнөх",
+  "ledger": [
+   "final review"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "F2c",
+  "task": "F2",
+  "file": "report_diplom/Chapters/Ch4_Model.tex",
+  "old": "ID & Тохиргоо & Нийт зөв & Хариулах /224 & GPU \\\\",
+  "new": "ID & Тохиргоо & Нийт зөв & Хариулах /224 & GPU (үнэлгээ) \\\\",
+  "ledger": [
+   "final review"
+  ]
+ },
+ {
+  "id": "F2d",
+  "task": "F2",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "M1a-аас ялгаа $+13/-11$ … $+21/-16$ (бүгд $p \\ge 0.5$;",
+  "new": "M1a-аас ялгаа $+13/-11$ … $+19/-22$ (эргэсэн 24--41 асуулт; бүгд $p \\ge 0.5$;",
+  "ledger": [
+   "final review"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "F2e",
+  "task": "F2",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "хариулах боломжтой асуултаас\n(119/151 → 125/232), 8.0 нь хариулах боломжгүй ба хоёрдмол асуултаас (47/49 → 47/72) гарсан.",
+  "new": "хариулах боломжтой асуултаас\n(бүх асуултын зөвийн хувиар 119/200 = 59.5\\% → 125/304 = 41.1\\%), 8.0 нь хариулах боломжгүй ба хоёрдмол\nасуултаас (47/200 = 23.5\\% → 47/304 = 15.5\\%) гарсан.",
+  "ledger": [
+   "final review"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "F2f",
+  "task": "F2",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "2  & + мэдлэг хайлт (RAG), Qwen орчуулга,",
+  "new": "2  & + мэдлэг хайлт (RAG, 579 жишээтэй сан), Qwen орчуулга,",
+  "ledger": [
+   "final review"
+  ]
+ },
+ {
+  "id": "F3a",
+  "task": "F3",
+  "file": "report_diplom/Chapters/Ch5_System.tex",
+  "old": "        харилцагч, ажилтны нэр view-д үлдсэн. Синтетик өгөгдөлд эдгээр нь эрсдэлгүй ч бодит өгөгдөлд ашиглахаас өмнө засна.",
+  "new": "        харилцагч, ажилтны нэр view-д үлдсэн. Аюулгүй байдлын автомат шалгалтаар (2026-11-30, \\tsql{security} ба\n        \\tsql{service}) дунд түвшний дөрвөн сул тал нэмж илэрсэн: SQL guard CTE-ийн нэрийг хамрах хүрээгүйгээр тооцдог тул\n        дэд асуулгад ижил нэртэй CTE тодорхойлж PostgreSQL-ийн нийтэд нээлттэй системийн каталогийг (схемийн бүтэц,\n        бусад сессийн SQL; мөрийн өгөгдөл биш) уншиж болно; нийтлэг web key-тэй нэг хэрэглэгч ажлын бүх slot-ыг эзэлж\n        бусдыг хааж чадна; \\tsql{repeat} зэрэг функц хориотой жагсаалтад ороогүй тул нэг асуулгаар их санах ой эзлүүлж\n        болно; guard татгалзсан SQL аудитын логт хязгааргүй бичигдэнэ. Мөн bot role-ийн анхдагч нууц үг тохиргооны\n        файлд бичигдсэн. Синтетик өгөгдөлд эдгээр нь эрсдэлгүй ч бодит өгөгдөлд ашиглахаас өмнө засна.",
+  "ledger": [
+   "security rescan 2026-11-30"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "F4a",
+  "task": "F4",
+  "file": "report_diplom/Chapters/Ch2_Method.tex",
+  "old": "дүнг харахаас өмнө огноотойгоор бичиж\nтогтоогоод тэр санд нэг удаа хэмжсэнийг хэлнэ (M1ens ба M1ensE2-ийн test, fresh3-ийн загвар сонгох дүрэм).",
+  "new": "дүнг харахаас өмнө ажлын бүртгэлд огноотойгоор бичиж\nтогтоогоод тэр санд нэг удаа хэмжсэнийг хэлнэ (M1ens ба M1ensE2-ийн test, M1ens\\-fxv2lk-ийн fresh, fresh3-ийн загвар\nсонгох дүрэм).",
+  "ledger": [
+   "final review minor"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "F4b",
+  "task": "F4",
+  "file": "report_diplom/Appendices/AppendixA.tex",
+  "old": "# 1 000 гаруй тест; DB-гүй үед 27 нь алгасагдана",
+  "new": "# 1 000 гаруй тест; DB-гүй үед PostgreSQL-ийн 27 тест алгасагдана",
+  "ledger": [
+   "final review minor"
+  ]
+ },
+ {
+  "id": "F5a",
+  "task": "F5",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "Холимог (cross) & 50 / 25",
+  "new": "Домэйн хоорондын (cross) & 50 / 25",
+  "ledger": [
+   "01 #15",
+   "01 #19"
+  ]
+ },
+ {
+  "id": "F5b",
+  "task": "F5",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "GL ба чиг хандлага & 50 / 24",
+  "new": "Ерөнхий дэвтэр, хандлага (gl\\_trends) & 50 / 24",
+  "ledger": [
+   "01 #15",
+   "01 #19"
+  ]
+ },
+ {
+  "id": "F5c",
+  "task": "F5",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "Төлбөр & 50 / 25 & 19",
+  "new": "Эргэн төлөлт (payments) & 50 / 25 & 19",
+  "ledger": [
+   "01 #15",
+   "01 #19"
+  ]
+ },
+ {
+  "id": "F5d",
+  "task": "F5",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "(хэцүү 16/63, төлбөр, холимог)",
+  "new": "(хэцүү 16/63, эргэн төлөлт, домэйн хоорондын)",
+  "ledger": [
+   "01 #15",
+   "01 #19"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "F5e",
+  "task": "F5",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "төлбөр (26/50), зээл ба холимог (28/50) домэйн.",
+  "new": "эргэн төлөлт (26/50), зээл ба домэйн хоорондын (28/50) бүлэг.",
+  "ledger": [
+   "01 #15",
+   "01 #19"
+  ]
+ },
+ {
+  "id": "F5f",
+  "task": "F5",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "олон домэйн холилдсон асуулт (cross, 10/29",
+  "new": "домэйн хоорондын асуулт (cross, 10/29",
+  "ledger": [
+   "01 #15",
+   "01 #19"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "F5g",
+  "task": "F5",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "төлбөр (69.0\\%) хамгийн сайн",
+  "new": "эргэн төлөлт (69.0\\%) хамгийн сайн",
+  "ledger": [
+   "01 #15",
+   "01 #19"
+  ]
+ },
+ {
+  "id": "F5h",
+  "task": "F5",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "Fresh2 дээр хэцүү ба олон домэйн холилдсон асуулт",
+  "new": "Fresh2 дээр хэцүү ба домэйн хоорондын асуулт",
+  "ledger": [
+   "01 #15",
+   "01 #19"
+  ]
+ },
+ {
+  "id": "F5i",
+  "task": "F5",
+  "file": "report_diplom/Chapters/Ch3_Data.tex",
+  "old": "d8: хэцүү ба олон домэйн холилдсон 512 асуулт.",
+  "new": "d8: хэцүү ба домэйн хоорондын 512 асуулт.",
+  "ledger": [
+   "01 #15",
+   "01 #19"
+  ]
+ },
+ {
+  "id": "F5j",
+  "task": "F5",
+  "file": "report_diplom/Chapters/Ch6_Results.tex",
+  "old": "dev EX (I3 тохиргоо, хариулах боломжтой 224)",
+  "new": "dev EX (M0a = I3 + M0 орчуулга, хариулах боломжтой 224)",
+  "ledger": [
+   "01 #15",
+   "01 #19"
+  ],
+  "restyled": "S1"
+ },
+ {
+  "id": "F6a",
+  "task": "F6",
+  "file": "report_diplom/references.bib",
+  "old": "  title     = {{XiYan-SQL: A Novel Multi-Generator Framework For Text-to-SQL}},\n  year      = {2025},",
+  "new": "  title     = {{XiYan-SQL: A Novel Multi-Generator Framework For Text-to-SQL}},\n  year      = {2026},",
+  "ledger": [
+   "04 #26",
+   "final review"
+  ]
+ }
+]

@@ -7,13 +7,14 @@
 
 \textbf{Орчин бэлтгэх ба өгөгдлийн сан.}
 \begin{lstlisting}[language=bash, basicstyle=\ttfamily\scriptsize]
-pip install -e .
+pip install -e ".[dev,service,embed]"   # тест, Studio, BGE-M3; GPU: requirements-gpu.txt
 export T2S_ADMIN_DSN=postgresql://postgres@localhost:55432/postgres
 t2s db-build            # схем + синтетик өгөгдөл (648 205 мөр), t2s view
 t2s testsuite-build     # 8 test-suite хуулбар
 t2s knowledge-check     # мэдлэгийн сан <-> DB-ийн нийцэл
-t2s index-build         # BM25 + BGE-M3 индекс
+t2s index-build         # BM25 + BGE-M3 индекс ([embed]-гүй бол зөвхөн BM25)
 t2s check-gold --testsuite  # dev + test gold SQL, 8 хуулбар дээр ч
+python -m pytest -q        # 1 000 гаруй тест; DB-гүй үед PostgreSQL-ийн 27 тест алгасагдана
 \end{lstlisting}
 
 \textbf{Үнэлгээ.}
@@ -33,7 +34,7 @@ t2s report && t2s report-latex
 t2s translate --split dev --t2            # орчуулгын кэш (T2)
 t2s security-test                         # 28 SQL халдлага, 56 prompt injection, RLS
 t2s serve                                 # FastAPI (shadow / pilot / live)
-t2s flow-ui --demo --port 8090            # Text2SQL Studio, загваргүй демо
+t2s flow-ui --demo --port 8090            # Text2SQL Studio, загваргүй демо (дээрх T2S_ADMIN_DSN-тэй DB)
 \end{lstlisting}
 
 \textbf{Kaggle үе шат} (\tsql{config/kaggle\_overrides.env}-ээр сонгоно):
@@ -43,5 +44,23 @@ STAGE=istage    bash scripts/server/run_plan_l4.sh   # I3, I3t dev/test
 STAGE=train_d3  bash scripts/server/run_plan_l4.sh   # D3 QLoRA (checkpoint-оос үргэлжилнэ)
 STAGE=mt        bash scripts/server/run_plan_l4.sh   # MT M0 bake-off + MADLAD QLoRA
 STAGE=t2s_inv   bash scripts/server/run_plan_l4.sh   # S1-S4 өгөгдөл, сургалт, T-2/T-4
+STAGE=d6eval    bash scripts/server/run_plan_l4.sh   # d2->d5->d6 нэгтгэл, M1s6 fresh/test
+STAGE=d7        bash scripts/server/run_plan_l4.sh   # d7 QLoRA, M1s7/M1s7e (+ _v3, _v3f), fresh2
+STAGE=d8        bash scripts/server/run_plan_l4.sh   # d8 QLoRA, M1s8e (+ _v3f), fresh3
 STAGE=web       bash scripts/server/run_plan_l4.sh   # Studio + загвар + tunnel
 \end{lstlisting}
+
+\textbf{Эцсийн дүнгийн гарал үүсэл.} Ажиллуулалт бүрийн meta файл git commit-ийг бус кодын мод (\tsql{tree\_sha1}) ба
+багцын (\tsql{code\_digest}) hash-ийг бичдэг. Эцсийн дүнг Kaggle notebook-ийн хувилбартай дараах байдлаар холбоно
+(\tsql{results/runs/*/*/*.meta.json}, \tsql{docs/WORKLOG.md}).
+
+\noindent\begin{tabularx}{\textwidth}{lllX}
+\toprule
+Дүн & Kaggle & Кодын hash & Загвар \\
+\midrule
+test 55.0\% (M1ens) & V26 & tree \tsql{5429dc1c0ebe} & d2 \\
+fresh 63.8\%, test 83.0\% (M1s7e\_v3f) & V39 & digest \tsql{2fff1baa318c} & d7 \\
+fresh2 56.6\% (M1s7e\_v3f) & V42 & digest \tsql{0b2325f94aaa} & d7 \\
+fresh3 57.6\% (M1s8e\_v3f) & V51 & digest \tsql{b6901cc5520f} & d8 \\
+\bottomrule
+\end{tabularx}
